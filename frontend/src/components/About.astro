@@ -31,7 +31,7 @@ import FadeIn from './react/FadeIn';
           </a>
           <span class="separator">|</span>
           <a 
-            href="/steven-glab-resume-2025.pdf" 
+            href="/steven-glab-resume-2026.pdf" 
             class="resume-link" 
             target="_blank" 
             rel="noopener noreferrer"
@@ -46,7 +46,7 @@ import FadeIn from './react/FadeIn';
       <FadeIn client:visible delay={0.4}>
         <div class="tab-navigation">
           <button class="tab-button active" data-tab="overview">Overview</button>
-          <button class="tab-button" data-tab="journey">My Journey</button>
+          <button class="tab-button" data-tab="journey">Background</button>
         </div>
 
         <div class="tab-content">
@@ -54,7 +54,7 @@ import FadeIn from './react/FadeIn';
           <div class="tab-panel active" id="overview">
             <div class="transition-story">
               <p class="highlight-text">
-                Full-stack software engineer specializing in React/TypeScript and Python, with production experience building multi-tenant SaaS platforms, scheduling systems, and ERP integrations. Brings 12+ years of business leadership to technical decisions.
+                Full-stack software engineer working in TypeScript/React and Python. Lead engineer on a ground-up TypeScript rebuild of a wellness benefits platform, and the author of the internal tools a benefits company runs on.
               </p>
             </div>
 
@@ -62,60 +62,64 @@ import FadeIn from './react/FadeIn';
               <div class="skills-group">
                 <h3>Frontend</h3>
                 <div class="skills-list">
-                  <span class="skill-tag">JavaScript</span>
                   <span class="skill-tag">TypeScript</span>
-                  <span class="skill-tag">React</span>
-                  <span class="skill-tag">Next.js</span>
-                  <span class="skill-tag">Redux Toolkit</span>
-                  <span class="skill-tag">RTK Query</span>
+                  <span class="skill-tag">React 19</span>
+                  <span class="skill-tag">TanStack Router/Query</span>
+                  <span class="skill-tag">Vite</span>
+                  <span class="skill-tag">React Hook Form</span>
+                  <span class="skill-tag">Zod</span>
                   <span class="skill-tag">Tailwind CSS</span>
-                  <span class="skill-tag">Socket.io</span>
+                  <span class="skill-tag">shadcn/ui</span>
+                  <span class="skill-tag">Electron</span>
                 </div>
               </div>
 
               <div class="skills-group">
                 <h3>Backend</h3>
                 <div class="skills-list">
+                  <span class="skill-tag">Hono</span>
+                  <span class="skill-tag">Node.js</span>
+                  <span class="skill-tag">Drizzle ORM</span>
+                  <span class="skill-tag">PostgreSQL</span>
+                  <span class="skill-tag">Redis</span>
+                  <span class="skill-tag">Meilisearch</span>
+                  <span class="skill-tag">FastAPI</span>
                   <span class="skill-tag">Flask</span>
                   <span class="skill-tag">SQLAlchemy</span>
-                  <span class="skill-tag">Express</span>
-                  <span class="skill-tag">FastAPI</span>
-                  <span class="skill-tag">Sequelize</span>
-                  <span class="skill-tag">PostgreSQL</span>
-                  <span class="skill-tag">Marshmallow</span>
                   <span class="skill-tag">Pydantic</span>
-                  <span class="skill-tag">Atomic Agents</span>
                 </div>
               </div>
 
               <div class="skills-group">
-                <h3>DevOps/Infrastructure</h3>
+                <h3>Infrastructure</h3>
                 <div class="skills-list">
+                  <span class="skill-tag">Fly.io</span>
+                  <span class="skill-tag">Neon</span>
                   <span class="skill-tag">Kubernetes (K3s)</span>
-                  <span class="skill-tag">Longhorn Storage</span>
-                  <span class="skill-tag">GitHub Actions CI/CD</span>
                   <span class="skill-tag">Cloud Native PostgreSQL</span>
-                  <span class="skill-tag">Backblaze B2</span>
-                  <span class="skill-tag">Docker Compose</span>
+                  <span class="skill-tag">Longhorn</span>
+                  <span class="skill-tag">Docker</span>
+                  <span class="skill-tag">GitHub Actions CI/CD</span>
+                  <span class="skill-tag">Sentry</span>
                 </div>
               </div>
 
               <div class="skills-group">
-                <h3>Tools</h3>
+                <h3>Tooling &amp; Testing</h3>
                 <div class="skills-list">
+                  <span class="skill-tag">pnpm monorepos</span>
+                  <span class="skill-tag">Vitest</span>
+                  <span class="skill-tag">pytest</span>
+                  <span class="skill-tag">Typer/Click CLIs</span>
+                  <span class="skill-tag">uv</span>
                   <span class="skill-tag">Git</span>
-                  <span class="skill-tag">Nginx</span>
-                  <span class="skill-tag">Postman</span>
-                  <span class="skill-tag">MinIO</span>
-                  <span class="skill-tag">Docker</span>
-                  <span class="skill-tag">Payload CMS</span>
-                  <span class="skill-tag">Swagger/OpenAPI</span>
+                  <span class="skill-tag">OpenAPI</span>
                 </div>
               </div>
             </div>
 
             <div class="background-highlight">
-              <p>Scaled operations from $1.5M to $5M+ in revenue while leading technical implementations for Fortune 500 executives and government leaders.</p>
+              <p>Before software: 12 years in production and operations, scaling a company from $1.5M to $5M+ while running events for Fortune 500 executives and government leaders.</p>
             </div>
           </div>
 
@@ -123,19 +127,15 @@ import FadeIn from './react/FadeIn';
           <div class="tab-panel" id="journey">
             <div class="journey-content">
               <p class="journey-text">
-                I spent 12 years in technical production and operations leadership before writing my first line of code. When COVID hit in 2020, I led our company's pivot to virtual events - managing the technical side of productions for sitting presidents, Fortune 500 CEOs, and thousands of attendees where everything had to work the first time.
+                At BizPower360 I work across the stack of a benefits company: client-facing features inside our ERP platform, data pipelines, and the internal tools the team runs on, from a CLI that syncs and diffs our platform configuration to payroll extraction and a desktop reconciliation app. Recently I've also been leading LiveWell, a ground-up rebuild of our wellness and fitness benefits app in React, Hono and Postgres.
               </p>
 
               <p class="journey-text">
-                While customizing virtual event platforms with JavaScript and CSS, something clicked. The problem-solving, the systems thinking, the need for things to just work - it was the same skillset I'd been using, just applied differently. I started The Odin Project that year and haven't really stopped coding since.
+                Outside work I build and maintain <a href="https://github.com/thesubtleties/sbtlTV" target="_blank" rel="noopener noreferrer">sbtlTV</a>, an open source desktop IPTV player for Windows, macOS and Linux with 5,000+ downloads. Before that I built <a href="https://atria.gg" target="_blank" rel="noopener noreferrer">Atria</a>, an open source event platform. This site runs on a bare-metal K3s cluster I host myself.
               </p>
 
               <p class="journey-text">
-                What I appreciate about development is the same thing I valued in production: building systems that work reliably under pressure. No debugging in front of 2,000 attendees. No "we'll fix it in post." Just solid architecture and attention to the details that actually matter.
-              </p>
-
-              <p class="journey-text">
-                The transition from operations leadership to full-stack development isn't typical, but the fundamentals transfer: understand the system, anticipate failure points, build for reliability, and sweat the details that users will never see but will absolutely feel if you get them wrong.
+                Before software I spent 12 years in technical production and operations, running events for sitting presidents and Fortune 500 CEOs where everything had to work the first time. The instinct carried over: understand the system, anticipate failure points, and sweat the details users will never see but will absolutely feel.
               </p>
             </div>
           </div>
@@ -409,6 +409,13 @@ import FadeIn from './react/FadeIn';
     text-align: center;
     margin-bottom: 2rem;
   }
+  .journey-text a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 2px;
+  }
+
   .journey-text {
     font-size: 1.1rem;
     line-height: 1.6;

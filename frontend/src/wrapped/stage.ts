@@ -93,7 +93,8 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
         onWritten();
       };
 
-      if (written) {
+      // The cover arrives all at once, on its ticket.
+      if (written || moment.classList.contains('opening')) {
         tl.set(words, { opacity: 1, y: 0 });
         tl.set(vanishing, { opacity: 0 });
         tl.set(extras, { autoAlpha: 1 });

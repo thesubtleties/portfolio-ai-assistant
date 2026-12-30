@@ -4,6 +4,7 @@ import { createNavigator } from './navigator';
 import { createPlayer } from './player';
 import { songs } from './songs';
 import { createStage } from './stage';
+import { createTheater, type Theater } from './theater/theater';
 
 declare global {
   interface Window {
@@ -18,9 +19,14 @@ const root = document.querySelector<HTMLElement>('[data-story]');
 if (root && document.documentElement.classList.contains('playing')) {
   window.scrollTo(0, 0);
 
-  const stage = createStage(root, {
-    reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  });
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = createStage(root, { reduced });
+  let theater: Theater | null = null;
+  try {
+    theater = createTheater(root, { reduced });
+  } catch (error) {
+    console.error(error); // the words and music still work without the art
+  }
 
   // /2026#mocha-1 starts there, which makes tuning one part easier.
   const start = Math.max(0, stage.ids.indexOf(location.hash.slice(1)));
@@ -49,6 +55,7 @@ if (root && document.documentElement.classList.contains('playing')) {
     holds: stage.holds,
     onShow: (index, written) => {
       stage.show(index, written, () => nav.settled(index));
+      theater?.show(index, written);
       player.show(playlist[index]);
       player.prepare(playlist.slice(index).find((song) => song !== playlist[index]) ?? null);
       if (import.meta.env.DEV) history.replaceState(null, '', `#${stage.ids[index]}`);

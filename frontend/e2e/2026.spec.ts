@@ -183,6 +183,7 @@ test('if the script never loads, the words still show', async ({ page }) => {
 
 for (const [width, height] of [[320, 568], [667, 375]] as const) {
   test(`nothing is cut off at ${width}x${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height });
     await page.goto('/2026');
     await at(page, story[0].id);
@@ -291,4 +292,60 @@ test('a page with a beat cannot be skipped until its words are in', async ({ pag
   await expect(root(page)).toHaveAttribute('data-holding', 'false');
   await page.keyboard.press('ArrowDown');
   await expect(root(page)).toHaveAttribute('data-active', third.id);
+});
+
+test('the cover is staged, clears away, and comes back finished', async ({ page }) => {
+  const numbers = page.locator('.theater .number');
+  await page.goto('/2026');
+  await expect(numbers).toHaveCount(4);
+  await expect(page.getByRole('heading', { level: 1, name: '2026' })).toBeAttached();
+  await page.getByRole('button', { name: 'Without' }).click();
+  await at(page, second.id);
+  await expect(numbers).toHaveCount(0);
+  await page.keyboard.press('ArrowUp');
+  await at(page, story[0].id);
+  await expect(numbers).toHaveCount(4);
+  await expect(page.getByRole('button', { name: 'With sound' })).toBeInViewport({ ratio: 1 });
+});
+
+test('leaving and returning to the cover quickly leaves one clean set', async ({ page }) => {
+  await page.goto('/2026');
+  await at(page, story[0].id);
+  for (const key of ['ArrowDown', 'ArrowUp', 'ArrowDown', 'ArrowUp']) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(250);
+  }
+  await at(page, story[0].id);
+  await page.waitForTimeout(2500);
+  await expect(page.locator('.theater .number')).toHaveCount(4);
+  await expect(page.getByRole('button', { name: 'With sound' })).toBeInViewport({ ratio: 1 });
+});
+
+test('turning a phone cuts the cover again to fit', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/2026');
+  await at(page, story[0].id);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(600);
+  const boxes = await page
+    .locator('.theater .number .shine-1')
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((b) => [b.left, b.right]));
+  expect(boxes).toHaveLength(4);
+  for (const [left, right] of boxes) {
+    expect(left).toBeGreaterThan(0);
+    expect(right).toBeLessThan(844);
+  }
+});
+
+test('the ticket does not cover the numbers on a small phone', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/2026');
+  await at(page, story[0].id);
+  const ticket = (await page.locator('.opening .words').boundingBox())!;
+  const lowest = await page
+    .locator('.theater .number .shine-1')
+    .evaluateAll((els) => Math.max(...els.map((el) => el.getBoundingClientRect().bottom)));
+  expect(ticket.y).toBeGreaterThan(lowest - 14);
 });

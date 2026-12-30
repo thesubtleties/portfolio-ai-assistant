@@ -1,6 +1,8 @@
 export interface NavigatorOptions {
   count: number;
   start?: number;
+  /** Pages that can't be hurried or skipped while their words come in. */
+  holds?(index: number): boolean;
   /** `written` means show it complete, with no word-by-word entrance. */
   onShow(index: number, written: boolean): void;
   /** Hurry the words that are still appearing. */
@@ -32,6 +34,7 @@ export function createNavigator(options: NavigatorOptions): Navigator {
     begin: () => show(index, false),
     next() {
       if (writing) {
+        if (options.holds?.(index)) return;
         writing = false;
         onFinish();
       } else if (index < count - 1) {

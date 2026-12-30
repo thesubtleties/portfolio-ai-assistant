@@ -46,6 +46,7 @@ if (root && document.documentElement.classList.contains('playing')) {
   const nav = createNavigator({
     count: stage.ids.length,
     start,
+    holds: stage.holds,
     onShow: (index, written) => {
       stage.show(index, written, () => nav.settled(index));
       player.show(playlist[index]);

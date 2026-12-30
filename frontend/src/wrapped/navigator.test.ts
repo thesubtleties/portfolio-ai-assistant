@@ -73,3 +73,21 @@ test('jump goes either way and ignores bad or current targets', () => {
   nav.jump(9);
   expect(onShow).not.toHaveBeenCalled();
 });
+
+test('a page that holds ignores next until its words are in, but prev still works', () => {
+  const onShow = vi.fn();
+  const onFinish = vi.fn();
+  const nav = createNavigator({ count: 4, start: 1, holds: (i) => i === 1, onShow, onFinish });
+  nav.begin();
+  onShow.mockClear();
+  nav.next();
+  nav.next();
+  expect(onFinish).not.toHaveBeenCalled();
+  expect(onShow).not.toHaveBeenCalled();
+  nav.settled(1);
+  nav.next();
+  expect(onShow).toHaveBeenCalledWith(2, false);
+  nav.prev();
+  nav.prev();
+  expect(onShow).toHaveBeenLastCalledWith(0, true);
+});

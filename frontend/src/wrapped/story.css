@@ -205,7 +205,8 @@ button:focus-visible {
 }
 
 .step.previous:not(:hover, :focus-visible),
-.step[aria-disabled='true'] {
+.step[aria-disabled='true'],
+[data-holding='true'] .step {
   opacity: 0;
 }
 

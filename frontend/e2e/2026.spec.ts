@@ -271,3 +271,24 @@ test('sideways swipes are left to the browser', async ({ page }) => {
   expect(blocked).toBe(false);
   await expect(root(page)).toHaveAttribute('data-active', second.id);
 });
+
+test('a page with a beat cannot be skipped until its words are in', async ({ page }) => {
+  // story.md may have no beats right now, so give one page a beat here.
+  await page.route('**/2026', async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const start = html.indexOf(`data-id="${second.id}"`);
+    const body =
+      html.slice(0, start) + html.slice(start).replace(/data-beats="\d+"/, 'data-beats="2"');
+    await route.fulfill({ response, body });
+  });
+  await page.goto(`/2026#${second.id}`);
+  await expect(root(page)).toHaveAttribute('data-holding', 'true');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  await expect(root(page)).toHaveAttribute('data-active', second.id);
+  await expect(root(page)).toHaveAttribute('data-settled', 'false');
+  await at(page, second.id);
+  await expect(root(page)).toHaveAttribute('data-holding', 'false');
+  await page.keyboard.press('ArrowDown');
+  await expect(root(page)).toHaveAttribute('data-active', third.id);
+});

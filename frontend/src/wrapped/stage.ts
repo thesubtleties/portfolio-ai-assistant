@@ -5,6 +5,8 @@ import { wordStarts } from './timing';
 export interface Stage {
   /** Moment ids, in order. */
   ids: string[];
+  /** Whether this moment has a (beat) in it. */
+  holds(index: number): boolean;
   show(index: number, written: boolean, onWritten: () => void): void;
   /** Hurry the words that are still coming in. */
   finish(): void;
@@ -32,8 +34,14 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
   const describe = (moment: HTMLElement) =>
     [...moment.querySelectorAll('.line > .sr-only')].map((el) => el.textContent).join(' ');
 
+  const holds = (index: number) =>
+    [...moments[index].querySelectorAll<HTMLElement>('.line')].some(
+      (line) => Number(line.dataset.beats) > 0
+    );
+
   return {
     ids: moments.map((moment) => moment.dataset.id ?? ''),
+    holds,
 
     show(index, written, onWritten) {
       timeline?.kill();
@@ -49,6 +57,7 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
 
       root.dataset.active = id;
       root.dataset.settled = 'false';
+      root.dataset.holding = String(!written && holds(index));
       moments.forEach((other) => (other.inert = other !== moment));
       if (announcer) announcer.textContent = describe(moment);
 
@@ -80,6 +89,7 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
       const settle = () => {
         tl.timeScale(1);
         root.dataset.settled = 'true';
+        root.dataset.holding = 'false';
         onWritten();
       };
 

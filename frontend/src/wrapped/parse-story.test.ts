@@ -103,3 +103,14 @@ test('mistakes say where they are and what would work', () => {
   expect(() => parse('# A\n\nsong: glorius\nhi')).toThrow(/line 3.*glorius.*glorious/s);
   expect(() => parse('# A\npace: zoom\nhi')).toThrow(/line 2.*zoom.*slow/s);
 });
+
+test('(beat) holds the next line back, and more of them hold it longer', () => {
+  const [m] = parse('# A\nI got her.\n(beat)\nShe got me.\n(Beat)\n(beat)\nThe end.\n(beat)');
+  expect(m.lines).toEqual(['I got her.', 'She got me.', 'The end.']);
+  expect(m.beats).toEqual([0, 1, 2]);
+});
+
+test('a beat does not carry over to the next page', () => {
+  const story = parse('# A\none\n(beat)\n---\ntwo\n---\n(beat)\n---\nthree');
+  expect(story.map((m) => m.beats)).toEqual([[0], [0], [0]]);
+});

@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { INK, type Ink } from './look';
+import { wordStarts } from './timing';
 
 export interface Stage {
   /** Moment ids, in order. */
@@ -15,6 +16,7 @@ const BREATH = 0.25;
 const MELT = 1.4;
 const WORD = 0.7;
 const STAGGER = 0.09;
+const BEAT = 1.2;
 const DRIFT = 14; // px
 const HURRY = 5;
 
@@ -94,11 +96,17 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
       tl.set(extras, { autoAlpha: 0 });
       tl.set(moment, { autoAlpha: 1 });
       if (words.length) {
+        const lines = [...moment.querySelectorAll<HTMLElement>('.line')];
+        const starts = wordStarts(
+          lines.map((line) => line.querySelectorAll('.word').length),
+          lines.map((line) => Number(line.dataset.beats)),
+          { stagger: reduced ? 0 : STAGGER * pace, word: WORD * pace, beat: BEAT * pace }
+        );
         tl.to(words, {
           opacity: 1,
           y: 0,
           duration: WORD * pace,
-          stagger: reduced ? 0 : STAGGER * pace,
+          stagger: (i: number) => starts[i],
           ease: 'power2.out',
         });
       }

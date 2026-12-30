@@ -5,6 +5,8 @@ export interface Moment extends Look {
   id: string;
   kind: 'opening' | 'text' | 'blank' | 'closing';
   lines: string[];
+  /** How many beats to hold before each line. */
+  beats: number[];
   /** A name from songs.ts, or null for silence. */
   song: string | null;
   /** 1 is normal. Higher is slower. */
@@ -37,6 +39,9 @@ interface Page {
   song: string | null;
   pace: number;
   lines: string[];
+  beats: number[];
+  /** Beats waiting for the next line. */
+  held: number;
   blank: boolean;
 }
 
@@ -84,9 +89,14 @@ export function parseStory(text: string): Moment[] {
       return;
     }
 
-    page ??= { look, song, pace, lines: [], blank: false };
+    page ??= { look, song, pace, lines: [], beats: [], held: 0, blank: false };
     if (/^\(just color\)$/i.test(line)) page.blank = true;
-    else page.lines.push(tidy(line));
+    else if (/^\(beat\)$/i.test(line)) page.held++;
+    else {
+      page.lines.push(tidy(line));
+      page.beats.push(page.held);
+      page.held = 0;
+    }
   });
   finishPage();
 
@@ -99,6 +109,7 @@ export function parseStory(text: string): Moment[] {
       id: pages.length > 1 ? `${base}-${i + 1}` : base,
       kind: p.lines.length ? 'text' : 'blank',
       lines: p.lines,
+      beats: p.beats,
       song: p.song,
       pace: p.pace,
       ...p.look,

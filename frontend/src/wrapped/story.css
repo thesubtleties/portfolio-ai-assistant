@@ -34,7 +34,7 @@ body {
   margin-top: 0.6em;
 }
 
-.opening .line {
+h1.line {
   font-size: clamp(3.5rem, min(20vw, 32vh), 11rem);
   line-height: 1;
 }

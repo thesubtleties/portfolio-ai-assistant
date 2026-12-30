@@ -34,10 +34,10 @@ const links = [
           style={`background-color:${moment.bg};color:${INK[moment.ink]};--accent:${moment.accent}`}
         >
           <div class="words">
-            {moment.lines.map((line) => {
-              const Tag = moment.kind === 'opening' ? 'h1' : 'p';
+            {moment.lines.map((line, i) => {
+              const Tag = moment.kind === 'opening' && i === 0 ? 'h1' : 'p';
               return (
-                <Tag class="line">
+                <Tag class="line" data-beats={moment.beats[i]}>
                   <span class="sr-only">{plainText(line)}</span>
                   <span aria-hidden="true">
                     {parseLine(line).map((word) => (

@@ -374,3 +374,57 @@ test('the page needs nothing from other sites', async ({ page }) => {
   expect(await page.evaluate(() => document.fonts.check('16px "Crimson Text"'))).toBe(true);
   expect(outside).toEqual([]);
 });
+
+const about = (word: RegExp) => story.find((m) => word.test(m.lines.join(' ')));
+
+test('Nashville pages bring their pieces on stage, and going back takes them off', async ({ page }) => {
+  const scooter = about(/scooter/i);
+  const next = scooter && story[story.indexOf(scooter) + 1];
+  test.skip(!scooter || !next || scooter.song !== next.song, 'story.md has no scooter page right now');
+  const onScreen = (name: string) =>
+    page.locator(`.theater .${name}`).last().evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return box.right > 0 && box.left < window.innerWidth;
+    });
+  await page.goto(`/2026#${story[story.indexOf(scooter!) - 1].id}`);
+  await at(page, story[story.indexOf(scooter!) - 1].id);
+  expect(await onScreen('scooter')).toBe(false);
+  await page.keyboard.press('ArrowDown');
+  await at(page, scooter!.id);
+  await expect.poll(() => onScreen('scooter')).toBe(true);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => onScreen('scooter')).toBe(false);
+  await expect(page.locator('.theater .city')).toHaveCount(1);
+});
+
+test('hurrying through a set, then leaving it, leaves nothing behind', async ({ page }) => {
+  const start = story.findIndex((m) => m.song === 'glorious');
+  const end = story.findLastIndex((m) => m.song === 'glorious');
+  test.skip(start < 1 || end < start, 'story.md has no such set right now');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(`/2026#${story[start - 1].id}`);
+  await at(page, story[start - 1].id);
+  while ((await root(page).getAttribute('data-active')) !== story[end + 1].id) {
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(120);
+  }
+  await expect(page.locator('.theater .city')).toHaveCount(0, { timeout: 6000 });
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('.theater .city')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('words never run into the ground on pages with a set', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await page.setViewportSize(size);
+    await page.goto('/2026');
+    await at(page, story[0].id);
+    const low = await page.locator('.on-stage .words').evaluateAll((els) =>
+      els.filter((el) => el.getBoundingClientRect().bottom > window.innerHeight * 0.45)
+        .map((el) => (el.parentElement as HTMLElement).dataset.id)
+    );
+    expect(low).toEqual([]);
+  }
+});

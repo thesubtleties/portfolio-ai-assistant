@@ -6,14 +6,23 @@ export interface View {
   tall: boolean;
 }
 
+/** A page of the story, as the set sees it. */
+export interface Page {
+  id: string;
+  text: string;
+}
+
 /** One set in the show. */
 export interface Scene {
   /** Bring it in, or just place it when `finished` (going back, less motion). */
   enter(finished: boolean): void;
   /** Take it away, then call `done`. */
   leave(done: () => void): void;
-  /** What happens on stage when a page of the story comes up. */
-  page?(id: string, finished: boolean): void;
+  /**
+   * What happens on stage when a page of the story comes up. With `finished`,
+   * go straight to how things look once it has happened.
+   */
+  page?(page: Page, finished: boolean): void;
   /** Stop everything at once. */
   destroy(): void;
 }

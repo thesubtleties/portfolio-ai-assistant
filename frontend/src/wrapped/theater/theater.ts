@@ -1,13 +1,14 @@
 import { gsap } from 'gsap';
+import { nashville } from './nashville';
 import { opening } from './opening';
 import { el, group, paintGrain } from './paper';
-import type { Scene, SceneFactory, View } from './scene';
+import type { Page, Scene, SceneFactory, View } from './scene';
 
 /**
  * The sets. The first page has its own. After that there is one set per song,
  * by its name in songs.ts. A song without one is just words on color.
  */
-const SETS: Record<string, SceneFactory> = { opening };
+const SETS: Record<string, SceneFactory> = { opening, glorious: nashville };
 
 export interface Theater {
   show(index: number, finished: boolean): void;
@@ -23,6 +24,17 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
   holder.append(grain);
   paintGrain(grain);
 
+  const nameOf = (moment: HTMLElement) =>
+    moment.classList.contains('opening') ? 'opening' : (moment.dataset.song ?? '');
+  const pageOf = (moment: HTMLElement): Page => ({
+    id: moment.dataset.id ?? '',
+    text: [...moment.querySelectorAll('.line > .sr-only')].map((line) => line.textContent).join(' '),
+  });
+  // Words move up to make room wherever there's a set behind them.
+  for (const moment of moments) {
+    if (nameOf(moment) !== 'opening' && nameOf(moment) in SETS) moment.classList.add('on-stage');
+  }
+
   let current: { name: string; scene: Scene; stage: SVGGElement; index: number } | null = null;
 
   const view = (): View => ({
@@ -30,31 +42,60 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
     tall: window.innerHeight > window.innerWidth * 1.15,
   });
 
-  const raise = (name: string, index: number, finished: boolean) => {
+  /** Builds a set as it should look on this page, and brings it in if this is its first. */
+  const raise = (name: string, index: number, finished: boolean, fade = true) => {
     const stage = group(svg);
     const words = moments[index].querySelector<HTMLElement>('.words')!;
     const scene = SETS[name](stage, view(), words);
     current = { name, scene, stage, index };
-    scene.enter(finished || reduced);
+    let first = index;
+    while (first > 0 && nameOf(moments[first - 1]) === name) first--;
+    const arriving = index === first && !finished && !reduced;
+    scene.enter(!arriving);
+    for (let i = first + 1; i <= index; i++) scene.page?.(pageOf(moments[i]), true);
+    if (!arriving && fade) gsap.from(stage, { opacity: 0, duration: reduced ? 0.6 : 0.9 });
+  };
+
+  /** Swaps in a finished copy of the same set, for going back a page. */
+  const rewind = (index: number) => {
+    const old = current!;
+    old.scene.destroy();
+    raise(old.name, index, true);
+    gsap.delayedCall(0.95, () => old.stage.remove());
   };
 
   const show = (index: number, finished: boolean) => {
-    const moment = moments[index];
-    const name = moment.classList.contains('opening') ? 'opening' : (moment.dataset.song ?? '');
-    if (current?.name !== name) {
-      if (current) {
-        const { scene, stage } = current;
-        if (reduced) {
-          gsap.to(stage, { opacity: 0, duration: 0.7, onComplete: () => (scene.destroy(), stage.remove()) });
-        } else {
-          scene.leave(() => stage.remove());
-        }
-        current = null;
-      }
-      if (name in SETS) raise(name, index, finished);
+    const name = nameOf(moments[index]);
+    if (current?.name === name) {
+      if (!current.scene.page) return;
+      if (finished) return rewind(index);
+      current.index = index;
+      current.scene.page(pageOf(moments[index]), reduced);
+      return;
     }
-    if (current) current.index = index;
-    current?.scene.page?.(moment.dataset.id ?? '', finished || reduced);
+    if (current) {
+      const { scene, stage } = current;
+      if (reduced) {
+        gsap.to(stage, { opacity: 0, duration: 0.7, onComplete: () => (scene.destroy(), stage.remove()) });
+      } else {
+        scene.leave(() => stage.remove());
+      }
+      current = null;
+    }
+    if (name in SETS) raise(name, index, finished);
+    rehearse(index);
+  };
+
+  /** Builds the next set off stage while nothing is happening, so it's quick later. */
+  const rehearsed = new Set<string>();
+  const rehearse = (index: number) => {
+    const next = moments.slice(index).map(nameOf).find((name) => name in SETS && name !== current?.name);
+    if (!next || rehearsed.has(next)) return;
+    rehearsed.add(next);
+    setTimeout(() => {
+      const scratch = group(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+      SETS[next](scratch, view(), document.createElement('div')).destroy();
+    }, 5000);
   };
 
   // The set is cut to fit the screen, so cut it again when the screen changes.
@@ -73,8 +114,7 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
       const { name, scene, stage, index } = current;
       scene.destroy();
       stage.remove();
-      raise(name, index, true);
-      current?.scene.page?.(moments[index].dataset.id ?? '', true);
+      raise(name, index, true, false);
     }, 200);
   });
 

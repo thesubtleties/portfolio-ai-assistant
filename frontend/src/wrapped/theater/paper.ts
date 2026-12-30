@@ -36,10 +36,19 @@ export const star = (r: number, inner = 0.42, points = 5): string =>
     return `${i ? 'L' : 'M'}${(Math.cos(angle) * length).toFixed(1)} ${(Math.sin(angle) * length).toFixed(1)}`;
   }).join('') + 'Z';
 
+const cuts = new Map<string, { shape: string; seed: number }>();
+
 /** Re-cuts a smooth outline by hand: many short, slightly uneven edges. */
 export function cut(d: string, step = 10, wobble = 0.9): string {
+  // Measuring outlines is slow, so remember every cut and where it left off.
+  const key = `${seed}|${step}|${wobble}|${d}`;
+  const known = cuts.get(key);
+  if (known) {
+    seed = known.seed;
+    return known.shape;
+  }
   const path = document.createElementNS(NS, 'path');
-  return d
+  const shape = d
     .split(/(?=M)/)
     .filter((part) => part.trim())
     .map((part) => {
@@ -58,13 +67,15 @@ export function cut(d: string, step = 10, wobble = 0.9): string {
       return `${out}Z`;
     })
     .join('');
+  cuts.set(key, { shape, seed });
+  return shape;
 }
 
 /** A soft shadow made of plain strokes. Real blurs are slow in Safari. */
-export function shadow(d: string, parent: Element, size = 1): void {
+export function shadow(d: string, parent: Element, size = 1, color = '#4a3a22'): void {
   for (const width of [26, 17, 10, 4]) {
     el('path', {
-      d, fill: 'none', stroke: '#4a3a22', 'stroke-width': width * size,
+      d, fill: 'none', stroke: color, 'stroke-width': width * size,
       'stroke-opacity': 0.05, 'stroke-linejoin': 'round', transform: `translate(0 ${3 * size})`,
     }, parent);
   }
@@ -74,13 +85,16 @@ interface PieceOptions {
   step?: number;
   wobble?: number;
   shadowSize?: number;
+  shadowColor?: string;
+  /** The light along the top edge. */
+  edge?: string;
 }
 
 export function paper(d: string, fill: string, parent: Element, options: PieceOptions = {}): void {
   const shape = cut(d, options.step ?? 12, options.wobble ?? 1);
-  shadow(shape, parent, options.shadowSize);
-  el('path', { d: shape, fill: '#fff', transform: 'translate(0 -1.4)' }, parent);
-  el('path', { d: shape, fill }, parent);
+  shadow(shape, parent, options.shadowSize, options.shadowColor);
+  el('path', { d: shape, fill: options.edge ?? '#fff', transform: 'translate(0 -1.4)', class: 'edge' }, parent);
+  el('path', { d: shape, fill, class: 'fill' }, parent);
 }
 
 export type Glitter = 'gold' | 'silver';

@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  workers: 4,
+  workers: 8,
   use: {
     baseURL: 'http://localhost:4321',
     viewport: { width: 1280, height: 800 },

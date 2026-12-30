@@ -349,3 +349,28 @@ test('the ticket does not cover the numbers on a small phone', async ({ page }) 
     .evaluateAll((els) => Math.max(...els.map((el) => el.getBoundingClientRect().bottom)));
   expect(ticket.y).toBeGreaterThan(lowest - 14);
 });
+
+test('a late script still starts the show if nobody has scrolled', async ({ page }) => {
+  const arrival = new Promise((done) => setTimeout(done, 5500));
+  await page.route(/_assets\/.*\.js/, async (route) => {
+    await arrival;
+    await route.continue();
+  });
+  await page.goto('/2026', { waitUntil: 'commit' });
+  await expect(page.locator(`[data-id="${second.id}"]`)).toBeVisible({ timeout: 5400 });
+  await expect(root(page)).toHaveAttribute('data-active', story[0].id, { timeout: 6000 });
+  await expect(page.locator('.theater .number')).toHaveCount(4);
+});
+
+test('the page needs nothing from other sites', async ({ page }) => {
+  const outside: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith('http') && url.hostname !== 'localhost') outside.push(url.href);
+  });
+  await page.goto('/2026');
+  await at(page, story[0].id);
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.fonts.check('16px "Crimson Text"'))).toBe(true);
+  expect(outside).toEqual([]);
+});

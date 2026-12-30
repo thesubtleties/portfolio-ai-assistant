@@ -14,9 +14,11 @@ declare global {
 
 const root = document.querySelector<HTMLElement>('[data-story]');
 
-// If this loaded so late that the page fell back to plain text, leave it alone:
-// someone may already be reading.
-if (root && document.documentElement.classList.contains('playing')) {
+// If this loaded so late that the page fell back to plain text, only take over
+// when nobody has started scrolling through it yet.
+const page = document.documentElement;
+if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
+  page.classList.add('playing');
   window.scrollTo(0, 0);
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

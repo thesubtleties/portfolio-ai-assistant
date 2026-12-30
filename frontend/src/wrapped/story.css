@@ -1,3 +1,18 @@
+/* Served from here, because ad blockers often stop Google Fonts. */
+@font-face {
+  font-family: 'Crimson Text';
+  src: url('/fonts/crimson-text.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: swap;
+}
+
 * {
   margin: 0;
   padding: 0;

@@ -25,16 +25,12 @@ const { title, description, path, themeColor } = Astro.props;
     <meta property="og:description" content={description} />
     <meta property="og:type" content="article" />
     <meta property="og:url" content={`https://sbtl.dev${path}`} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;1,400&family=Space+Grotesk:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/fonts/crimson-text.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <script defer data-domain="sbtl.dev" data-api="/api/anonstats/event" src="/api/anonstats/js/script.file-downloads.outbound-links.js"></script>
     <script is:inline>
-      // Switch to the full-screen version, and back to plain text if the
-      // script that drives it hasn't started within a few seconds.
+      // Switch to the full-screen version, and back to plain text if the script
+      // that drives it hasn't started within a few seconds.
       document.documentElement.classList.add('playing');
       setTimeout(function () {
         if (!window.storyReady) document.documentElement.classList.remove('playing');

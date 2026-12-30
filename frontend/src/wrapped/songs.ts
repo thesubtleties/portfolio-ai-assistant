@@ -20,7 +20,7 @@ export const songs: Record<string, Song> = {
   nashville: { file: 'glorious.m4a', start: 0, volume: 0.47, fade: 3 },
   august: { file: 'pink-skies.m4a', start: 0, volume: 0.64, fade: 4 },
   mocha: { file: 'parachute.m4a', start: 0, volume: 0.75, fade: 4 },
-  home: { file: 'chant.m4a', start: 0, volume: 0.6, fade: 3 },
+  home: { file: 'chant.m4a', start: 0, volume: 0.5, fade: 3 },
   // Same recording as the opening, coming in just before it opens up at 2:15.
   finale: { file: 'shooting-stars.m4a', start: 132, volume: 0.65, fade: 2 },
 };

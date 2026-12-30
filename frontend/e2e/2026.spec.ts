@@ -135,3 +135,62 @@ test('text is a comfortable size on a phone', async ({ page }) => {
     .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(size).toBeGreaterThanOrEqual(24);
 });
+
+test('the back link stays readable after quick steps', async ({ page }) => {
+  await page.goto('/2026#home-1');
+  await at(page, 'home-1');
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('ArrowUp');
+  await at(page, 'people-1');
+  await expect(page.locator('.back')).toHaveCSS('color', 'rgb(248, 249, 250)');
+});
+
+test('buttons move forward and back without any scrolling', async ({ page }) => {
+  await page.goto('/2026#before-1');
+  await at(page, 'before-1');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await at(page, 'before-2');
+  await page.getByRole('button', { name: 'Previous' }).focus();
+  await page.keyboard.press('Enter');
+  await at(page, 'before-1');
+});
+
+test('a late script leaves someone who is already reading alone', async ({ page }) => {
+  // Hold every script until the same moment, just after the 4 second fallback.
+  const arrival = new Promise((done) => setTimeout(done, 6000));
+  await page.route(/_assets\/.*\.js/, async (route) => {
+    await arrival;
+    await route.continue();
+  });
+  await page.goto('/2026', { waitUntil: 'commit' });
+  await expect(page.locator('[data-id="before-1"]')).toBeVisible({ timeout: 5400 });
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await page.waitForTimeout(4000);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  await expect(page.locator('[data-id="closing"]')).toBeVisible();
+});
+
+test('if the script breaks while starting, the words still show', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.matchMedia = () => {
+      throw new Error('broken on purpose');
+    };
+  });
+  await page.goto('/2026');
+  await expect(page.locator('[data-id="before-1"]')).toBeVisible({ timeout: 6000 });
+});
+
+test('sideways swipes are left to the browser', async ({ page }) => {
+  await page.goto('/2026#before-1');
+  await at(page, 'before-1');
+  const blocked = await page.evaluate(() =>
+    Array.from({ length: 10 }, () => {
+      const event = new WheelEvent('wheel', { deltaX: -90, deltaY: 3, cancelable: true, bubbles: true });
+      document.body.dispatchEvent(event);
+      return event.defaultPrevented;
+    }).some(Boolean)
+  );
+  expect(blocked).toBe(false);
+  await expect(root(page)).toHaveAttribute('data-active', 'before-1');
+});

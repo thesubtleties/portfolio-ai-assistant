@@ -16,3 +16,7 @@ test('the live server health check gets its own answer', async ({ request }) => 
 test('the old chat test page is not public', async ({ request }) => {
   expect((await request.get('/test-chat')).status()).toBe(404);
 });
+
+test('folders do not list their files', async ({ request }) => {
+  expect((await request.get('/images/')).status()).toBe(404);
+});

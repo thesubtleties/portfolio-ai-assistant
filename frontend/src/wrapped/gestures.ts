@@ -83,6 +83,7 @@ export function attachGestures(
     'wheel',
     (event) => {
       if (event.ctrlKey) return; // pinch to zoom
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return; // swipe back
       event.preventDefault();
       const unit =
         event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? target.innerHeight : 1;

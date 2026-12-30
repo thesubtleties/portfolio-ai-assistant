@@ -50,6 +50,11 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
       moments.forEach((other) => (other.inert = other !== moment));
       if (announcer) announcer.textContent = describe(moment);
 
+      const tint = () => {
+        root.style.setProperty('--ink', INK[ink as Ink]);
+        themeColor?.setAttribute('content', bg);
+      };
+
       const tl = gsap.timeline();
       timeline = tl;
 
@@ -62,10 +67,7 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
         currentBg = bg;
         const melt = first ? 0 : MELT * pace;
         if (!first) tl.to({}, { duration: BREATH });
-        tl.call(() => {
-          root.style.setProperty('--ink', INK[ink as Ink]);
-          themeColor?.setAttribute('content', bg);
-        });
+        tl.call(tint);
         if (via && !first) {
           tl.to(root, { backgroundColor: via, duration: melt / 2, ease: 'sine.in' });
           tl.to(root, { backgroundColor: bg, duration: melt / 2, ease: 'sine.out' });
@@ -73,7 +75,8 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
           tl.to(root, { backgroundColor: bg, duration: melt, ease: 'sine.inOut' });
         }
       } else {
-        // An interrupted melt may have left the color partway.
+        // An interrupted melt may have left the colors partway.
+        tl.call(tint);
         tl.to(root, { backgroundColor: bg, duration: 0.4 });
       }
 

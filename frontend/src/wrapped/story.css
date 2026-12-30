@@ -47,6 +47,10 @@ body {
   display: none;
 }
 
+.steps {
+  display: none;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -127,4 +131,53 @@ button:focus-visible {
   border-radius: 999px;
   background: none;
   cursor: pointer;
+}
+
+/* Quiet arrows: a hint to keep going, and a way through without scrolling. */
+.playing .steps {
+  position: absolute;
+  z-index: 2;
+  bottom: 0.4rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.step {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink, #2c3e50);
+  opacity: 0.55;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.3s ease, color 0.8s ease;
+}
+
+.step svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.step:hover,
+.step:focus-visible {
+  opacity: 1;
+}
+
+.step:focus-visible {
+  outline-offset: -4px;
+}
+
+.step.previous:not(:hover, :focus-visible),
+.step[aria-disabled='true'] {
+  opacity: 0;
+}
+
+.step[aria-disabled='true'] {
+  pointer-events: none;
 }

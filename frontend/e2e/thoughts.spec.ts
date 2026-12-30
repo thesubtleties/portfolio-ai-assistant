@@ -37,3 +37,13 @@ test('the nav fits on a narrow phone', async ({ page }) => {
     .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
   expect(Math.max(...heights)).toBeLessThan(40);
 });
+
+for (const width of [360, 390, 430]) {
+  test(`the nav links keep clear of the logo at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/thoughts');
+    const logo = (await page.locator('.logo').boundingBox())!;
+    const first = (await page.locator('.nav-links a').first().boundingBox())!;
+    expect(first.x - (logo.x + logo.width)).toBeGreaterThanOrEqual(12);
+  });
+}

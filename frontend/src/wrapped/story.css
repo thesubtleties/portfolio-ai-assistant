@@ -24,7 +24,7 @@ body {
 }
 
 .line {
-  font-size: clamp(1.25rem, min(5.2vw, 7vh), 3.1rem);
+  font-size: clamp(1.25rem, min(6.6vw, 7vh), 3.1rem);
   font-weight: 400;
   line-height: 1.35;
   text-wrap: balance;

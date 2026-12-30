@@ -1,0 +1,118 @@
+import { gsap } from 'gsap';
+import { INK, type Ink } from './story';
+
+export interface Stage {
+  /** Moment ids, in order. */
+  ids: string[];
+  show(index: number, written: boolean, onWritten: () => void): void;
+  /** Hurry the words that are still coming in. */
+  finish(): void;
+}
+
+// Seconds, before each moment's own pace is applied.
+const LEAVE = 0.7;
+const BREATH = 0.25;
+const MELT = 1.4;
+const WORD = 0.7;
+const STAGGER = 0.09;
+const DRIFT = 14; // px
+const HURRY = 5;
+
+export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }): Stage {
+  const moments = gsap.utils.toArray<HTMLElement>('.moment', root);
+  const announcer = root.querySelector<HTMLElement>('[data-announce]');
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  let timeline: gsap.core.Timeline | null = null;
+  let currentBg = '';
+
+  moments.forEach((moment) => (moment.inert = true));
+
+  const describe = (moment: HTMLElement) =>
+    [...moment.querySelectorAll('.line > .sr-only')].map((el) => el.textContent).join(' ');
+
+  return {
+    ids: moments.map((moment) => moment.dataset.id ?? ''),
+
+    show(index, written, onWritten) {
+      timeline?.kill();
+      const moment = moments[index];
+      const { bg = INK.light, via, ink = 'dark', id = '' } = moment.dataset;
+      const pace = reduced ? 1 : Number(moment.dataset.pace ?? 1);
+      const words = [...moment.querySelectorAll('.word')];
+      const vanishing = [...moment.querySelectorAll('.vanish')];
+      const extras = [...moment.querySelectorAll('.extra')];
+      const leaving = moments.filter(
+        (other) => other !== moment && Number(gsap.getProperty(other, 'opacity')) > 0
+      );
+
+      root.dataset.active = id;
+      root.dataset.settled = 'false';
+      moments.forEach((other) => (other.inert = other !== moment));
+      if (announcer) announcer.textContent = describe(moment);
+
+      const tl = gsap.timeline();
+      timeline = tl;
+
+      if (leaving.length) {
+        tl.to(leaving, { autoAlpha: 0, duration: LEAVE, ease: 'power1.in' });
+      }
+
+      if (bg !== currentBg) {
+        const first = currentBg === '';
+        currentBg = bg;
+        const melt = first ? 0 : MELT * pace;
+        if (!first) tl.to({}, { duration: BREATH });
+        tl.call(() => {
+          root.style.setProperty('--ink', INK[ink as Ink]);
+          themeColor?.setAttribute('content', bg);
+        });
+        if (via && !first) {
+          tl.to(root, { backgroundColor: via, duration: melt / 2, ease: 'sine.in' });
+          tl.to(root, { backgroundColor: bg, duration: melt / 2, ease: 'sine.out' });
+        } else {
+          tl.to(root, { backgroundColor: bg, duration: melt, ease: 'sine.inOut' });
+        }
+      } else {
+        // An interrupted melt may have left the color partway.
+        tl.to(root, { backgroundColor: bg, duration: 0.4 });
+      }
+
+      const settle = () => {
+        tl.timeScale(1);
+        root.dataset.settled = 'true';
+        onWritten();
+      };
+
+      if (written) {
+        tl.set(words, { opacity: 1, y: 0 });
+        tl.set(vanishing, { opacity: 0 });
+        tl.set(extras, { autoAlpha: 1 });
+        tl.to(moment, { autoAlpha: 1, duration: LEAVE, ease: 'power1.out' });
+        tl.call(settle);
+        return;
+      }
+
+      tl.set(words, { opacity: 0, y: reduced ? 0 : DRIFT });
+      tl.set(extras, { autoAlpha: 0 });
+      tl.set(moment, { autoAlpha: 1 });
+      if (words.length) {
+        tl.to(words, {
+          opacity: 1,
+          y: 0,
+          duration: WORD * pace,
+          stagger: reduced ? 0 : STAGGER * pace,
+          ease: 'power2.out',
+        });
+      }
+      if (extras.length) tl.to(extras, { autoAlpha: 1, duration: 0.8 }, '-=0.2');
+      tl.call(settle);
+      if (vanishing.length) {
+        tl.to(vanishing, { opacity: 0, duration: 2.4, ease: 'sine.inOut' }, '+=1.6');
+      }
+    },
+
+    finish() {
+      timeline?.timeScale(HURRY);
+    },
+  };
+}

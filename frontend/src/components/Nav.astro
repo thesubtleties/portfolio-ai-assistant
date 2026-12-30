@@ -117,14 +117,24 @@ const base = Astro.url.pathname === '/' ? '' : '/';
     }
   }
 
-
-  @media (max-width: 360px) {
+  @media (max-width: 480px) {
     .nav-links {
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .nav-links a {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      padding: var(--spacing-xs) 0.1rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .nav-links {
+      gap: 0.3rem;
+    }
+
+    .nav-links a {
+      font-size: 0.72rem;
     }
   }
 </style>

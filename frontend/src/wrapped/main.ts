@@ -1,6 +1,10 @@
+import { createAudio } from './audio';
 import { attachGestures } from './gestures';
 import { createNavigator } from './navigator';
+import { createPlayer } from './player';
+import { chapterSongs, songs } from './songs';
 import { createStage } from './stage';
+import { story } from './story';
 
 declare global {
   interface Window {
@@ -25,11 +29,28 @@ if (root && document.documentElement.classList.contains('playing')) {
   const previous = root.querySelector('[data-previous]');
   const next = root.querySelector('[data-next]');
 
+  const audio = createAudio();
+  const player = createPlayer(songs, audio.createTrack);
+  const songAt = (index: number) => chapterSongs[story[index]?.chapter] ?? null;
+  const soundButton = root.querySelector('[data-sound]');
+  let soundOn = false;
+  const setSound = (on: boolean) => {
+    soundOn = on;
+    if (on) audio.unlock();
+    player.setOn(on);
+    soundButton?.setAttribute('aria-pressed', String(on));
+    if (import.meta.env.DEV) sessionStorage.setItem('sound', String(on));
+  };
+
   const nav = createNavigator({
     count: stage.ids.length,
     start,
     onShow: (index, written) => {
       stage.show(index, written, () => nav.settled(index));
+      player.show(songAt(index));
+      const upcoming = story.slice(index).find((m, i) => songAt(index + i) !== songAt(index));
+      if (upcoming) player.prepare(chapterSongs[upcoming.chapter] ?? null);
+      if (import.meta.env.DEV) history.replaceState(null, '', `#${stage.ids[index]}`);
       previous?.setAttribute('aria-disabled', String(index === 0));
       next?.setAttribute('aria-disabled', String(index === stage.ids.length - 1));
     },
@@ -38,9 +59,34 @@ if (root && document.documentElement.classList.contains('playing')) {
 
   nav.begin();
   attachGestures(window, nav);
-  root.querySelector('[data-begin]')?.addEventListener('click', () => nav.jump(1));
+  root.querySelectorAll<HTMLElement>('[data-begin]').forEach((button) =>
+    button.addEventListener('click', () => {
+      setSound(button.dataset.begin === 'sound');
+      nav.jump(1);
+    })
+  );
+  soundButton?.addEventListener('click', () => setSound(!soundOn));
+  document.addEventListener('visibilitychange', () => player.setHidden(document.hidden));
   previous?.addEventListener('click', () => nav.prev());
   next?.addEventListener('click', () => nav.next());
+
+  // While writing, saving a file reloads the page. Browsers want a click or key
+  // before any sound, so pick the music back up on the first one.
+  if (import.meta.env.DEV) {
+    void import('./tune').then(({ attachTuner }) =>
+      attachTuner(player, () => stage.ids[nav.index])
+    );
+    if (sessionStorage.getItem('sound') === 'true') {
+      const resume = (event: Event) => {
+        window.removeEventListener('pointerdown', resume);
+        window.removeEventListener('keydown', resume);
+        const onButton = event.target instanceof Element && event.target.closest('button');
+        if (!soundOn && !onButton) setSound(true);
+      };
+      window.addEventListener('pointerdown', resume);
+      window.addEventListener('keydown', resume);
+    }
+  }
 
   // Last, so an error above still falls back to plain text.
   window.storyReady = true;

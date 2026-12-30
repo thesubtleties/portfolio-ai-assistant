@@ -20,6 +20,7 @@ const links = [
 >
   <main class="story" data-story>
     <a class="back" href="/thoughts">Thoughts</a>
+    <button class="sound" type="button" aria-pressed="false" aria-label="Sound" data-sound>Sound</button>
     {
       story.map((moment) => (
         <div
@@ -50,9 +51,14 @@ const links = [
               );
             })}
             {moment.kind === 'opening' && (
-              <button class="extra begin" type="button" data-begin>
-                Begin
-              </button>
+              <div class="extra begins">
+                <button class="begin" type="button" data-begin="sound">
+                  With sound
+                </button>
+                <button class="begin" type="button" data-begin="silent">
+                  Without
+                </button>
+              </div>
             )}
             {moment.kind === 'closing' && (
               <ul class="extra links">

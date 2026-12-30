@@ -59,11 +59,57 @@ test('stops at the end, and goes back a step', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'GitHub' })).toBeHidden();
 });
 
-test('the Begin button starts the year', async ({ page }) => {
+const songRequests = (page: Page) => {
+  const seen: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/audio/')) seen.push(new URL(request.url()).pathname);
+  });
+  return seen;
+};
+// The real songs are not in the repo, so these stand in for missing files.
+const withoutSongs = (page: Page) =>
+  page.route('**/audio/**', (route) => route.fulfill({ status: 404 }));
+
+test('starting without sound never loads a song', async ({ page }) => {
+  const seen = songRequests(page);
   await page.goto('/2026');
   await at(page, 'opening');
-  await page.getByRole('button', { name: 'Begin' }).click();
-  await expect(root(page)).toHaveAttribute('data-active', 'before-1');
+  await page.getByRole('button', { name: 'Without' }).click();
+  await at(page, 'before-1');
+  await expect(page.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  expect(seen).toEqual([]);
+});
+
+test('starting with sound loads the first song, and missing songs break nothing', async ({ page }) => {
+  await withoutSongs(page);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const seen = songRequests(page);
+  await page.goto('/2026');
+  await at(page, 'opening');
+  await page.getByRole('button', { name: 'With sound' }).click();
+  await at(page, 'before-1');
+  await expect(page.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(seen).toContain('/audio/shooting-stars.m4a');
+  await page.keyboard.press('ArrowDown');
+  await at(page, 'before-2');
+  expect(errors).toEqual([]);
+});
+
+test('sound can be turned on part way through', async ({ page }) => {
+  await withoutSongs(page);
+  const seen = songRequests(page);
+  await page.goto('/2026#august-1');
+  await at(page, 'august-1');
+  expect(seen).toEqual([]);
+  await page.getByRole('button', { name: 'Sound', exact: true }).click();
+  await expect.poll(() => seen).toContain('/audio/pink-skies.m4a');
+});
+
+test('the tuning panel is not part of the real site', async ({ page }) => {
+  await page.goto('/2026');
+  await at(page, 'opening');
+  await expect(page.locator('[data-tune]')).toHaveCount(0);
 });
 
 test('one burst of scrolling moves one moment', async ({ page }) => {

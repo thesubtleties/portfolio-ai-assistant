@@ -26,3 +26,6 @@ pnpm-debug.log*
 # test output
 test-results/
 playwright-report/
+
+# songs: kept out of this public repo on purpose
+public/audio/

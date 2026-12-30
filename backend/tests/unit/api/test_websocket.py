@@ -5,14 +5,6 @@ These unit tests focus on:
 2. Parameter validation
 3. Response structure validation
 4. Integration with FastAPI's dependency injection
-
-For end-to-end message flow testing, use the manual test page at:
-http://localhost:3001/test-chat
-
-The manual test page provides:
-- Real database/Redis integration
-- Complete message flow validation
-- Visual debugging and user experience testing
 """
 
 import pytest

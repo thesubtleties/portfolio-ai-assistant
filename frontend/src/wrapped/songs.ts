@@ -1,6 +1,6 @@
-// The music for /2026. Times are in seconds.
+// The music for /2026, by the names used in story.md. Times are in seconds.
 // To swap a song: put the file in public/audio/ and change its line here.
-// The files stay out of git. A missing one just leaves its chapters silent.
+// The files stay out of git. A missing one just leaves its pages silent.
 
 export interface Song {
   file: string;
@@ -16,27 +16,11 @@ export interface Song {
 
 export const songs: Record<string, Song> = {
   // Quiet part only, so lingering never gives away the ending.
-  opening: { file: 'shooting-stars.m4a', start: 0, loop: [0, 88], volume: 0.65, fade: 3 },
-  nashville: { file: 'glorious.m4a', start: 0, volume: 0.47, fade: 3 },
-  august: { file: 'pink-skies.m4a', start: 0, volume: 0.64, fade: 4 },
-  mocha: { file: 'parachute.m4a', start: 0, volume: 0.75, fade: 4 },
-  home: { file: 'chant.m4a', start: 0, volume: 0.5, fade: 3 },
+  'shooting stars quiet': { file: 'shooting-stars.m4a', start: 0, loop: [0, 88], volume: 0.65, fade: 3 },
+  glorious: { file: 'glorious.m4a', start: 0, volume: 0.47, fade: 3 },
+  'pink skies': { file: 'pink-skies.m4a', start: 0, volume: 0.64, fade: 4 },
+  parachute: { file: 'parachute.m4a', start: 0, volume: 0.75, fade: 4 },
+  chant: { file: 'chant.m4a', start: 0, volume: 0.5, fade: 3 },
   // Same recording as the opening, coming in just before it opens up at 2:15.
-  finale: { file: 'shooting-stars.m4a', start: 132, volume: 0.65, fade: 2 },
-};
-
-/** Which song plays under each chapter. */
-export const chapterSongs: Record<string, keyof typeof songs> = {
-  opening: 'opening',
-  before: 'opening',
-  nashville: 'nashville',
-  bike: 'nashville',
-  august: 'august',
-  mocha: 'mocha',
-  quiet: 'mocha',
-  people: 'home',
-  home: 'home',
-  building: 'home',
-  '2027': 'finale',
-  closing: 'finale',
+  'shooting stars big': { file: 'shooting-stars.m4a', start: 132, volume: 0.65, fade: 2 },
 };

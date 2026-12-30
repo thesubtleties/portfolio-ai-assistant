@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { INK, type Ink } from './story';
+import { INK, type Ink } from './look';
 
 export interface Stage {
   /** Moment ids, in order. */
@@ -36,7 +36,7 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
     show(index, written, onWritten) {
       timeline?.kill();
       const moment = moments[index];
-      const { bg = INK.light, via, ink = 'dark', id = '' } = moment.dataset;
+      const { bg = INK.light, ink = 'dark', id = '' } = moment.dataset;
       const pace = reduced ? 1 : Number(moment.dataset.pace ?? 1);
       const words = [...moment.querySelectorAll('.word')];
       const vanishing = [...moment.querySelectorAll('.vanish')];
@@ -68,12 +68,7 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
         const melt = first ? 0 : MELT * pace;
         if (!first) tl.to({}, { duration: BREATH });
         tl.call(tint);
-        if (via && !first) {
-          tl.to(root, { backgroundColor: via, duration: melt / 2, ease: 'sine.in' });
-          tl.to(root, { backgroundColor: bg, duration: melt / 2, ease: 'sine.out' });
-        } else {
-          tl.to(root, { backgroundColor: bg, duration: melt, ease: 'sine.inOut' });
-        }
+        tl.to(root, { backgroundColor: bg, duration: melt, ease: 'sine.inOut' });
       } else {
         // An interrupted melt may have left the colors partway.
         tl.call(tint);

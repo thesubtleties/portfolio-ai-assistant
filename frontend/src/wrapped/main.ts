@@ -2,9 +2,8 @@ import { createAudio } from './audio';
 import { attachGestures } from './gestures';
 import { createNavigator } from './navigator';
 import { createPlayer } from './player';
-import { chapterSongs, songs } from './songs';
+import { songs } from './songs';
 import { createStage } from './stage';
-import { story } from './story';
 
 declare global {
   interface Window {
@@ -31,7 +30,9 @@ if (root && document.documentElement.classList.contains('playing')) {
 
   const audio = createAudio();
   const player = createPlayer(songs, audio.createTrack);
-  const songAt = (index: number) => chapterSongs[story[index]?.chapter] ?? null;
+  const playlist = [...root.querySelectorAll<HTMLElement>('.moment')].map(
+    (moment) => moment.dataset.song ?? null
+  );
   const soundButton = root.querySelector('[data-sound]');
   let soundOn = false;
   const setSound = (on: boolean) => {
@@ -47,9 +48,8 @@ if (root && document.documentElement.classList.contains('playing')) {
     start,
     onShow: (index, written) => {
       stage.show(index, written, () => nav.settled(index));
-      player.show(songAt(index));
-      const upcoming = story.slice(index).find((m, i) => songAt(index + i) !== songAt(index));
-      if (upcoming) player.prepare(chapterSongs[upcoming.chapter] ?? null);
+      player.show(playlist[index]);
+      player.prepare(playlist.slice(index).find((song) => song !== playlist[index]) ?? null);
       if (import.meta.env.DEV) history.replaceState(null, '', `#${stage.ids[index]}`);
       previous?.setAttribute('aria-disabled', String(index === 0));
       next?.setAttribute('aria-disabled', String(index === stage.ids.length - 1));

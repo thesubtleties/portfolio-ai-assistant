@@ -1,5 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { story } from '../src/wrapped/story';
+import { readFileSync } from 'node:fs';
+import { INK } from '../src/wrapped/look';
+import { parseStory } from '../src/wrapped/parse-story';
+import { songs } from '../src/wrapped/songs';
+
+// These tests follow whatever story.md says, so rewriting it can't break them.
+const story = parseStory(
+  readFileSync(new URL('../src/wrapped/story.md', import.meta.url), 'utf8')
+);
+const [, second, third] = story;
+const last = story.at(-1)!;
+const beforeLast = story.at(-2)!;
+const rgb = (hex: string) =>
+  `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -7,8 +20,8 @@ test.describe('without JavaScript', () => {
   test('the year reads as a normal page', async ({ page }) => {
     await page.goto('/2026');
     await expect(page).toHaveTitle('2026 | Steven Glab');
-    await expect(page.locator('[data-id="before-3"]')).toBeVisible();
-    await expect(page.locator('[data-id="closing"]')).toBeVisible();
+    await expect(page.locator(`[data-id="${second.id}"]`)).toBeVisible();
+    await expect(page.locator(`[data-id="${last.id}"]`)).toBeVisible();
     await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
       'href',
       'https://www.linkedin.com/in/stevenglab/'
@@ -49,13 +62,13 @@ for (let from = 0; from < story.length - 1; from += STRETCH) {
 }
 
 test('stops at the end, and goes back a step', async ({ page }) => {
-  await page.goto('/2026#closing');
-  await at(page, 'closing');
+  await page.goto(`/2026#${last.id}`);
+  await at(page, last.id);
   await expect(page.getByRole('link', { name: 'GitHub' })).toBeVisible();
   await page.keyboard.press('ArrowDown');
-  await at(page, 'closing');
+  await at(page, last.id);
   await page.keyboard.press('ArrowUp');
-  await at(page, '2027-2');
+  await at(page, beforeLast.id);
   await expect(page.getByRole('link', { name: 'GitHub' })).toBeHidden();
 });
 
@@ -73,9 +86,9 @@ const withoutSongs = (page: Page) =>
 test('starting without sound never loads a song', async ({ page }) => {
   const seen = songRequests(page);
   await page.goto('/2026');
-  await at(page, 'opening');
+  await at(page, story[0].id);
   await page.getByRole('button', { name: 'Without' }).click();
-  await at(page, 'before-1');
+  await at(page, second.id);
   await expect(page.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute('aria-pressed', 'false');
   expect(seen).toEqual([]);
 });
@@ -86,81 +99,93 @@ test('starting with sound loads the first song, and missing songs break nothing'
   page.on('pageerror', (error) => errors.push(error.message));
   const seen = songRequests(page);
   await page.goto('/2026');
-  await at(page, 'opening');
+  await at(page, story[0].id);
   await page.getByRole('button', { name: 'With sound' }).click();
-  await at(page, 'before-1');
+  await at(page, second.id);
   await expect(page.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  expect(seen).toContain('/audio/shooting-stars.m4a');
+  expect(seen).toContain(`/audio/${songs[second.song!].file}`);
   await page.keyboard.press('ArrowDown');
-  await at(page, 'before-2');
+  await at(page, third.id);
   expect(errors).toEqual([]);
 });
 
 test('sound can be turned on part way through', async ({ page }) => {
+  const later = story.find((m) => m.song && m.song !== story[0].song)!;
   await withoutSongs(page);
   const seen = songRequests(page);
-  await page.goto('/2026#august-1');
-  await at(page, 'august-1');
+  await page.goto(`/2026#${later.id}`);
+  await at(page, later.id);
   expect(seen).toEqual([]);
   await page.getByRole('button', { name: 'Sound', exact: true }).click();
-  await expect.poll(() => seen).toContain('/audio/pink-skies.m4a');
+  await expect.poll(() => seen).toContain(`/audio/${songs[later.song!].file}`);
+});
+
+test('notes in story.md never reach the site', async ({ request }) => {
+  const html = await (await request.get('/2026')).text();
+  expect(html).not.toContain('HOW THIS WORKS');
+  for (const script of html.matchAll(/\/_assets\/[^"']+\.js/g)) {
+    expect(await (await request.get(script[0])).text()).not.toContain('HOW THIS WORKS');
+  }
 });
 
 test('the tuning panel is not part of the real site', async ({ page }) => {
   await page.goto('/2026');
-  await at(page, 'opening');
+  await at(page, story[0].id);
   await expect(page.locator('[data-tune]')).toHaveCount(0);
 });
 
 test('one burst of scrolling moves one moment', async ({ page }) => {
-  await page.goto('/2026#before-1');
-  await at(page, 'before-1');
+  await page.goto(`/2026#${second.id}`);
+  await at(page, second.id);
   await page.mouse.move(600, 400);
   for (const delta of [120, 100, 80, 60, 40, 20, 10, 5]) await page.mouse.wheel(0, delta);
   await page.waitForTimeout(500);
-  await expect(root(page)).toHaveAttribute('data-active', 'before-2');
+  await expect(root(page)).toHaveAttribute('data-active', third.id);
 });
 
 test('changing your mind mid-transition lands cleanly', async ({ page }) => {
-  await page.goto('/2026#bike-2');
-  await at(page, 'bike-2');
+  const from = story.find((m, i) => i > 0 && story[i + 1] && story[i + 1].bg !== m.bg)!;
+  await page.goto(`/2026#${from.id}`);
+  await at(page, from.id);
   await page.keyboard.press('ArrowDown');
   await page.waitForTimeout(700);
   await page.keyboard.press('ArrowUp');
-  await at(page, 'bike-2');
-  await expect(root(page)).toHaveCSS('background-color', 'rgb(156, 63, 30)');
+  await at(page, from.id);
+  await expect(root(page)).toHaveCSS('background-color', rgb(from.bg));
   const visible = await page
     .locator('.moment')
     .evaluateAll((els) =>
       els.filter((el) => getComputedStyle(el).visibility === 'visible').map((el) => (el as HTMLElement).dataset.id)
     );
-  expect(visible).toEqual(['bike-2']);
+  expect(visible).toEqual([from.id]);
 });
 
-test('Mocha’s name appears, then fades', async ({ page }) => {
-  await page.goto('/2026#mocha-1');
-  await at(page, 'mocha-1');
-  const name = page.locator('[data-id="mocha-1"] .vanish').first();
-  await expect(name).toHaveCSS('opacity', '1');
-  await expect(name).toHaveCSS('opacity', '0', { timeout: 8000 });
+test('fading words appear, then fade', async ({ page }) => {
+  const fading = story.find((m) => m.lines.some((line) => line.includes('~')));
+  test.skip(!fading, 'story.md has no ~fading~ words right now');
+  await page.goto(`/2026#${fading!.id}`);
+  await at(page, fading!.id);
+  const word = page.locator(`[data-id="${fading!.id}"] .vanish`).first();
+  await expect(word).toHaveCSS('opacity', '1');
+  await expect(word).toHaveCSS('opacity', '0', { timeout: 8000 });
 });
 
 test('an unknown moment in the address starts at the beginning', async ({ page }) => {
   await page.goto('/2026#nope');
-  await expect(root(page)).toHaveAttribute('data-active', 'opening');
+  await expect(root(page)).toHaveAttribute('data-active', story[0].id);
 });
 
 test('if the script never loads, the words still show', async ({ page }) => {
   await page.route(/_assets\/.*\.js/, (route) => route.abort());
   await page.goto('/2026');
-  await expect(page.locator('[data-id="before-1"]')).toBeVisible({ timeout: 6000 });
+  await expect(page.locator(`[data-id="${second.id}"]`)).toBeVisible({ timeout: 6000 });
 });
 
 for (const [width, height] of [[320, 568], [667, 375]] as const) {
   test(`nothing is cut off at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/2026');
-    await at(page, 'opening');
+    await at(page, story[0].id);
     const cut = await page.locator('.moment .words').evaluateAll((els) =>
       els
         .filter((el) => {
@@ -177,29 +202,35 @@ test('text is a comfortable size on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/2026');
   const size = await page
-    .locator('[data-id="before-1"] .line')
+    .locator(`[data-id="${second.id}"] .line`)
     .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(size).toBeGreaterThanOrEqual(24);
 });
 
 test('the back link stays readable after quick steps', async ({ page }) => {
-  await page.goto('/2026#home-1');
-  await at(page, 'home-1');
+  // Two quick steps back, where the text flips between dark and light.
+  const start = story.findIndex(
+    (m, i) => i > 1 && m.ink !== story[i - 1].ink && story[i - 1].bg === story[i - 2].bg
+  );
+  test.skip(start < 0, 'story.md has no such spot right now');
+  const target = story[start - 2];
+  await page.goto(`/2026#${story[start].id}`);
+  await at(page, story[start].id);
   await page.keyboard.press('ArrowUp');
   await page.waitForTimeout(400);
   await page.keyboard.press('ArrowUp');
-  await at(page, 'people-1');
-  await expect(page.locator('.back')).toHaveCSS('color', 'rgb(248, 249, 250)');
+  await at(page, target.id);
+  await expect(page.locator('.back')).toHaveCSS('color', rgb(INK[target.ink]));
 });
 
 test('buttons move forward and back without any scrolling', async ({ page }) => {
-  await page.goto('/2026#before-1');
-  await at(page, 'before-1');
+  await page.goto(`/2026#${second.id}`);
+  await at(page, second.id);
   await page.getByRole('button', { name: 'Next' }).click();
-  await at(page, 'before-2');
+  await at(page, third.id);
   await page.getByRole('button', { name: 'Previous' }).focus();
   await page.keyboard.press('Enter');
-  await at(page, 'before-1');
+  await at(page, second.id);
 });
 
 test('a late script leaves someone who is already reading alone', async ({ page }) => {
@@ -210,11 +241,11 @@ test('a late script leaves someone who is already reading alone', async ({ page 
     await route.continue();
   });
   await page.goto('/2026', { waitUntil: 'commit' });
-  await expect(page.locator('[data-id="before-1"]')).toBeVisible({ timeout: 5400 });
+  await expect(page.locator(`[data-id="${second.id}"]`)).toBeVisible({ timeout: 5400 });
   await page.evaluate(() => window.scrollTo(0, 1500));
   await page.waitForTimeout(4000);
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
-  await expect(page.locator('[data-id="closing"]')).toBeVisible();
+  await expect(page.locator(`[data-id="${last.id}"]`)).toBeVisible();
 });
 
 test('if the script breaks while starting, the words still show', async ({ page }) => {
@@ -224,12 +255,12 @@ test('if the script breaks while starting, the words still show', async ({ page 
     };
   });
   await page.goto('/2026');
-  await expect(page.locator('[data-id="before-1"]')).toBeVisible({ timeout: 6000 });
+  await expect(page.locator(`[data-id="${second.id}"]`)).toBeVisible({ timeout: 6000 });
 });
 
 test('sideways swipes are left to the browser', async ({ page }) => {
-  await page.goto('/2026#before-1');
-  await at(page, 'before-1');
+  await page.goto(`/2026#${second.id}`);
+  await at(page, second.id);
   const blocked = await page.evaluate(() =>
     Array.from({ length: 10 }, () => {
       const event = new WheelEvent('wheel', { deltaX: -90, deltaY: 3, cancelable: true, bubbles: true });
@@ -238,5 +269,5 @@ test('sideways swipes are left to the browser', async ({ page }) => {
     }).some(Boolean)
   );
   expect(blocked).toBe(false);
-  await expect(root(page)).toHaveAttribute('data-active', 'before-1');
+  await expect(root(page)).toHaveAttribute('data-active', second.id);
 });

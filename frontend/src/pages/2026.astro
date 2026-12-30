@@ -1,6 +1,7 @@
 ---
 import StoryLayout from '../layouts/StoryLayout.astro';
-import { INK, story } from '../wrapped/story';
+import { INK } from '../wrapped/look';
+import { story } from '../wrapped/story';
 import { parseLine, plainText } from '../wrapped/text';
 
 const links = [
@@ -28,7 +29,7 @@ const links = [
           data-id={moment.id}
           data-ink={moment.ink}
           data-bg={moment.bg}
-          data-via={moment.via}
+          data-song={moment.song}
           data-pace={moment.pace}
           style={`background-color:${moment.bg};color:${INK[moment.ink]};--accent:${moment.accent}`}
         >

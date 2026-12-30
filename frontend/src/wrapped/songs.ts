@@ -16,11 +16,11 @@ export interface Song {
 
 export const songs: Record<string, Song> = {
   // Quiet part only, so lingering never gives away the ending.
-  'shooting stars quiet': { file: 'shooting-stars.m4a', start: 0, loop: [0, 88], volume: 0.65, fade: 3 },
+  'shooting stars quiet': { file: 'shooting-stars.m4a', start: 0, loop: [0, 85], volume: 0.65, fade: 3 },
   glorious: { file: 'glorious.m4a', start: 0, volume: 0.47, fade: 3 },
   'pink skies': { file: 'pink-skies.m4a', start: 0, volume: 0.64, fade: 4 },
   parachute: { file: 'parachute.m4a', start: 0, volume: 0.75, fade: 4 },
   chant: { file: 'chant.m4a', start: 0, volume: 0.5, fade: 3 },
-  // Same recording as the opening, coming in just before it opens up at 2:15.
-  'shooting stars big': { file: 'shooting-stars.m4a', start: 132, volume: 0.65, fade: 2 },
+  // Same recording as the opening, coming in as it starts to swell at 1:26. It opens up at 2:16.
+  'shooting stars big': { file: 'shooting-stars.m4a', start: 85, volume: 0.65, fade: 2 },
 };

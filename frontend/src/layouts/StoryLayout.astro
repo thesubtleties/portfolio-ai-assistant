@@ -1,0 +1,47 @@
+---
+import '../wrapped/story.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  themeColor: string;
+}
+const { title, description, path, themeColor } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Steven Glab" />
+    <meta name="theme-color" content={themeColor} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content={`https://sbtl.dev${path}`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;1,400&family=Space+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script defer data-domain="sbtl.dev" data-api="/api/anonstats/event" src="/api/anonstats/js/script.file-downloads.outbound-links.js"></script>
+    <script is:inline>
+      // Switch to the full-screen version, and back to plain text if the
+      // script that drives it hasn't started within a few seconds.
+      document.documentElement.classList.add('playing');
+      setTimeout(function () {
+        if (!window.storyReady) document.documentElement.classList.remove('playing');
+      }, 4000);
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

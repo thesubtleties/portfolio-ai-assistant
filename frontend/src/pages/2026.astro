@@ -1,0 +1,72 @@
+---
+import StoryLayout from '../layouts/StoryLayout.astro';
+import { INK, story } from '../wrapped/story';
+import { parseLine, plainText } from '../wrapped/text';
+
+const links = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/stevenglab/' },
+  { label: 'GitHub', href: 'https://github.com/thesubtleties' },
+  { label: 'Email', href: 'mailto:steven@sbtl.dev' },
+  { label: 'sbtl.dev', href: '/' },
+  { label: 'More thoughts', href: '/thoughts' },
+];
+---
+
+<StoryLayout
+  title="2026 | Steven Glab"
+  description="A move, a motorcycle, some goodbyes, and finding home. My 2026."
+  path="/2026"
+  themeColor={story[0].bg}
+>
+  <main class="story" data-story>
+    <a class="back" href="/thoughts">Thoughts</a>
+    {
+      story.map((moment) => (
+        <div
+          class={`moment ${moment.kind}`}
+          data-id={moment.id}
+          data-ink={moment.ink}
+          data-bg={moment.bg}
+          data-via={moment.via}
+          data-pace={moment.pace}
+          style={`background-color:${moment.bg};color:${INK[moment.ink]};--accent:${moment.accent}`}
+        >
+          <div class="words">
+            {moment.lines.map((line) => {
+              const Tag = moment.kind === 'opening' ? 'h1' : 'p';
+              return (
+                <Tag class="line">
+                  <span class="sr-only">{plainText(line)}</span>
+                  <span aria-hidden="true">
+                    {parseLine(line).map((word) => (
+                      <>
+                        <span class:list={['word', { accent: word.accent, vanish: word.vanish }]}>
+                          {word.text}
+                        </span>{' '}
+                      </>
+                    ))}
+                  </span>
+                </Tag>
+              );
+            })}
+            {moment.kind === 'opening' && (
+              <button class="extra begin" type="button" data-begin>
+                Begin
+              </button>
+            )}
+            {moment.kind === 'closing' && (
+              <ul class="extra links">
+                {links.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ))
+    }
+    <p class="sr-only" aria-live="polite" data-announce></p>
+  </main>
+</StoryLayout>

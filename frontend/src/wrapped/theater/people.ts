@@ -6,7 +6,7 @@ type Who = 'steven' | 'mom' | 'dick';
 const LOOKS: Record<Who, { skin: string; hair: string; shirt: string; pants: string }> = {
   steven: { skin: '#E3B08F', hair: '#5A4334', shirt: '#4B4A55', pants: '#2F3A4E' },
   mom: { skin: '#E8B99C', hair: '#BDB6AA', shirt: '#25242B', pants: '#5E6E86' },
-  dick: { skin: '#E0A78B', hair: '#A3A3A2', shirt: '#8E2F33', pants: '#4A5364' },
+  dick: { skin: '#E0A78B', hair: '#5E5B59', shirt: '#8E2F33', pants: '#4A5364' },
 };
 const LINE = '#4A2F28';
 
@@ -26,7 +26,12 @@ function bust(g: Element, who: Who, smiling = true): void {
   } else if (who === 'dick') {
     // Short, neat, and combed to the side.
     small('M-29-32C-33-52-26-68-6-70C14-73 32-64 29-32C27-42 25-48 20-54C6-54-8-57-18-55C-24-50-27-43-29-32Z', hair, g);
-    el('path', { d: 'M-15-57C-6-65 8-67 20-62M-11-55C0-61 14-62 24-54', stroke: '#C9C9C6', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, g);
+    // Salt and pepper: gray all through it, most at the sides.
+    el('path', { d: 'M-29-33C-31-41-29-49-25-54L-21-51C-25-45-27-40-28-32ZM29-33C31-41 29-49 25-55L20-52C25-46 27-41 28-32Z', fill: '#A8A5A1' }, g);
+    el('path', {
+      d: 'M-21-58C-14-65-4-68 5-68M-17-56C-7-63 6-65 17-62M-10-56C0-61 12-62 22-57M-23-54C-20-59-17-62-12-65M2-58C10-60 18-58 23-53M-4-66C4-69 12-68 19-64',
+      stroke: '#B9B6B1', 'stroke-width': 1.3, 'stroke-opacity': 0.85, fill: 'none', 'stroke-linecap': 'round',
+    }, g);
     el('path', {
       d: 'M-24-34H-5V-28C-5-20-9-18-14-18C-21-18-24-22-24-28ZM5-34H24V-28C24-22 21-18 14-18C9-18 5-20 5-28ZM-5-33Q0-36 5-33M-7-37H7M-24-32L-29-33M24-32L29-33',
       fill: '#ffffff', 'fill-opacity': 0.2, stroke: '#9A7B4E', 'stroke-width': 2,

@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { hill } from './hill';
 import { house } from './house';
 import { nashville } from './nashville';
 import { opening } from './opening';
@@ -13,6 +14,7 @@ const SETS: Record<string, SceneFactory> = {
   opening,
   'shooting stars quiet': house,
   glorious: nashville,
+  'pink skies': hill,
 };
 
 export interface Theater {

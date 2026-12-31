@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
-import type { Scene } from './scene';
+import { mix } from './paper';
 import { strike } from './props';
+import type { Scene } from './scene';
 
 /** Found by a word on the page, so pages can move around freely. */
 export type Act = [word: RegExp, play: (timeline: gsap.core.Timeline, finished: boolean) => void];
@@ -54,4 +55,11 @@ export function sway(stage: Element, loops: gsap.core.Animation[], degrees = 1.2
       { attr: { transform: `rotate(${degrees} 0 -900)` }, duration: 3 + (i % 5) * 0.4, repeat: -1, yoyo: true, ease: 'sine.inOut' }
     ));
   });
+}
+
+/** Turns paper another color, highlight and all. */
+export function recolor(tl: gsap.core.Timeline, pieces: Iterable<Element>, color: string, at: number, duration = 1.8): void {
+  const find = (selector: string) => [...pieces].flatMap((piece) => [...piece.querySelectorAll(selector)]);
+  tl.to(find('.fill'), { attr: { fill: color }, duration, ease: 'sine.inOut' }, at)
+    .to(find('.edge'), { attr: { fill: mix(color, '#ffffff', 0.22) }, duration, ease: 'sine.inOut' }, at);
 }

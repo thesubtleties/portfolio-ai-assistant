@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { direct, sway, type Act } from './direct';
+import { direct, recolor, sway, type Act } from './direct';
 import { between, circle, el, group, hang, mix, random, reseed } from './paper';
 import { bar, blob, box, card, cloud, rider, small, tree, wheel } from './props';
 import type { SceneFactory } from './scene';
@@ -180,10 +180,6 @@ export const nashville: SceneFactory = (stage) => {
 
   const spin = (selector: string, turns: number) =>
     [all(`${selector} .wheel`), { rotation: `+=${turns * 360}`, transformOrigin: '50% 50%' }] as const;
-  const recolor = (tl: gsap.core.Timeline, selector: string, color: string, at: number) =>
-    tl
-      .to(all(`${selector} .fill`), { attr: { fill: color }, duration: 1.8, ease: 'sine.inOut' }, at)
-      .to(all(`${selector} .edge`), { attr: { fill: mix(color, '#ffffff', 0.22) }, duration: 1.8, ease: 'sine.inOut' }, at);
 
   const acts: Act[] = [
     [/is it great/i, (tl) => {
@@ -221,10 +217,10 @@ export const nashville: SceneFactory = (stage) => {
         .to(all('.sun'), { y: 0, duration: 1.9, ease: 'back.out(.9)' }, 1.3)
         .to(all('.motorcycle'), { x: 0, duration: 2, ease: 'power3.out' }, 2)
         .to(wheels, { ...turn, duration: 2, ease: 'power3.out' }, 2);
-      recolor(tl, '.far', '#B9582C', 0.6);
-      recolor(tl, '.cloud', '#B9582C', 0.6);
-      recolor(tl, '.near', '#742A1E', 0.6);
-      recolor(tl, '.road', '#331A24', 0.6);
+      recolor(tl, all('.far'), '#B9582C', 0.6);
+      recolor(tl, all('.cloud'), '#B9582C', 0.6);
+      recolor(tl, all('.near'), '#742A1E', 0.6);
+      recolor(tl, all('.road'), '#331A24', 0.6);
     }],
     [/journey/i, (_tl, finished) => {
       const roll = (selector: string, distance: number, duration: number) =>

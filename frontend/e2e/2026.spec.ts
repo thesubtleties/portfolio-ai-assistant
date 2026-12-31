@@ -451,3 +451,16 @@ test('the house set plays through to dinner and back', async ({ page }) => {
   expect(await inView('.yard')).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('the hill ends with stars out and his screen still on', async ({ page }) => {
+  const dusk = about(/forever be grateful/i);
+  test.skip(!dusk || dusk.song !== 'pink skies', 'story.md has no such page right now');
+  await page.goto(`/2026#${dusk!.id}`);
+  await at(page, dusk!.id);
+  const glow = page.locator('.theater .desk .glow');
+  expect(Number(await glow.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.5);
+  const words = (await page.locator(`[data-id="${dusk!.id}"] .words`).boundingBox())!;
+  const tops = await page.locator('.theater .star .fill').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+  expect(tops.length).toBeGreaterThan(4);
+  for (const top of tops) expect(top).toBeGreaterThan(words.y + words.height);
+});

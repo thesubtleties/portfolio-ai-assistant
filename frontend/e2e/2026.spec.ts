@@ -546,11 +546,12 @@ test('the tour loses two people in the rain and keeps the rest', async ({ page }
   await page.goto(`/2026#${rain!.id}`);
   await at(page, rain!.id);
   await expect.poll(() => shown('.riders .passenger')).toBe(6);
-  await expect.poll(() => shown('.shelter')).toBe(1);
+  await expect.poll(() => shown('.shelter')).toBe(2); // everyone stays dry
   await page.goto('about:blank');
   await page.goto(`/2026#${lifted!.id}`);
   await at(page, lifted!.id);
   expect(await shown('.riders .passenger')).toBe(0);
+  expect(await shown('.shelter')).toBe(0);
   expect(await shown('.flyer')).toBe(6);
   expect(errors).toEqual([]);
 });

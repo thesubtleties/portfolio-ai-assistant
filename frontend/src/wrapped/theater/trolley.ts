@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { calm, direct, type Act } from './direct';
-import { between, circle, el, group, hang, mix, random, reseed, star } from './paper';
+import { between, circle, el, group, hang, mix, random, reseed } from './paper';
 import { figure, passenger, type Stranger } from './people';
 import { plane } from './phoenix';
 import { bar, blob, box, card, cloud, small, strike, tree, wheel } from './props';
@@ -34,6 +34,36 @@ const lettering = (g: Element, text: string, x: number, y: number, size: number,
 
 // ---- Where I live
 
+/** The ballpark, with its scoreboard shaped like a guitar lying on its side. */
+function ballpark(g: Element): void {
+  const steel = '#46545E';
+  for (const x of [1226, 1492]) {
+    small(bar([x, 780], [x, 506], 7), steel, g);
+    small(box(x - 27, 484, 54, 28, 3), '#E9E4D2', g);
+    el('path', { d: [0, 1, 2, 3].map((k) => circle(x - 18 + k * 12, 498, 3.4)).join(''), fill: '#F6D98E' }, g);
+  }
+  small(box(1206, 640, 92, 140), '#2C5442', g); // the big green wall in center
+  // The guitar, up on its frame.
+  for (const x of [1296, 1330, 1376, 1420]) small(bar([x, 660], [x, 600], 5), steel, g);
+  el('path', { d: 'M1296 656L1330 610M1376 656L1420 606', stroke: steel, 'stroke-width': 4 }, g);
+  const guitar = group(g, '', 'translate(1316 574) scale(.92)');
+  small(bar([54, -2], [150, -2], 15), '#39444E', guitar);
+  small('M146-16H176L182-10V8L176 13H146Z', '#39444E', guitar);
+  for (const x of [152, 163, 174]) small(bar([x, -20], [x, 17], 4), '#8C98A0', guitar);
+  small('M-72 0C-76-42-50-64-16-60C4-57 10-46 28-46C48-47 66-34 64-8L62 12C62 34 44 42 26 40C10 40 2 52-18 54C-50 56-72 38-72 0Z', '#39444E', guitar);
+  small(box(-52, -32, 92, 58, 5), '#1B242C', guitar);
+  lettering(guitar, 'HOME 5', -6, -8, 18, '#F6C860');
+  lettering(guitar, 'AWAY 3', -6, 14, 18, '#D9E2E6');
+  // Seats, roof and brick.
+  small('M1276 672H1520L1536 690H1262Z', '#7C8A93', g);
+  small(box(1290, 690, 226, 34), '#2F4F78', g);
+  for (let row = 0; row < 3; row++) {
+    for (let k = 0; k < 17; k++) el('circle', { cx: 1299 + k * 13 + (row % 2) * 5, cy: 698 + row * 10, r: 3.6, fill: ['#EAC3A4', '#C4564A', '#F2EADB', '#D9A441'][(k * 3 + row) % 4] }, g);
+  }
+  card(box(1196, 720, 344, 60), '#9A5A48', g, { step: 16, wobble: 0.6 });
+  for (let k = 0; k < 6; k++) small(`M${1216 + k * 54} 780V752Q${1232 + k * 54} 730 ${1248 + k * 54} 752V780Z`, '#4A2E2A', g);
+}
+
 function neighborhood(g: Element): void {
   // The capitol up on its hill, past the park.
   card('M640 770C700 640 820 604 900 604S1100 650 1160 770Z', '#3F6F5C', g, { step: 16 });
@@ -42,14 +72,7 @@ function neighborhood(g: Element): void {
   small('M846 568L900 546L954 568Z', '#C9C2B0', g);
   small(box(890, 512, 20, 38), CREAM, g);
   small('M888 512H912L900 486Z', '#8FA9A0', g);
-  // The ballpark lights, and the scoreboard shaped like a guitar.
-  for (const x of [1208, 1370]) {
-    small(bar([x, 770], [x, 560], 7), '#3A4A50', g);
-    small(box(x - 26, 540, 52, 24, 3), '#E9E4D2', g);
-  }
-  small(blob(1290, 640, 34, 24), '#B5673A', g);
-  small(blob(1290, 606, 24, 18), '#B5673A', g);
-  small(bar([1290, 600], [1290, 530], 9), '#6B4A3D', g);
+  ballpark(g);
 
   // My building.
   card(box(388, 392, 236, 388), '#9A5A48', g, { step: 18, wobble: 0.6 });
@@ -220,12 +243,12 @@ const stopSign = (g: Element, x: number) => {
   lettering(g, 'STOP', x, 680.5, 11, GREEN);
 };
 
-function umbrella(parent: Element, x: number, y: number, scale: number): void {
+function umbrella(parent: Element, x: number, y: number, scale: number, color = '#C93F3A'): void {
   const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'umbrella');
   small(bar([0, 0], [0, -96], 5), '#3A2E2B', g);
   const canopy = group(g, 'canopy');
-  small('M-96-84C-92-140-44-166 0-166S92-140 96-84C84-96 70-96 60-84C46-98 34-98 24-84C10-96-10-96-24-84C-34-98-46-98-60-84C-70-96-84-96-96-84Z', '#C93F3A', canopy);
-  small('M-24-84C-24-130-10-160 0-166C10-160 24-130 24-84C10-96-10-96-24-84Z', '#E05A4E', canopy);
+  small('M-96-84C-92-140-44-166 0-166S92-140 96-84C84-96 70-96 60-84C46-98 34-98 24-84C10-96-10-96-24-84C-34-98-46-98-60-84C-70-96-84-96-96-84Z', color, canopy);
+  small('M-24-84C-24-130-10-160 0-166C10-160 24-130 24-84C10-96-10-96-24-84Z', mix(color, '#ffffff', 0.16), canopy);
   small(bar([0, -166], [0, -178], 5), '#3A2E2B', canopy);
 }
 
@@ -252,8 +275,15 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   firework(sky, 1230, 372, 50, '#D9705E');
   firework(sky, 990, 366, 44, '#8FC3C4');
   const arrivals = ground('arrivals');
-  for (let i = 0; i < 3; i++) plane(group(group(arrivals, '', `translate(${800 + (i - 1) * 40} ${352 + i * 44})`), 'landing', ''), `visit-${i}`);
-  all('.landing').forEach((g) => gsap.set(g, { scaleX: -0.2, scaleY: 0.2 }));
+  for (let i = 0; i < 3; i++) {
+    // Coming in to land: nose up, wheels down.
+    const g = group(group(group(arrivals, 'landing'), '', `translate(0 ${i * 26}) rotate(7) scale(.24)`), '');
+    for (const x of [-190, 60, 96]) {
+      small(bar([x, 24], [x, 62], 9), '#5B656C', g);
+      small(circle(x, 68, 17), '#1E1B20', g);
+    }
+    plane(g, `visit-${i}`);
+  }
 
   neighborhood(ground('here'));
   const walls = ground('strip');
@@ -305,25 +335,65 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   small(circle(9, 6, 8), '#8B9099', me);
   small(circle(26, 6, 0.1 + 7), '#E3B08F', me);
   const hat = group(me, 'hat');
-  small('M-31-54C-34-78-18-90 0-90S34-78 31-54Z', '#23406B', hat);
-  small('M-33-56C-12-64 14-64 38-54C36-46 10-52-33-50Z', '#182C4A', hat);
-  small(star(9, 0.45), '#E8B04E', group(hat, '', 'translate(0 -72)'));
-  umbrella(group(riders, 'shelter'), 108, -150, 0.98);
+  // An usher's cap, red with gold trim, worn a little crooked.
+  const cap = group(hat, '', 'rotate(-7 0 -60)');
+  small('M-25-56L-23-92C-10-98 10-98 23-92L25-56C10-50-10-50-25-56Z', '#A9322F', cap);
+  small('M-23-92C-10-98 10-98 23-92C10-86-10-86-23-92Z', '#C4473F', cap);
+  el('path', { d: 'M-24.5-62C-10-56 10-56 24.5-62M-23.5-86C-10-80 10-80 23.5-86', stroke: '#E8B95A', 'stroke-width': 3.6, fill: 'none', 'stroke-linecap': 'round' }, cap);
+  small(circle(0, -70, 4.4), '#E8B95A', cap);
+  umbrella(group(riders, 'shelter first'), 108, -150, 0.98);
+  umbrella(group(riders, 'shelter second'), -52, -144, 0.98, '#D9A441');
 
-  // The same people, for when they leave the ground.
+  // White clouds that go by on the way up. They fade out before the words.
+  const fade = el('linearGradient', { id: 'below-words', x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, stage));
+  el('stop', { offset: 0, 'stop-color': '#000' }, fade);
+  el('stop', { offset: 1, 'stop-color': '#fff' }, fade);
+  const openSky = el('mask', { id: 'open-sky', maskUnits: 'userSpaceOnUse', x: -400, y: 0, width: 2400, height: 1000 }, stage);
+  el('rect', { x: -400, y: 285, width: 2400, height: 130, fill: 'url(#below-words)' }, openSky);
+  el('rect', { x: -400, y: 414, width: 2400, height: 600, fill: '#fff' }, openSky);
+  const updraft = group(el('g', { mask: 'url(#open-sky)' }, stage), 'updraft');
+  for (const repeat of [0, 1100]) {
+    for (const [side, y, s] of [[-0.78, 80, 1.3], [0.62, 300, 1.6], [-0.3, 520, 1], [0.9, 700, 1.2], [-0.62, 860, 1.7], [0.2, 1010, 0.9]]) {
+      cloud(group(updraft, '', `translate(${800 + side * half} ${y - 1100 + repeat})`), s * Math.max(zoom, 0.7), '#F4F6F5');
+    }
+  }
+
+  // The same people, for when they leave the ground. They hang from each other's
+  // hands like the tail of a kite, so each one swings from the one above.
   const flyers = ground('flyers');
   const size = tall ? 0.72 : 0.5; // tall screens have more sky
-  const high: [number, number] = [26, -196];
-  const low: [number, number] = [-62, -70];
+  const high = { x: 26 * size, y: -196 * size };
+  const reach = { x: -88 * size, y: 126 * size }; // from the hand above to the hand below
+  const top = tall ? { x: 962, y: 96 } : { x: 930, y: 424 };
   const chain: Array<Stranger | 'steven'> = [FRIENDS[0], FRIENDS[2], 'steven', FRIENDS[4], FRIENDS[3], FRIENDS[6]];
-  const top = tall ? { x: 950, y: 235 } : { x: 896, y: 522 };
-  chain.forEach((who, i) => {
-    const x = top.x + i * (low[0] - high[0]) * size;
-    const y = top.y + i * (low[1] - high[1]) * size;
+  const starts = [CLOSER[0], CLOSER[2], MY_SEAT, CLOSER[4], CLOSER[3], CLOSER[6]];
+  const links = chain.map((who, i) => {
     const g = group(flyers, `flyer flyer-${i}`);
-    figure(g, who, x, y, size, [i === chain.length - 1 ? [-40, -70] : low, high]);
-    if (i === 0) umbrella(g, x + high[0] * size, y + high[1] * size + 4, size * 1.5);
+    figure(group(g, '', `translate(${-high.x} ${-high.y})`), who, 0, 0, size, [i === chain.length - 1 ? [-46, -64] : [-62, -70], [26, -196]]);
+    return g;
   });
+  const kite = group(flyers, 'flyer-umbrella');
+  umbrella(kite, 0, 4, size * 1.5);
+
+  const lifts = { p0: 0, p1: 0, p2: 0, p3: 0, p4: 0, p5: 0 };
+  const clock = { t: 0 };
+  /** Puts everyone where the breeze has them right now. */
+  const drift = () => {
+    if (lifts.p0 === 0) return;
+    let x = top.x + Math.sin(clock.t * 0.7) * 11;
+    let y = top.y + Math.sin(clock.t * 0.95) * 9;
+    links.forEach((link, i) => {
+      const up = lifts[`p${i}` as keyof typeof lifts];
+      const lean = -7 + i * 3.4 + Math.sin(clock.t * 1.35 - i * 0.62) * (2.4 + i * 1.25);
+      const seat = { x: BUS.x + starts[i] + high.x, y: BUS.y - 62 + high.y };
+      const at = { x: seat.x + (x - seat.x) * up, y: seat.y + (y - seat.y) * up };
+      link.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) rotate(${(lean * up).toFixed(2)})`);
+      if (i === 0) kite.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) rotate(${(Math.sin(clock.t * 0.9 + 0.8) * 5 * up).toFixed(2)})`);
+      const angle = (lean * Math.PI) / 180;
+      x += reach.x * Math.cos(angle) - reach.y * Math.sin(angle);
+      y += reach.x * Math.sin(angle) + reach.y * Math.cos(angle);
+    });
+  };
 
   const front = bus('bus-front');
   card('M-300-118H186V-30H-300Z', ORANGE, front, { step: 16, wobble: 0.6, shadowSize: 0.6 });
@@ -356,10 +426,10 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   gsap.set(all('.sway > path:first-child'), { opacity: 0.4 });
   gsap.set(all('.strip'), { x: 1500 });
   gsap.set(all('.bus'), { x: -1900 });
-  gsap.set(all('.landing'), { x: 1500, y: -150, rotation: 6 });
+  gsap.set(all('.landing'), { x: 1850, y: 236 });
   gsap.set(all('.curb .figure'), { y: 150, autoAlpha: 0 });
   gsap.set(all('.riders .passenger'), { y: 100, autoAlpha: 0 });
-  gsap.set([hat, ...all('.shelter, .gone, .flyer'), rain], { autoAlpha: 0 });
+  gsap.set([hat, ...all('.shelter, .gone, .flyer, .flyer-umbrella'), updraft, rain], { autoAlpha: 0 });
   gsap.set(all('.shelter .canopy'), { scaleX: 0.12, transformOrigin: '50% 0%' });
   gsap.set(all('.sign'), { opacity: 0.22 });
   gsap.set(all('.storm'), { y: -1200 });
@@ -426,41 +496,46 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
         .to(all('.gone .figure'), { y: -6, duration: 0.26, repeat: 17, yoyo: true, ease: 'sine.inOut' }, 2.2);
       // Everyone who's left moves in.
       for (const i of STAYING) tl.to(seats[i], { x: (CLOSER[i] - SEATS[i]) / 0.74, duration: 1.3, ease: 'sine.inOut' }, 4);
-      tl.to(all('.shelter'), { autoAlpha: 1, duration: 0.2 }, 5)
-        .to(all('.shelter .canopy'), { scaleX: 1, duration: 0.6, ease: 'back.out(2)' }, 5.1);
+      tl.to(all('.shelter'), { autoAlpha: 1, duration: 0.2, stagger: 0.7 }, 4.8)
+        .to(all('.shelter .canopy'), { scaleX: 1, duration: 0.6, stagger: 0.7, ease: 'back.out(2)' }, 4.9);
     }],
-    [/count on/i, (tl) => {
+    [/count on/i, (tl, finished) => {
       const lift = (i: number, at: number) => {
-        const x = top.x + i * (low[0] - high[0]) * size;
-        const y = top.y + i * (low[1] - high[1]) * size;
-        const from = [CLOSER[0], CLOSER[2], MY_SEAT, CLOSER[4], CLOSER[3], CLOSER[6]][i];
         const seat = [seats[0], seats[2], me, seats[4], seats[3], seats[6]][i];
         tl.set(seat, { autoAlpha: 0 }, at)
-          .set(all(`.flyer-${i}`), { autoAlpha: 1 }, at)
-          .fromTo(all(`.flyer-${i}`), { x: BUS.x + from - x, y: BUS.y - 70 - y }, { x: 0, y: 0, duration: 2.6, ease: 'sine.inOut' }, at);
+          .set(i === 0 ? [links[0], kite] : links[i], { autoAlpha: 1 }, at)
+          .to(lifts, { [`p${i}`]: 1, duration: 2.8, ease: 'sine.inOut', onUpdate: drift }, at);
       };
-      tl.to(rain, { autoAlpha: 0, duration: 1.6 }, 0)
-        .to(all('.from-left'), { x: -1500, duration: 3.4, ease: 'sine.inOut' }, 0.4)
-        .to(all('.from-right'), { x: 1500, duration: 3.4, ease: 'sine.inOut' }, 0.4)
-        .to(veil, { opacity: 0.2, duration: 3 }, 0.6)
+      tl.to(rain, { autoAlpha: 0, duration: 1.4 }, 0)
+        .to(all('.from-left'), { x: -1500, duration: 3.2, ease: 'sine.inOut' }, 0.2)
+        .to(all('.from-right'), { x: 1500, duration: 3.2, ease: 'sine.inOut' }, 0.2)
+        .to(veil, { opacity: 0.2, duration: 3 }, 0.4)
         .to(all('.sign'), { opacity: 0.5, duration: 2 }, 1)
-        .to(all('.puddle'), { opacity: 0, duration: 2 }, 0.6)
-        .set(all('.shelter'), { autoAlpha: 0 }, 1.5);
+        .to(all('.puddle, .headlight'), { opacity: 0, duration: 1.6 }, 0.6)
+        // The second umbrella closes. They only need one now.
+        .to(all('.second .canopy'), { scaleX: 0.12, duration: 0.45, ease: 'power2.in' }, 0.9)
+        .to(all('.second'), { autoAlpha: 0, duration: 0.25 }, 1.4)
+        .set(all('.first'), { autoAlpha: 0 }, 1.8);
       // Held up...
-      lift(0, 1.5);
-      lift(1, 2.2);
-      lift(2, 2.9);
+      lift(0, 1.8);
+      lift(1, 2.3);
+      lift(2, 2.8);
       // ...and holding someone up.
-      lift(3, 5.2);
-      lift(4, 5.9);
-      lift(5, 6.6);
-      tl.to(all('.bus'), { x: 1900, duration: 3.2, ease: 'power2.in' }, 8.2)
-        .to(all('.bus .wheel'), { rotation: '+=1500', transformOrigin: '50% 50%', duration: 3.2, ease: 'power2.in' }, 8.2)
-        .to(all('.headlight'), { opacity: 0, duration: 1 }, 1)
-        // Then the town drops away, and it's only them and the sky.
-        .to(all('.strip'), { y: 620, duration: 3, ease: 'sine.in' }, 9)
-        .to(street, { y: 300, duration: 2.4, ease: 'sine.in' }, 9.8)
-        .to(veil, { opacity: 0, duration: 2.4 }, 9);
+      lift(3, 4.3);
+      lift(4, 4.8);
+      lift(5, 5.3);
+      // We go up with them, and the town falls away underneath.
+      const pan = { duration: 5, ease: 'sine.inOut' };
+      tl.to(all('.strip, .bus'), { y: 1150, ...pan }, 5.4)
+        .to(street, { y: 1150, ...pan }, 5.4)
+        .to(veil, { opacity: 0, duration: 3 }, 5.4)
+        .to(all('.bus'), { x: 1500, duration: 4, ease: 'power1.in' }, 6.2)
+        .to(all('.bus .wheel'), { rotation: '+=1500', transformOrigin: '50% 50%', duration: 4, ease: 'power1.in' }, 6.2)
+        .to(updraft, { autoAlpha: 1, duration: 1.8, ease: 'sine.in' }, 6);
+      if (calm()) return;
+      const rise = gsap.fromTo(updraft, { y: 0 }, { y: 1100, duration: 13, repeat: -1, ease: 'none' });
+      loops.push(rise);
+      if (!finished) loops.push(gsap.fromTo(rise, { timeScale: 3.2 }, { timeScale: 1, duration: 6, delay: 6, ease: 'sine.out' }));
     }],
   ];
 
@@ -471,7 +546,7 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
       loops.push(gsap.to(all('.bulb'), { opacity: 0.4, duration: 0.8, repeat: -1, yoyo: true, stagger: { each: 0.19 }, ease: 'sine.inOut' }));
       loops.push(gsap.to(all('.riders .stranger'), { rotation: 3, transformOrigin: '50% 100%', duration: 1.1, repeat: -1, yoyo: true, stagger: 0.23, ease: 'sine.inOut' }));
       loops.push(gsap.to(all('.smoke path'), { y: -12, duration: 1.8, repeat: -1, yoyo: true, stagger: 0.1, ease: 'sine.inOut' }));
-      loops.push(gsap.fromTo(flyers, { y: -7 }, { y: 7, rotation: 1.2, transformOrigin: '50% 0%', duration: 2.8, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
+      loops.push(gsap.to(clock, { t: 3600, duration: 3600, repeat: -1, ease: 'none', onUpdate: drift }));
       all('.burst').forEach((burst, i) =>
         loops.push(gsap.timeline({ repeat: -1, delay: 3 + i * 1.1, repeatDelay: 1.2 })
           .fromTo(burst, { scale: 0, opacity: 1 }, { scale: 1, duration: 0.7, ease: 'power3.out' })
@@ -482,14 +557,16 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
       gsap.timeline({ delay: 1 })
         .from(street, { y: 300, duration: 1.1, ease: 'power3.out' }, 0)
         .from(all('.here'), { y: 520, duration: 1.4, ease: 'back.out(1.05)' }, 0.3)
-        .to(all('.landing'), { x: -1500, y: 150, duration: 4.2, stagger: 1, ease: 'none' }, 1.2)
+        .to(all('.landing'), { x: 500, duration: 4.6, stagger: 1.15, ease: 'none' }, 1.1)
+        .to(all('.landing'), { y: 640, duration: 4.6, stagger: 1.15, ease: 'power1.in' }, 1.1)
         .to(all('.curb .figure'), { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.55, ease: 'back.out(1.8)' }, 2.6),
-    // They just keep going up.
+    // They keep going until they're out of sight, and leave the sky empty.
     exit: () => {
-      const tl = gsap.timeline();
-      tl.to(flyers, { y: -1300, duration: 3, ease: 'sine.in' }, 0);
+      const wind = gsap.to(clock, { t: clock.t + 4, duration: 4, ease: 'none', onUpdate: drift });
       strike(stage, () => {});
-      return tl;
+      return gsap.timeline({ onComplete: () => void wind.kill() })
+        .to(flyers, { y: -1500, duration: 3.2, ease: 'sine.in' }, 0)
+        .to(updraft, { y: '+=700', autoAlpha: 0, duration: 2.6, ease: 'sine.in' }, 0);
     },
   });
 };

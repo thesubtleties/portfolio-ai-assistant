@@ -396,11 +396,11 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   const beams = Array.from({ length: 10 }, (_, i) => {
     const g = group(lights, '', `translate(${-140 + i * 216} 176)`);
     const beam = group(g, 'beam');
-    el('path', { d: 'M-8 0H8L112 760H-112Z', fill: `url(#beam-${i % 5})` }, beam);
+    el('path', { d: 'M-8 0H8L112 760H-112Z', fill: `url(#beam-${i % 5})`, class: 'tint' }, beam);
+    el('path', { d: 'M-8 0H8L112 760H-112Z', fill: 'url(#beam-5)', opacity: 0, class: 'white' }, beam);
     small(box(-15, -14, 30, 26, 5), '#2B2F42', g);
     return beam;
   });
-  const warm = [-60, 380, 830, 1280, 1720].map((x, i) => el('path', { d: `M${x - 9} 176H${x + 9}L${x + 250} 985H${x - 250}Z`, fill: 'url(#beam-5)', opacity: 0, class: `warm-${i}` }, lights));
 
   const overhead = group(stage, 'overhead');
   // Sitting on the edge of it, at the very end.
@@ -458,8 +458,26 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   small(bar([0, 46], [0, -40], 5), '#5B4632', umbrella);
   small('M-54-34C-50-84 50-84 54-34Q45-42 36-34Q27-42 18-34Q9-42 0-34Q-9-42-18-34Q-27-42-36-34Q-45-42-54-34Z', '#C73E3A', umbrella);
   small('M-18-34C-16-60-8-70 0-72C8-70 16-60 18-34Q9-42 0-34Q-9-42-18-34Z', '#D9625C', umbrella);
-  // The open spot, right up front.
-  const forYou = el('path', { d: 'M794 330H806L872 940H728Z', fill: 'url(#beam-5)', opacity: 0 }, crowd);
+  // The open spot, right up front. Two of the stage lights reach out over everyone to find it.
+  const SPOT = { x: 800, y: 900 };
+  const AIMED = [2, 7]; // the pair that stays off their faces
+  const reachOut = el('linearGradient', { id: 'reach-out', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  for (const [offset, alpha] of [[0, 0.62], [0.6, 0.34], [1, 0.2]]) el('stop', { offset, 'stop-color': '#FFE3B0', 'stop-opacity': alpha }, reachOut);
+  const pool = el('radialGradient', { id: 'pool' }, defs);
+  for (const [offset, alpha] of [[0, 0.6], [0.6, 0.28], [1, 0]]) el('stop', { offset, 'stop-color': '#FFE9C2', 'stop-opacity': alpha }, pool);
+  const forYou = group(crowd, 'for-you');
+  const aim = AIMED.map((which) => {
+    // Where that light is once we've zoomed out, and the way from there to the spot.
+    const x = 800 + (-140 + which * 216 - STAGE.middle) * whole;
+    const y = 648 + (176 - STAGE.floor) * whole;
+    const [dx, dy] = [SPOT.x - x, SPOT.y - y];
+    const length = Math.hypot(dx, dy);
+    const [nx, ny] = [-dy / length, dx / length];
+    const edge = (along: number, half: number) => `${(x + dx * along + nx * half).toFixed(1)} ${(y + dy * along + ny * half).toFixed(1)}`;
+    el('path', { d: `M${edge(0, 5)}L${edge(1, 60)}L${edge(1, -60)}L${edge(0, -5)}Z`, fill: 'url(#reach-out)' }, forYou);
+    return (-Math.atan2(dx, dy) * 180) / Math.PI;
+  });
+  el('ellipse', { cx: SPOT.x, cy: SPOT.y - 12, rx: 92, ry: 34, fill: 'url(#pool)' }, forYou);
 
   // ---- Before anything happens
 
@@ -467,7 +485,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   gsap.set(world, { svgOrigin: '0 0' });
   gsap.set(sky, { autoAlpha: 0 });
   gsap.set(moon, { y: -900 });
-  gsap.set([cloth, rig, shade, lights, edge, maggie, crowd, scissors, stick], { autoAlpha: 0 });
+  gsap.set([cloth, rig, shade, lights, edge, maggie, crowd, scissors, stick, forYou], { autoAlpha: 0 });
   gsap.set(all('.number'), { y: -900, autoAlpha: 0 });
   gsap.set(all('.mountains, .river, .house, .gym'), { y: HIDE, autoAlpha: 0 });
   gsap.set(all('.board'), { x: -1500, autoAlpha: 0 });
@@ -916,10 +934,14 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     }],
     [/thankful for you/i, (tl, finished) => {
       settle(tl, 0, 0.7, 0.7);
-      tl.to(beams, { opacity: 0, duration: 1.4, ease: 'sine.inOut' }, 0.7)
+      // The stage lights swing into place and go white. Two of them turn to face you.
+      tl.to(beams, {
+        rotation: (i: number) => (AIMED.includes(i) ? aim[AIMED.indexOf(i)] : (4.5 - i) * 3.2), opacity: 1, duration: 1.9, ease: 'sine.inOut',
+      }, 0.8)
+        .to(all('.beam .tint'), { opacity: 0, duration: 1.4, ease: 'sine.inOut' }, 0.9)
+        .to(all('.beam .white'), { opacity: 0.72, duration: 1.4, ease: 'sine.inOut' }, 0.9)
         .to(bike[0].querySelectorAll('.headlight'), { opacity: 0, duration: 1.4 }, 0.7)
-        .to(shade, { opacity: 0.22, duration: 2 }, 0.4)
-        .to(warm, { opacity: 0.75, duration: 2 }, 0.4);
+        .to(shade, { opacity: 0.22, duration: 2 }, 0.4);
       // Everyone turns around.
       everyone.forEach((person, i) => {
         const at = 1.4 + ((i * 7) % 13) * 0.11;
@@ -929,14 +951,15 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
           .to(person.turn, { scaleX: 1, duration: 0.3, ease: 'back.out(1.6)' }, at + 0.25);
       });
       // Except for one spot, right up front. That one's yours.
-      tl.to(forYou, { opacity: 0.95, duration: 1.8, ease: 'sine.inOut' }, 3.4);
+      tl.to(forYou, { autoAlpha: 1, duration: 1.4, ease: 'sine.inOut' }, 2.9)
+        .to(AIMED.map((which) => beams[which]), { opacity: 0, duration: 1.4, ease: 'sine.inOut' }, 2.9);
       // Just me, waving.
       lift(tl, meFront, [0, -150], 3, 0.9);
       if (!still) loops.push(gsap.fromTo(meFront.arms[1], { rotation: -150 }, { rotation: -122, duration: 1.15, delay: finished ? 0 : 4, repeat: -1, yoyo: true, ease: 'sine.inOut', immediateRender: false }));
     }],
     [/thanks for being here/i, (tl) => {
       ending = true;
-      tl.to(warm, { opacity: 0, duration: 1.8, stagger: 0.15 }, 0)
+      tl.to(beams, { opacity: 0, duration: 1.4, stagger: 0.08 }, 0)
         .to(forYou, { autoAlpha: 0, duration: 1.2 }, 0)
         .to(shade, { opacity: 0.86, duration: 2 }, 0.3)
         .to(rig, { opacity: 0.3, duration: 2 }, 0.6)

@@ -43,8 +43,7 @@ export function direct(stage: SVGGElement, { loops, arrive, idle, exit, acts }: 
     },
     leave(done) {
       stop();
-      if (exit) exit().eventCallback('onComplete', done);
-      else strike(stage, done);
+      (exit ? exit() : strike(stage)).eventCallback('onComplete', done);
     },
     destroy: stop,
   };

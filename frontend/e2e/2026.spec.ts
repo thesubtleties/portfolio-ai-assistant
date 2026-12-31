@@ -553,5 +553,29 @@ test('the tour loses two people in the rain and keeps the rest', async ({ page }
   expect(await shown('.riders .passenger')).toBe(0);
   expect(await shown('.shelter')).toBe(0);
   expect(await shown('.flyer')).toBe(6);
+  expect(await shown('.landing')).toBe(0);
   expect(errors).toEqual([]);
+});
+
+test('the people under the umbrella only ever go up', async ({ page }) => {
+  const lifted = about(/count on/i);
+  test.skip(!lifted || lifted.song !== 'chant' || !story[story.indexOf(lifted) + 1], 'story.md has no such page right now');
+  await page.setViewportSize({ width: 1037, height: 620 }); // a short, wide window
+  await page.goto(`/2026#${lifted!.id}`);
+  await at(page, lifted!.id);
+  const words = (await page.locator(`[data-id="${lifted!.id}"] .words`).boundingBox())!;
+  const canopy = (await page.locator('.theater .flyer-umbrella').boundingBox())!;
+  expect(canopy.y).toBeGreaterThan(words.y + words.height - 4);
+  const heights = await page.evaluate(async () => {
+    const wrapper = document.querySelector('.theater .flyer-umbrella')!.closest('.ground')!.firstElementChild!;
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    const seen: number[] = [];
+    for (let i = 0; i < 20 && wrapper.isConnected; i++) {
+      seen.push((wrapper as SVGGElement).getScreenCTM()!.f);
+      await new Promise((done) => setTimeout(done, 80));
+    }
+    return seen;
+  });
+  expect(heights.length).toBeGreaterThan(8);
+  heights.slice(1).forEach((height, i) => expect(height).toBeLessThanOrEqual(heights[i] + 0.5));
 });

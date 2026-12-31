@@ -361,10 +361,10 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   // The same people, for when they leave the ground. They hang from each other's
   // hands like the tail of a kite, so each one swings from the one above.
   const flyers = ground('flyers');
-  const size = tall ? 0.72 : 0.5; // tall screens have more sky
+  const size = tall ? 0.72 : 0.46; // tall screens have more sky
   const high = { x: 26 * size, y: -196 * size };
   const reach = { x: -88 * size, y: 126 * size }; // from the hand above to the hand below
-  const top = tall ? { x: 962, y: 96 } : { x: 930, y: 424 };
+  const top = tall ? { x: 962, y: 96 } : { x: 926, y: 454 };
   const chain: Array<Stranger | 'steven'> = [FRIENDS[0], FRIENDS[2], 'steven', FRIENDS[4], FRIENDS[3], FRIENDS[6]];
   const starts = [CLOSER[0], CLOSER[2], MY_SEAT, CLOSER[4], CLOSER[3], CLOSER[6]];
   const links = chain.map((who, i) => {
@@ -426,7 +426,7 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   gsap.set(all('.sway > path:first-child'), { opacity: 0.4 });
   gsap.set(all('.strip'), { x: 1500 });
   gsap.set(all('.bus'), { x: -1900 });
-  gsap.set(all('.landing'), { x: 1850, y: 236 });
+  gsap.set(all('.landing'), { x: 1850, y: 236, autoAlpha: 0 });
   gsap.set(all('.curb .figure'), { y: 150, autoAlpha: 0 });
   gsap.set(all('.riders .passenger'), { y: 100, autoAlpha: 0 });
   gsap.set([hat, ...all('.shelter, .gone, .flyer, .flyer-umbrella'), updraft, rain], { autoAlpha: 0 });
@@ -557,14 +557,16 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
       gsap.timeline({ delay: 1 })
         .from(street, { y: 300, duration: 1.1, ease: 'power3.out' }, 0)
         .from(all('.here'), { y: 520, duration: 1.4, ease: 'back.out(1.05)' }, 0.3)
+        .set(all('.landing'), { autoAlpha: 1 }, 1)
         .to(all('.landing'), { x: 500, duration: 4.6, stagger: 1.15, ease: 'none' }, 1.1)
         .to(all('.landing'), { y: 640, duration: 4.6, stagger: 1.15, ease: 'power1.in' }, 1.1)
+        .to(all('.landing'), { autoAlpha: 0, duration: 0.01, stagger: 1.15 }, 5.7)
         .to(all('.curb .figure'), { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.55, ease: 'back.out(1.8)' }, 2.6),
     // They keep going until they're out of sight, and leave the sky empty.
     exit: () => {
-      const wind = gsap.to(clock, { t: clock.t + 4, duration: 4, ease: 'none', onUpdate: drift });
-      strike(stage, () => {});
-      return gsap.timeline({ onComplete: () => void wind.kill() })
+      if (lifts.p0 === 0) return strike(stage);
+      gsap.to(clock, { t: clock.t + 4, duration: 4, ease: 'none', onUpdate: drift });
+      return gsap.timeline()
         .to(flyers, { y: -1500, duration: 3.2, ease: 'sine.in' }, 0)
         .to(updraft, { y: '+=700', autoAlpha: 0, duration: 2.6, ease: 'sine.in' }, 0);
     },

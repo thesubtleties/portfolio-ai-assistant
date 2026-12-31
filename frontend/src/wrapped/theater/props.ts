@@ -110,8 +110,8 @@ export function rider(parent: Element, { hip, neck, hand, knee, foot, scale: s =
 }
 
 /** Clears a set: what's on the ground falls, what's on strings gets pulled up. */
-export function strike(stage: Element, done: () => void): void {
-  gsap.timeline({ onComplete: done })
+export function strike(stage: Element): gsap.core.Timeline {
+  return gsap.timeline()
     .to(stage.querySelectorAll('.drop'), { y: '-=1300', duration: 1.3, ease: 'power2.in', stagger: 0.05 }, 0)
     .to([...stage.querySelectorAll('.ground')].reverse(), {
       y: '+=1100', rotation: () => gsap.utils.random(-14, 14), transformOrigin: '50% 0%',

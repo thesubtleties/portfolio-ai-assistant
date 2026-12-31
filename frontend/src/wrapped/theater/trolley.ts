@@ -83,7 +83,7 @@ function neighborhood(g: Element): void {
       const mine = floor === 0 && x === 534;
       small(box(x, y, 68, 52), '#3A3F4A', g);
       el('path', { d: box(x + 4, y + 4, 60, 44), fill: mine || random() > 0.5 ? '#F3C277' : '#4F5B6B' }, g);
-      if (mine) passenger(g, 'steven', x + 34, y + 38, 0.4);
+      if (mine) passenger(group(g, 'at-home'), 'steven', x + 34, y + 38, 0.4);
       small(box(x - 6, y + 50, 80, 7), '#2B2D35', g);
       el('path', { d: Array.from({ length: 9 }, (_, i) => `M${x - 3 + i * 9.3} ${y + 32}V${y + 52}`).join('') + `M${x - 6} ${y + 32}H${x + 74}`, stroke: '#2B2D35', 'stroke-width': 2.6 }, g);
     }
@@ -329,6 +329,7 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   for (let i = 0; i < 17; i++) el('circle', { cx: -280 + i * 27.5, cy: -227 + Math.abs(Math.sin((i * Math.PI) / 4)) * 11, r: 3.6, fill: '#FFDFA0', class: 'bulb' }, back);
 
   const riders = bus('riders');
+  const shelters = group(riders); // behind everyone, so handles never cross a face
   const seats = FRIENDS.map((friend, i) => passenger(group(riders, `seat-${i}`), friend, SEATS[i], -134, 0.74));
   const me = passenger(group(riders, 'me'), 'steven', MY_SEAT, -140, 0.8);
   small(bar([24, 4], [12, 26], 7), '#2A2C33', me); // the microphone
@@ -341,8 +342,8 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   small('M-23-92C-10-98 10-98 23-92C10-86-10-86-23-92Z', '#C4473F', cap);
   el('path', { d: 'M-24.5-62C-10-56 10-56 24.5-62M-23.5-86C-10-80 10-80 23.5-86', stroke: '#E8B95A', 'stroke-width': 3.6, fill: 'none', 'stroke-linecap': 'round' }, cap);
   small(circle(0, -70, 4.4), '#E8B95A', cap);
-  umbrella(group(riders, 'shelter first'), 108, -150, 0.98);
-  umbrella(group(riders, 'shelter second'), -52, -144, 0.98, '#D9A441');
+  umbrella(group(shelters, 'shelter first'), 108, -150, 0.98);
+  umbrella(group(shelters, 'shelter second'), -52, -144, 0.98, '#D9A441');
 
   // White clouds that go by on the way up. They fade out before the words.
   const fade = el('linearGradient', { id: 'below-words', x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, stage));
@@ -460,6 +461,8 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
       const aboard = [0, 1, 2, 3, 4, 5];
       tl.to(all('.bus'), { x: 0, duration: 1.7, ease: 'power2.out' }, 0.2)
         .to(all('.here, .fireworks'), { x: -2100, duration: 3, ease: 'power1.in' }, 3);
+      // Out of the window, then onto the bus.
+      tl.to(all('.at-home'), { y: 26, autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, 0.5);
       pop(tl, [me], true, 1.4);
       pop(tl, all('.curb .figure'), false, 1.9, 0.12);
       pop(tl, aboard.map((i) => seats[i]), true, 2.1, 0.12);

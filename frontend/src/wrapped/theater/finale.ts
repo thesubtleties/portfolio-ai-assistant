@@ -803,7 +803,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       face(tl, false, 0.6);
       tl.to(world, { ...look(STAGE.middle, 0.8, 770), duration: 3.4, ease: 'sine.inOut' }, 0.3)
         // And there they are.
-        .to(ghosts.g, { autoAlpha: 0.72, duration: 3, ease: 'sine.inOut' }, 2.8);
+        .to(ghosts.g, { autoAlpha: 0.84, duration: 3, ease: 'sine.inOut' }, 2.8);
     }],
     [/not only do\b/i, (tl) => {
       night = true;
@@ -823,7 +823,6 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
         .fromTo(beams, { opacity: 0 }, { opacity: 1, duration: 0.12, stagger: 0.05 }, on)
         .set(all('.number'), { autoAlpha: 1 }, on)
         .to(all('.number'), { y: 0, duration: 1.2, stagger: 0.12, ease: 'back.out(1.2)' }, on + 0.1)
-        .to(ghosts.g, { autoAlpha: 0.94, duration: 0.4 }, on)
         .to(maggie, { autoAlpha: 1, duration: 0.3 }, on + 0.6)
         .to(bike[0].querySelectorAll('.headlight'), { opacity: 0.4, duration: 0.2 }, on + 0.3)
         .to(marks, { opacity: 0.5, duration: 1 }, on);
@@ -851,7 +850,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
         // We look up.
         .to(world, { ...look(STAGE.middle, whole, 836), duration: 4.6, ease: 'sine.inOut' }, 2.6)
         .to(crowd, { y: 96, duration: 4.6, ease: 'sine.inOut' }, 2.6);
-      recolor(tl, [cloth], '#2A2452', 1, 3);
+      recolor(tl, [cloth], '#40377C', 1, 3);
       recolor(tl, all('.boards'), '#4A4470', 1, 3);
       face(tl, false, 3.4);
     }],
@@ -926,6 +925,10 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     acts,
     idle: () => {
       for (const i of [1, 2, 3]) loops.push(gsap.to(all(`.shine-${i}`), { opacity: 1, duration: 0.55 + i * 0.17, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: i * 0.3 }));
+      // Eyes that big need a blink. Every other time, she does it twice.
+      const lids = { scaleY: 0.07, transformOrigin: '50% 50%', duration: 0.11, repeat: 1, yoyo: true, ease: 'sine.inOut' };
+      const eyes = ghosts.mocha.querySelectorAll('.eyes');
+      loops.push(gsap.timeline({ repeat: -1, repeatDelay: 2.6 }).to(eyes, lids, 2.4).to(eyes, lids, 6).to(eyes, lids, 6.34));
       loops.push(gsap.to(all('.my-cat .tail, .edge .tail'), { rotation: -8, svgOrigin: '26 -10', duration: 1.6, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
       loops.push(gsap.to(all('.tiny > path'), { opacity: 0.55, duration: 1.7, repeat: -1, yoyo: true, stagger: { each: 0.21 }, ease: 'sine.inOut' }));
     },

@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { direct, recolor, sway, type Act } from './direct';
+import { taco } from './food';
 import { between, circle, el, group, hang, mix, random, reseed } from './paper';
 import { bar, blob, box, card, cloud, rider, small, tree, wheel } from './props';
 import type { SceneFactory } from './scene';
@@ -18,7 +19,7 @@ const hills = (y: number, waves: Array<[height: number, count: number, shift: nu
   return `${d}L3300 960Z`;
 };
 
-function tower(parent: Element, x: number, width: number, height: number, color: string, top = ''): void {
+export function tower(parent: Element, x: number, width: number, height: number, color: string, top = ''): void {
   const g = group(parent, 'tower');
   const [left, right, roof] = [x - width / 2, x + width / 2, GROUND - height];
   const y = GROUND;
@@ -95,10 +96,7 @@ function motorcycle(g: Element): void {
 function tacoTruck(g: Element): void {
   const body = '#EFE3CC';
   const shell = group(g, 'taco', 'translate(34 -166) rotate(-6)');
-  small('M-52 0C-50-46-26-66 4-66S58-44 60 0Z', '#C9862F', shell);
-  small('M-50-8C-56-30-40-34-38-46C-28-46-26-62-12-62C-4-72 12-72 20-62C34-62 38-48 48-42C48-30 62-24 56-8Z', '#6E9A4B', shell);
-  for (const [x, y] of [[-32, -36], [-6, -56], [24, -52], [44, -30]]) small(circle(x, y, 7), '#C4452F', shell);
-  small('M-58 4C-54-36-28-54 2-54S60-34 64 4Z', '#E8B04E', shell);
+  taco(shell);
   small(bar([20, -170], [20, -148], 8), '#7D6A58', g);
   small(bar([50, -170], [50, -148], 8), '#7D6A58', g);
 

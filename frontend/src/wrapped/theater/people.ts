@@ -1,18 +1,21 @@
+import { catHead } from './cats';
 import { circle, el, group, mix } from './paper';
 import { bar, small } from './props';
 
-type Who = 'steven' | 'mom' | 'dick';
+type Who = 'steven' | 'mom' | 'momNow' | 'dick';
 
 const LOOKS: Record<Who, { skin: string; hair: string; shirt: string; pants: string }> = {
   steven: { skin: '#E3B08F', hair: '#5A4334', shirt: '#4B4A55', pants: '#2F3A4E' },
   mom: { skin: '#E8B99C', hair: '#BDB6AA', shirt: '#25242B', pants: '#5E6E86' },
+  momNow: { skin: '#E8B99C', hair: '#2B272B', shirt: '#7C3A4A', pants: '#5E6E86' },
   dick: { skin: '#E0A78B', hair: '#5E5B59', shirt: '#8E2F33', pants: '#4A5364' },
 };
 const LINE = '#4A2F28';
 
 /** A head and shoulders, with the chin at about (0, 0). */
-function bust(g: Element, who: Who, smiling = true): void {
-  const { skin, hair, shirt } = LOOKS[who];
+function bust(g: Element, look: Who, smiling = true): void {
+  const { skin, hair, shirt } = LOOKS[look];
+  const who = look === 'momNow' ? 'mom' : look;
   if (who === 'mom') small('M-38 14C-46-16-42-62 0-66C42-62 46-16 38 14C26 20 18 16 16 8H-16C-18 16-26 20-38 14Z', hair, g);
   if (who === 'steven') small('M-34 14C-32-2 32-2 34 14C30 26-30 26-34 14Z', mix(shirt, '#ffffff', 0.12), g); // hood
   small(bar([0, -6], [0, 16], 18), mix(skin, '#8A4A3A', 0.18), g);
@@ -69,7 +72,7 @@ export function seated(parent: Element, who: Who, x: number, y: number, side: -1
     small(bar([24, -70], [36, -34], 15), sleeve, g);
   } else {
     small(bar([side * 8, -72], [side * 20, -42], 15), sleeve, g);
-    small(bar([side * 20, -42], [side * 50, -48], who === 'mom' ? 11 : 13), who === 'mom' ? skin : sleeve, g);
+    small(bar([side * 20, -42], [side * 50, -48], who.startsWith('mom') ? 11 : 13), who === 'mom' ? skin : sleeve, g);
     small(circle(side * 54, -49, 7), skin, g);
   }
   bust(group(g, 'head', `translate(${side * 4} -94)`), who);
@@ -89,4 +92,54 @@ export function atLaptop(parent: Element, x: number, y: number, scale: number): 
   bust(group(g, 'head', 'translate(0 -48)'), 'steven', false);
   small('M-30 4L-25-26H25L30 4Z', '#2B2C33', g);
   el('path', { d: circle(0, -11, 3.4), fill: '#9AA3AE' }, g);
+}
+
+/** Steven from behind, with Pi in the bubble backpack. (x, y) is between his feet. */
+export function traveler(parent: Element, x: number, y: number, scale: number): void {
+  const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'traveler');
+  const { skin, hair, shirt, pants } = LOOKS.steven;
+  // His suitcase.
+  small(bar([74, -66], [58, -104], 5), '#3A3F4A', g);
+  small('M56-72H102C106-72 108-70 108-66V-14C108-9 106-7 102-7H60C56-7 54-9 54-14V-66C54-70 54-72 56-72Z', '#3E7C82', g);
+  el('path', { d: 'M68-64V-14M81-64V-14M94-64V-14', stroke: '#000', 'stroke-opacity': 0.16, 'stroke-width': 3 }, g);
+  for (const wheel of [64, 98]) small(circle(wheel, -4, 6), '#2A2226', g);
+
+  for (const side of [-1, 1]) {
+    small(bar([side * 14, -98], [side * 16, -10], 23), pants, g);
+    small(bar([side * 14, -5], [side * 24, -5], 13), '#2A2226', g);
+  }
+  small('M-34-92C-38-140-36-176-20-188H20C36-176 38-140 34-92Z', shirt, g);
+  small(bar([-32, -172], [-42, -108], 17), mix(shirt, '#ffffff', 0.1), g);
+  small(bar([32, -172], [52, -112], 17), mix(shirt, '#ffffff', 0.1), g);
+  small(circle(-43, -98, 8), skin, g);
+  small(circle(56, -104, 8), skin, g);
+  small(bar([0, -196], [0, -182], 18), skin, g);
+  for (const ear of [-29, 29]) small(circle(ear, -222, 6), skin, g);
+  small('M-29-222C-31-252-18-264-14-264L-16-276L-4-268L-1-280L8-269L17-276L17-263C30-256 31-240 29-222C27-204 14-194 0-194S-27-204-29-222Z', hair, g);
+
+  // The backpack, bubble side out.
+  small('M-42-90C-46-130-46-164-32-176C-18-186 18-186 32-176C46-164 46-130 42-90C30-82-30-82-42-90Z', '#43464E', g);
+  small('M-32-96H32V-112C20-106-20-106-32-112Z', '#33363D', g);
+  el('path', { d: circle(0, -142, 34), fill: '#D5DFE2' }, g);
+  catHead(g, 'pi', 0, -119, 0.72);
+  el('path', { d: circle(0, -142, 34), fill: '#EAF4F7', 'fill-opacity': 0.2, stroke: '#2B2D33', 'stroke-width': 4 }, g);
+  el('path', { d: 'M-20-156C-16-166-8-170 0-170', stroke: '#ffffff', 'stroke-opacity': 0.75, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, g);
+}
+
+export interface Stranger {
+  skin: string;
+  hair: string;
+  shirt: string;
+  long?: boolean;
+}
+
+/** Someone made up. The chin is at (0, 0). */
+export function stranger(parent: Element, { skin, hair, shirt, long }: Stranger, x: number, y: number, scale: number): void {
+  const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'stranger');
+  if (long) small('M-36 16C-42-20-38-64 0-66C38-64 42-20 36 16Z', hair, g);
+  small('M-34 34C-34 10-20 4 0 4S34 10 34 34Z', shirt, g);
+  small('M-27-32C-27-54-16-60 0-60S27-54 27-32C27-10 14 3 0 3S-27-10-27-32Z', skin, g);
+  small(long ? 'M-29-26C-34-54-18-68 2-68C26-66 34-46 29-24C26-42 14-50 2-54C-10-48-22-42-29-26Z' : 'M-29-32C-33-56-20-69 0-69S33-56 29-32C26-46 18-51 0-51S-26-46-29-32Z', hair, g);
+  for (const eye of [-11, 11]) el('path', { d: circle(eye, -28, 2.6), fill: LINE }, g);
+  el('path', { d: 'M-8-11Q0-3 8-11', stroke: LINE, 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, g);
 }

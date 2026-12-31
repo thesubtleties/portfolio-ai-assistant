@@ -4,12 +4,14 @@ import { house } from './house';
 import { mocha } from './mocha';
 import { nashville } from './nashville';
 import { opening } from './opening';
+import { phoenix } from './phoenix';
 import { el, group, paintGrain } from './paper';
 import type { Page, Scene, SceneFactory, View } from './scene';
 
 /**
  * The sets. The first page has its own. After that there is one set per song,
- * by its name in songs.ts. A song without one is just words on color.
+ * by its name in songs.ts, or one for a single section of a song, as 'song/section'.
+ * A song without one is just words on color.
  */
 const SETS: Record<string, SceneFactory> = {
   opening,
@@ -17,6 +19,7 @@ const SETS: Record<string, SceneFactory> = {
   glorious: nashville,
   'pink skies': hill,
   parachute: mocha,
+  'chant/home': phoenix,
 };
 
 export interface Theater {
@@ -33,8 +36,12 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
   holder.append(grain);
   paintGrain(grain);
 
-  const nameOf = (moment: HTMLElement) =>
-    moment.classList.contains('opening') ? 'opening' : (moment.dataset.song ?? '');
+  const nameOf = (moment: HTMLElement) => {
+    if (moment.classList.contains('opening')) return 'opening';
+    const song = moment.dataset.song ?? '';
+    const section = `${song}/${(moment.dataset.id ?? '').replace(/-\d+$/, '')}`;
+    return section in SETS ? section : song;
+  };
   const pageOf = (moment: HTMLElement): Page => ({
     id: moment.dataset.id ?? '',
     text: [...moment.querySelectorAll('.line > .sr-only')].map((line) => line.textContent).join(' '),

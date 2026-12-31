@@ -13,6 +13,7 @@ export interface Look {
 export const COLORS: Record<string, Look> = {
   white: { bg: '#F8F9FA', ink: 'dark', accent: '#3A6491' },
   gray: { bg: '#C9C6C1', ink: 'dark', accent: '#2C3E50' },
+  sky: { bg: '#74B4DB', ink: 'dark', accent: '#7A2E1E' },
   slate: { bg: '#405165', ink: 'light', accent: '#F2C879' },
   blue: { bg: '#3A6491', ink: 'light', accent: '#F2C879' },
   black: { bg: '#18161B', ink: 'light', accent: '#9CCB85' },

@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { computer, foldedSweater, palm, recliner, whiteTree } from './belongings';
 import { cat, catHead, CATS, sleepingCat, type CatName } from './cats';
 import { calm, direct, sway, type Act } from './direct';
 import { between, circle, el, group, hang, mix, random, reseed, star } from './paper';
@@ -56,16 +57,6 @@ function camaro(g: Element): void {
   small('M150-42L155-41L156-31L152-30Z', '#D8893A', g);
   sportWheel(g, -112, -28, 28);
   sportWheel(g, 118, -28, 28);
-}
-
-function palm(parent: Element, x: number, y: number, height: number): void {
-  const g = group(parent, '', `translate(${x} ${y})`);
-  small(`M-8 0L-6 ${-height}H6L8 0Z`, '#5B4A42', g);
-  const crown = group(g, 'windy', `translate(0 ${-height})`);
-  const fronds = group(crown, 'blow');
-  for (const angle of [-165, -140, -112, -90, -68, -40, -15, 12, 168]) {
-    small('M0-5C26-20 58-18 80 4C56-4 26 2 0 6Z', angle % 2 ? '#4B6A4C' : '#3F5B45', group(fronds, '', `rotate(${angle})`));
-  }
 }
 
 function pine(parent: Element, x: number, y: number, scale: number): void {
@@ -175,30 +166,6 @@ function backyard(g: Element): void {
   small(box(768, 588, 15, 176), '#8C7B69', g);
 }
 
-function recliner(parent: Element, x: number, y: number): void {
-  const g = group(parent, '', `translate(${x} ${y})`);
-  small('M-54-16C-62-70-60-138-36-150C-14-158 14-154 24-146C36-120 34-60 34-20Z', '#6E5244', g);
-  small('M-46-20C-44-66 38-68 52-54C58-40 56-18 54-6H-46Z', '#7E6050', g);
-  small(box(-62, -72, 26, 70, 11), '#5F463A', g);
-  small(box(38, -72, 26, 70, 11), '#5F463A', g);
-  small(box(-52, -10, 106, 12, 4), '#4B372E', g);
-}
-
-/** The old computer. It comes back later, on the hill. */
-export function computer(parent: Element): void {
-  small(bar([-120, 0], [120, 0], 13), '#7B5A48', parent);
-  small(bar([-96, 4], [-104, 92], 10), '#6A4B3C', parent);
-  small(bar([96, 4], [104, 92], 10), '#6A4B3C', parent);
-  small(box(-82, -40, 148, 33, 5), '#D8C9AE', parent);
-  el('path', { d: 'M18-26H54M18-20H54', stroke: '#8E7F68', 'stroke-width': 3 }, parent);
-  small(box(-72, -146, 128, 104, 12), '#E4D6BC', parent);
-  el('path', { d: box(-58, -133, 100, 74, 12), fill: '#22303A' }, parent);
-  el('path', { d: box(-58, -133, 100, 74, 12), fill: '#F3B768', opacity: 0.12, class: 'glow' }, parent);
-  el('path', { d: 'M-46-116L-38-109L-46-102', stroke: '#FFF1D0', 'stroke-width': 4, fill: 'none' }, parent);
-  el('path', { d: box(-32, -116, 10, 15), fill: '#FFF1D0', class: 'cursor' }, parent);
-  small(bar([76, -12], [104, -12], 9), '#D8C9AE', parent);
-}
-
 const stool = (parent: Element, x: number, floor: number, seat: number) => {
   small(bar([x - 12, seat + 4], [x - 20, floor], 7), '#3A2E2B', parent);
   small(bar([x + 12, seat + 4], [x + 20, floor], 7), '#3A2E2B', parent);
@@ -206,8 +173,11 @@ const stool = (parent: Element, x: number, floor: number, seat: number) => {
   small(bar([x - 24, seat + 2], [x + 24, seat + 2], 13), '#54423B', parent);
 };
 
-/** Dinner, every night. The roof is hung separately, so it can be lowered on. */
-function diningRoom(g: Element): void {
+/**
+ * Dinner, every night. With `christmas` it's the same room months later: Mom's
+ * hair is black, there's a white tree, and one stool is empty.
+ */
+export function diningRoom(g: Element, christmas = false): void {
   const floor = 812;
   card(box(418, 474, 764, 352), '#B98359', g, { step: 24, wobble: 0.7 });
   card(box(396, floor - 6, 808, 100), '#7D5842', g, { step: 24, wobble: 0.7 });
@@ -224,13 +194,15 @@ function diningRoom(g: Element): void {
 
   computer(group(g, '', `translate(500 ${floor - 62}) scale(.62)`));
   cat(g, 'maggie', 490, floor - 152, 0.44);
+  if (christmas) whiteTree(group(g, '', `translate(1030 ${floor}) scale(1.02)`));
   recliner(g, 1112, floor + 6);
-  sleepingCat(g, 'baby', 1112, floor - 52, 0.56);
+  if (christmas) foldedSweater(group(g, '', `translate(1110 ${floor - 56}) scale(.8)`));
+  sleepingCat(g, 'baby', 1112, floor - (christmas ? 68 : 52), christmas ? 0.5 : 0.56);
 
   stool(g, 800, floor - 4, 702);
-  seated(g, 'dick', 800, 700, 0);
+  if (!christmas) seated(g, 'dick', 800, 700, 0);
   stool(g, 652, floor + 8, 706);
-  seated(g, 'mom', 652, 704, 1);
+  seated(g, christmas ? 'momNow' : 'mom', 652, 704, 1);
   stool(g, 948, floor + 8, 706);
   seated(g, 'steven', 948, 704, -1);
 
@@ -238,16 +210,23 @@ function diningRoom(g: Element): void {
   small('M752 822C762 806 838 806 848 822Z', '#2B2A2F', g);
   small('M676 664C676 650 924 650 924 664C924 680 676 680 676 664Z', '#3B3C44', g);
   el('path', { d: 'M700 663Q734 657 760 664T820 661M842 667Q870 660 902 665', stroke: '#8E9099', 'stroke-opacity': 0.6, 'stroke-width': 2, fill: 'none' }, g);
-  for (const x of [718, 800, 882]) {
+  for (const x of christmas ? [718, 882] : [718, 800, 882]) {
     small(`M${x - 24} 657C${x - 20} 666 ${x + 20} 666 ${x + 24} 657Z`, '#F1EBDD', g);
-    small(blob(x - 5, 654, 9, 5), '#B5673A', g);
-    small(blob(x + 9, 655, 7, 4), '#6E9A4B', g);
+    small(blob(x - 5, 654, christmas ? 12 : 9, 5), christmas ? '#7A3B2A' : '#B5673A', g);
+    small(blob(x + (christmas ? 12 : 9), 655, christmas ? 5 : 7, 4), '#6E9A4B', g);
   }
   // The fourth seat.
   stool(g, 868, floor + 22, 736);
-  cat(g, 'mocha', 868, 734, 0.62);
+  cat(g, christmas ? 'pi' : 'mocha', 868, 734, 0.62);
   cat(g, 'bizzy', 716, floor + 18, 0.6);
-  cat(g, 'pi', 984, floor + 20, 0.58, true);
+  if (!christmas) cat(g, 'pi', 984, floor + 20, 0.58, true);
+}
+
+/** Hung on its own, so it can be lowered onto the dining room. */
+export function hangRoof(stage: Element, zoom: number): void {
+  const roof = hang(stage, 800, 900 - 424 * zoom, [[-250 * zoom, -60 * zoom], [250 * zoom, -60 * zoom]]);
+  roof.drop.classList.add('roof');
+  card('M-424 10L-300-84H300L424 10Z', ROOF, group(roof.piece, '', `scale(${zoom})`), { step: 18, wobble: 0.6 });
 }
 
 /** The front edge of a dust storm. It rolls in from the right. */
@@ -313,9 +292,7 @@ export const house: SceneFactory = (stage, { half }) => {
   const gloom = el('rect', { x: -400, y: -900, width: 2400, height: 2400, fill: '#10141E', opacity: 0 }, stage);
 
   diningRoom(ground('room'));
-  const roof = hang(stage, 800, 900 - 424 * zoom, [[-250 * zoom, -60 * zoom], [250 * zoom, -60 * zoom]]);
-  roof.drop.classList.add('roof');
-  card('M-424 10L-300-84H300L424 10Z', ROOF, group(roof.piece, '', `scale(${zoom})`), { step: 18, wobble: 0.6 });
+  hangRoof(stage, zoom);
 
   gsap.set(all('.sway > path:first-child, .roof .sway > path:nth-child(2)'), { opacity: 0.5 }); // the strings
   gsap.set(all('.car'), { x: -1500 });

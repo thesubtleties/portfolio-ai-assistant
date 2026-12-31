@@ -510,3 +510,27 @@ test('a page with no words waits for its beats', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await expect(root(page)).toHaveAttribute('data-active', story[index + 1].id);
 });
+
+test('the Phoenix trip ends up back in Nashville', async ({ page }) => {
+  const flight = about(/first flight/i);
+  const table = about(/great to be back/i);
+  const back = about(/landing back/i);
+  test.skip(!flight || !table || !back || flight.song !== 'chant', 'story.md has no such pages right now');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const inView = (selector: string) =>
+    page.locator(`.theater ${selector}`).last().evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return box.right > 0 && box.left < window.innerWidth && box.bottom > 0 && box.top < window.innerHeight;
+    });
+  await page.goto(`/2026#${table!.id}`);
+  await at(page, table!.id);
+  await expect(page.locator('.theater .room .person')).toHaveCount(2);
+  expect(await inView('.room')).toBe(true);
+  expect(await inView('.big-plane')).toBe(false);
+  await page.keyboard.press('ArrowDown');
+  await at(page, back!.id);
+  await expect.poll(() => inView('.nashville')).toBe(true);
+  await expect.poll(() => inView('.room')).toBe(false);
+  expect(errors).toEqual([]);
+});

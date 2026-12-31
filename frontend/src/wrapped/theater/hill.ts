@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
+import { computer, drapedSweater } from './belongings';
 import { direct, recolor, sway, type Act } from './direct';
-import { computer } from './house';
 import { circle, el, group, hang, reseed, star } from './paper';
 import { bar, box, card, small, tree } from './props';
 import type { SceneFactory } from './scene';
@@ -14,14 +14,7 @@ function chair(g: Element): void {
   }
   small(bar([-24, -78], [24, -78], 6), wood, g);
   small(box(-29, -56, 58, 10, 3), '#7B5A48', g);
-  const sweater = group(g, 'sweater');
-  small('M-28-118C-42-112-47-84-43-54L-31-53C-32-78-29-96-24-108Z', '#7F2A2F', sweater);
-  small('M28-118C42-112 46-88 41-60L30-59C31-80 29-96 24-108Z', '#7F2A2F', sweater);
-  small('M-31-119C-14-126 14-126 31-119L32-70C14-64-14-64-32-70Z', '#8E2F33', sweater);
-  el('path', {
-    d: 'M-13-122Q0-114 13-122M-30-76Q0-69 30-76M-10-108Q-14-92-11-80M12-106Q15-94 12-82', stroke: '#5F1F25',
-    'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round',
-  }, sweater);
+  drapedSweater(group(g, 'sweater'));
 }
 
 /** Dick's computer, on a hill, while the sun goes down. Almost nothing moves. */

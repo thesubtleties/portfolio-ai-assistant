@@ -480,3 +480,19 @@ test('handwriting is hidden, then written, and reads as normal text', async ({ p
     .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
 });
+
+test('Mocha is there at night, and then she is not', async ({ page }) => {
+  const together = about(/she got me/i);
+  const gone = about(/cherishing/i);
+  test.skip(!together || !gone || together.song !== 'parachute', 'story.md has no such pages right now');
+  const visible = (selector: string) =>
+    page.locator(`.theater ${selector}`).last().evaluate((el) => getComputedStyle(el).visibility === 'visible');
+  await page.goto(`/2026#${together!.id}`);
+  await at(page, together!.id);
+  expect(await visible('.hers .awake')).toBe(true);
+  await page.goto('about:blank');
+  await page.goto(`/2026#${gone!.id}`);
+  await at(page, gone!.id);
+  expect(await visible('.hers .awake')).toBe(false);
+  expect(await visible('.sleeper')).toBe(true);
+});

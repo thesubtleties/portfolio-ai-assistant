@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { hill } from './hill';
 import { house } from './house';
+import { mocha } from './mocha';
 import { nashville } from './nashville';
 import { opening } from './opening';
 import { el, group, paintGrain } from './paper';
@@ -15,6 +16,7 @@ const SETS: Record<string, SceneFactory> = {
   'shooting stars quiet': house,
   glorious: nashville,
   'pink skies': hill,
+  parachute: mocha,
 };
 
 export interface Theater {

@@ -78,7 +78,28 @@ export function sleepingCat(parent: Element, name: CatName, x: number, y: number
   if (coat.stripes) el('path', { d: 'M-6-48L-4-34M10-48L12-34M26-44L26-32M-22-46L-18-34', stroke: coat.stripes, 'stroke-width': 3.4, 'stroke-linecap': 'round' }, g);
   if (coat.patches) el('path', { d: cut('M22-26C34-34 46-24 40-12C30-6 18-14 22-26Z', 5, 0.6), fill: coat.patches }, g);
   small('M-62-10C-66-22-62-30-63-42L-50-34C-46-36-42-36-38-34L-26-41C-26-30-22-22-26-10C-32 2-56 2-62-10Z', mix(coat.fur, '#ffffff', 0.07), g);
-  el('path', { d: 'M-55-16Q-51-12-47-16M-41-16Q-37-12-33-16', stroke: '#2a2528', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, g);
+  el('path', { d: 'M-55-16Q-51-12-47-16M-41-16Q-37-12-33-16', stroke: mix(coat.fur, coat.fur < '#4' ? '#ffffff' : '#000000', 0.5), 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, g);
   if (coat.white) small(circle(-44, -6, 6), coat.white, g);
   small(coat.shortTail ? bar([38, -3], [54, -5], 11) : bar([-10, -3], [54, -5], 11), coat.fur, g);
+}
+
+/** Sitting with its back to you, looking out at something. */
+export function catFromBehind(parent: Element, name: CatName, x: number, y: number, scale: number): void {
+  const coat: Coat = CATS[name];
+  const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), `cat ${name}`);
+  small('M22-8C54 6 88-8 86-40C85-58 72-56 72-44C72-26 52-20 30-24Z', coat.fur, group(g, 'tail'));
+  small('M-37 0C-48-30-34-66-20-78H20C34-66 48-30 37 0Z', coat.fur, g);
+  small('M-27-88C-30-104-27-112-28-132L-12-118C-4-121 4-121 12-118L28-132C27-112 30-104 27-88C24-72 12-68 0-68S-24-72-27-88Z', coat.fur, group(g, 'head'));
+  el('path', { d: 'M0-60C3-40 3-22 0-8', stroke: mix(coat.fur, '#ffffff', 0.14), 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, g);
+}
+
+/** Lying down with its head up, looking at you. */
+export function lyingCat(parent: Element, name: CatName, x: number, y: number, scale: number): void {
+  const coat: Coat = CATS[name];
+  const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), `cat ${name}`);
+  small('M-48 0C-56-22-36-44 0-46C40-48 66-28 60 0Z', coat.fur, g);
+  small(bar([34, -4], [62, -10], 11), coat.fur, g);
+  small(blob(-44, -4, 12, 6), mix(coat.fur, '#ffffff', 0.08), g);
+  small(blob(-22, -3, 12, 6), mix(coat.fur, '#ffffff', 0.08), g);
+  face(group(g, '', 'translate(-34 50)'), coat);
 }

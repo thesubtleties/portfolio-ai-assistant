@@ -39,8 +39,9 @@ function bust(g: Element, who: Who, smiling = true): void {
   } else {
     small('M-30-24C-36-52-20-68 4-68C28-66 36-46 31-22C28-38 20-50 6-54C-6-46-22-44-30-24Z', hair, g);
   }
-  for (const x of [-12, 12]) el('path', { d: circle(x, -28, 2.6), fill: LINE }, g);
-  el('path', { d: smiling ? 'M-9-10Q0-2 9-10' : 'M-6-9H6', stroke: LINE, 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, g);
+  const eyes = group(g, 'eyes');
+  for (const x of [-12, 12]) el('path', { d: circle(x, -28, 2.6), fill: LINE }, eyes);
+  el('path', { class: 'mouth', d: smiling ? 'M-9-10Q0-2 9-10' : 'M-6-9H6', stroke: LINE, 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, g);
   el('path', { d: 'M-1-25Q4-19-1-18', stroke: mix(skin, '#8A4A3A', 0.45), 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, g);
 }
 
@@ -72,6 +73,13 @@ export function seated(parent: Element, who: Who, x: number, y: number, side: -1
     small(circle(side * 54, -49, 7), skin, g);
   }
   bust(group(g, 'head', `translate(${side * 4} -94)`), who);
+}
+
+/** Head on a pillow, eyes shut. Has .eyes and .lids, and a .mouth. */
+export function sleeper(parent: Element, x: number, y: number, scale: number): void {
+  const g = group(parent, 'sleeper', `translate(${x} ${y}) scale(${scale})`);
+  bust(g, 'steven', true);
+  el('path', { d: 'M-16-27Q-12-23-8-27M8-27Q12-23 16-27', class: 'lids', stroke: LINE, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, g);
 }
 
 /** At a laptop, seen through a window. (x, y) is the middle of the sill. */

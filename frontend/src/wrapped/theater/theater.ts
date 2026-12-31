@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { building } from './building';
 import { hill } from './hill';
 import { house } from './house';
 import { mocha } from './mocha';
@@ -22,6 +23,7 @@ const SETS: Record<string, SceneFactory> = {
   parachute: mocha,
   'chant/home': phoenix,
   'chant/people': trolley,
+  'chant/building': building,
 };
 
 export interface Theater {

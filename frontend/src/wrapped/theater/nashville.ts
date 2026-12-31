@@ -45,7 +45,7 @@ export function tower(parent: Element, x: number, width: number, height: number,
   el('path', { d: lit, fill: '#F7CF86', class: 'lit', opacity: 0.22 }, g);
 }
 
-function scooter(g: Element): void {
+export function scooter(g: Element): void {
   small(bar([-52, -16], [58, -16], 11), '#E9DFCF', g);
   wheel(g, -62, -13, 14, TIRE, '#C9BBAA');
   wheel(g, 66, -13, 14, TIRE, '#C9BBAA');
@@ -58,7 +58,7 @@ function scooter(g: Element): void {
   small(bar([50, -130], [34, -130], 8), TIRE, g);
 }
 
-function squirrel(g: Element): void {
+export function squirrel(g: Element): void {
   const fur = '#B5673A';
   small('M-26-6C-76-6-98-58-68-92C-46-114-10-100-18-74C-24-60-46-66-44-50C-42-36-20-34-14-14Z', mix(fur, '#ffffff', 0.12), group(g, 'tail'));
   small(bar([-18, -6], [-2, -3], 10), fur, g);

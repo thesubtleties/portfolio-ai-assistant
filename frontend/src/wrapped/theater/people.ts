@@ -86,18 +86,26 @@ export function sleeper(parent: Element, x: number, y: number, scale: number): v
 }
 
 /** At a laptop, seen through a window. (x, y) is the middle of the sill. */
-export function atLaptop(parent: Element, x: number, y: number, scale: number): void {
+export function atLaptop(parent: Element, x: number, y: number, scale: number, smiling = false): void {
   const g = group(parent, '', `translate(${x} ${y}) scale(${scale})`);
   small('M-34 4C-36-24-28-40-18-44H18C28-40 36-24 34 4Z', LOOKS.steven.shirt, g);
-  bust(group(g, 'head', 'translate(0 -48)'), 'steven', false);
+  bust(group(g, 'head', 'translate(0 -48)'), 'steven', smiling);
   small('M-30 4L-25-26H25L30 4Z', '#2B2C33', g);
   el('path', { d: circle(0, -11, 3.4), fill: '#9AA3AE' }, g);
+}
+
+/** Steven's head, facing away. The chin would be at (0, 0). */
+function backOfHead(g: Element): void {
+  const { skin, hair } = LOOKS.steven;
+  small(bar([0, 0], [0, 14], 18), skin, g);
+  for (const ear of [-29, 29]) small(circle(ear, -26, 6), skin, g);
+  small('M-29-26C-31-56-18-68-14-68L-16-80L-4-72L-1-84L8-73L17-80L17-67C30-60 31-44 29-26C27-8 14 2 0 2S-27-8-29-26Z', hair, g);
 }
 
 /** Steven from behind, with Pi in the bubble backpack. (x, y) is between his feet. */
 export function traveler(parent: Element, x: number, y: number, scale: number): void {
   const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'traveler');
-  const { skin, hair, shirt, pants } = LOOKS.steven;
+  const { skin, shirt, pants } = LOOKS.steven;
   // His suitcase.
   small(bar([74, -66], [58, -104], 5), '#3A3F4A', g);
   small('M56-72H102C106-72 108-70 108-66V-14C108-9 106-7 102-7H60C56-7 54-9 54-14V-66C54-70 54-72 56-72Z', '#3E7C82', g);
@@ -113,9 +121,7 @@ export function traveler(parent: Element, x: number, y: number, scale: number): 
   small(bar([32, -172], [52, -112], 17), mix(shirt, '#ffffff', 0.1), g);
   small(circle(-43, -98, 8), skin, g);
   small(circle(56, -104, 8), skin, g);
-  small(bar([0, -196], [0, -182], 18), skin, g);
-  for (const ear of [-29, 29]) small(circle(ear, -222, 6), skin, g);
-  small('M-29-222C-31-252-18-264-14-264L-16-276L-4-268L-1-280L8-269L17-276L17-263C30-256 31-240 29-222C27-204 14-194 0-194S-27-204-29-222Z', hair, g);
+  backOfHead(group(g, '', 'translate(0 -196)'));
 
   // The backpack, bubble side out.
   small('M-42-90C-46-130-46-164-32-176C-18-186 18-186 32-176C46-164 46-130 42-90C30-82-30-82-42-90Z', '#43464E', g);
@@ -157,12 +163,12 @@ type Hand = [x: number, y: number];
  * are measured from the feet, so people can hold on to each other.
  */
 export function figure(
-  parent: Element, look: Stranger | 'steven', x: number, y: number, scale: number,
+  parent: Element, look: Stranger | 'steven' | 'steven away', x: number, y: number, scale: number,
   hands: [left: Hand, right: Hand] = [[-34, -52], [34, -52]]
 ): SVGGElement {
   const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'figure');
-  const { skin, shirt } = look === 'steven' ? LOOKS.steven : look;
-  const pants = look === 'steven' ? LOOKS.steven.pants : mix(shirt, '#26304A', 0.72);
+  const { skin, shirt } = typeof look === 'string' ? LOOKS.steven : look;
+  const pants = typeof look === 'string' ? LOOKS.steven.pants : mix(shirt, '#26304A', 0.72);
   for (const side of [-1, 1]) {
     small(bar([side * 11, -52], [side * 13, -8], 18), pants, g);
     small(bar([side * 11, -4], [side * 19, -4], 10), '#2A2226', g);
@@ -175,6 +181,7 @@ export function figure(
   });
   const head = group(g, '', 'translate(0 -112) scale(.92)');
   if (look === 'steven') bust(head, 'steven');
+  else if (look === 'steven away') backOfHead(head);
   else stranger(head, look, 0, 0, 1);
   return g;
 }

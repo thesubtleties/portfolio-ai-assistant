@@ -64,7 +64,7 @@ export function printTicket(words: HTMLElement): () => void {
       el('path', { d: holes, fill: '#6E4522', 'fill-opacity': 0.55 }, inside);
     }
     const small = Math.min(8.6, h / 13);
-    for (const [text, x, turn] of [['ADMIT ONE', stub / 2, -90], ['No. 122631', w - stub / 2, 90]] as const) {
+    for (const [text, x, turn] of [['ADMIT ONE', stub / 2, -90], ['No. 123126', w - stub / 2, 90]] as const) {
       // Around the bite: half above it, half below.
       const [first, second] = text.split(' ');
       const [above, below] = turn < 0 ? [second, first] : [first, second];

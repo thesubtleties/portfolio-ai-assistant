@@ -5,8 +5,8 @@ type Who = 'steven' | 'mom' | 'dick';
 
 const LOOKS: Record<Who, { skin: string; hair: string; shirt: string; pants: string }> = {
   steven: { skin: '#E3B08F', hair: '#5A4334', shirt: '#4B4A55', pants: '#2F3A4E' },
-  mom: { skin: '#E8B99C', hair: '#D9BD85', shirt: '#25242B', pants: '#5E6E86' },
-  dick: { skin: '#D99E80', hair: '#3E332E', shirt: '#E6D9B8', pants: '#6B6458' },
+  mom: { skin: '#E8B99C', hair: '#BDB6AA', shirt: '#25242B', pants: '#5E6E86' },
+  dick: { skin: '#E0A78B', hair: '#A3A3A2', shirt: '#8E2F33', pants: '#4A5364' },
 };
 const LINE = '#4A2F28';
 
@@ -16,6 +16,7 @@ function bust(g: Element, who: Who, smiling = true): void {
   if (who === 'mom') small('M-38 14C-46-16-42-62 0-66C42-62 46-16 38 14C26 20 18 16 16 8H-16C-18 16-26 20-38 14Z', hair, g);
   if (who === 'steven') small('M-34 14C-32-2 32-2 34 14C30 26-30 26-34 14Z', mix(shirt, '#ffffff', 0.12), g); // hood
   small(bar([0, -6], [0, 16], 18), mix(skin, '#8A4A3A', 0.18), g);
+  if (who === 'dick') small('M-15 12C-9 20 9 20 15 12L17 15C11 25-11 25-17 15Z', '#F3EFE6', g); // the tee under his sweater
   if (who !== 'mom') for (const x of [-29, 29]) small(circle(x, -26, 6), skin, g);
   small('M-28-32C-28-56-16-62 0-62S28-56 28-32C28-10 14 3 0 3S-28-10-28-32Z', skin, g);
 
@@ -23,10 +24,12 @@ function bust(g: Element, who: Who, smiling = true): void {
     el('path', { d: 'M-27-22C-24-6-12 3 0 3S24-6 27-22C20-15 14-13 0-13S-20-15-27-22Z', fill: hair, 'fill-opacity': 0.26 }, g);
     small('M-30-34C-34-56-24-66-16-68L-18-78L-6-71L-4-83L6-72L15-80L16-69C28-64 33-54 30-34C27-44 24-50 16-52C4-49-10-50-18-52C-25-49-27-43-30-34Z', hair, g);
   } else if (who === 'dick') {
-    small('M-30-30C-35-54-24-70 2-70C26-70 35-54 30-30C28-42 26-48 20-52C6-49-8-54-14-58C-20-52-27-46-30-30Z', hair, g);
+    // Short, neat, and combed to the side.
+    small('M-29-32C-33-52-26-68-6-70C14-73 32-64 29-32C27-42 25-48 20-54C6-54-8-57-18-55C-24-50-27-43-29-32Z', hair, g);
+    el('path', { d: 'M-15-57C-6-65 8-67 20-62M-11-55C0-61 14-62 24-54', stroke: '#C9C9C6', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, g);
     el('path', {
       d: 'M-24-34H-5V-28C-5-20-9-18-14-18C-21-18-24-22-24-28ZM5-34H24V-28C24-22 21-18 14-18C9-18 5-20 5-28ZM-5-33Q0-36 5-33M-7-37H7M-24-32L-29-33M24-32L29-33',
-      fill: '#ffffff', 'fill-opacity': 0.22, stroke: '#8F8778', 'stroke-width': 2,
+      fill: '#ffffff', 'fill-opacity': 0.2, stroke: '#9A7B4E', 'stroke-width': 2,
     }, g);
   } else {
     small('M-30-24C-36-52-20-68 4-68C28-66 36-46 31-22C28-38 20-50 6-54C-6-46-22-44-30-24Z', hair, g);
@@ -43,8 +46,13 @@ function bust(g: Element, who: Who, smiling = true): void {
 export function seated(parent: Element, who: Who, x: number, y: number, side: -1 | 0 | 1): void {
   const g = group(group(parent, '', `translate(${x} ${y})`), `person ${who}`);
   const { skin, shirt, pants } = LOOKS[who];
-  const sleeve = mix(shirt, who === 'dick' ? '#7A6A48' : '#ffffff', 0.12);
-  if (side !== 0) {
+  const sleeve = mix(shirt, who === 'dick' ? '#000000' : '#ffffff', 0.12);
+  if (side === 0) {
+    for (const leg of [-1, 1]) {
+      small(bar([leg * 13, -4], [leg * 17, 62], 20), pants, g);
+      small(bar([leg * 15, 68], [leg * 23, 68], 13), '#2A2226', g);
+    }
+  } else {
     small(bar([-side * 6, -8], [side * 34, -4], 24), pants, g);
     small(bar([side * 36, -2], [side * 30, 62], 19), pants, g);
     small(bar([side * 26, 68], [side * 48, 68], 13), '#2A2226', g);

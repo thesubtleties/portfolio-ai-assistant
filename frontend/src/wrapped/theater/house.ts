@@ -3,7 +3,7 @@ import { cat, catHead, CATS, sleepingCat, type CatName } from './cats';
 import { calm, direct, sway, type Act } from './direct';
 import { between, circle, el, group, hang, mix, random, reseed, star } from './paper';
 import { atLaptop, seated } from './people';
-import { bar, blob, box, card, small, wheel } from './props';
+import { bar, blob, box, card, small } from './props';
 import type { SceneFactory } from './scene';
 
 const WALL = '#A39684';
@@ -12,19 +12,50 @@ const ROOF = '#525966';
 const GLOW = '#F3C277';
 const DARK = '#232A36';
 
-/** White 1LE: black hood, little black lip wing, gunmetal wheels. */
+/** Gunmetal spokes over a red caliper. The caliper stays put while the wheel turns. */
+function sportWheel(parent: Element, x: number, y: number, r: number): void {
+  const g = group(parent, '', `translate(${x} ${y})`);
+  el('path', { d: circle(0, 0, r * 1.12), fill: '#15161A' }, g);
+  el('path', { d: circle(0, 0, r * 0.6), fill: '#33353C' }, g);
+  small(bar([r * 0.42, -r * 0.18], [r * 0.4, r * 0.26], r * 0.24), '#C2332E', g);
+  const turning = group(g, 'wheel');
+  el('path', { d: circle(0, 0, r) + circle(0, 0, r * 0.7), 'fill-rule': 'evenodd', fill: '#1B1C21' }, turning);
+  el('path', { d: circle(0, 0, r * 0.7), fill: 'none', stroke: '#5C6069', 'stroke-width': r * 0.08 }, turning);
+  const spokes = Array.from({ length: 5 }, (_, i) => {
+    const angle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+    return [-0.16, 0.16].map((lean) =>
+      `M${Math.cos(angle) * r * 0.14} ${Math.sin(angle) * r * 0.14}L${Math.cos(angle + lean) * r * 0.68} ${Math.sin(angle + lean) * r * 0.68}`
+    ).join('');
+  });
+  el('path', { d: spokes.join(''), stroke: '#646872', 'stroke-width': r * 0.1, 'stroke-linecap': 'round' }, turning);
+  el('path', { d: circle(0, 0, r * 0.16), fill: '#646872' }, turning);
+}
+
+/** White 1LE, facing right: black hood, little black wing, gunmetal wheels. */
 function camaro(g: Element): void {
-  small('M-178-26C-184-50-178-66-150-71L-112-75C-84-104-44-113-4-111C28-109 50-97 74-80L132-74C166-69 180-58 181-38L177-20H-174Z', '#F2F1EC', g);
-  small('M76-80L132-74C158-70 170-64 175-56L104-62C94-66 84-72 76-80Z', '#1D1E23', g);
-  small('M-98-76C-72-100-42-106-6-105C22-103 42-93 60-79Z', '#2C3440', g);
-  el('path', { d: 'M-22-105L-16-78', stroke: '#F2F1EC', 'stroke-width': 6 }, g);
-  el('path', { d: 'M-94-54H96', stroke: '#C9C7BF', 'stroke-width': 2.4 }, g);
-  small(bar([-180, -80], [-142, -77], 7), '#1D1E23', g);
-  small(bar([120, -18], [186, -18], 8), '#1D1E23', g);
-  small(box(-181, -62, 12, 14, 3), '#B5362F', g);
-  small('M160-60L180-52L178-44L158-50Z', '#FFF1C9', g);
-  wheel(g, -112, -30, 32, '#17181C', '#5A5F69');
-  wheel(g, 114, -30, 32, '#17181C', '#5A5F69');
+  const black = '#1B1C20';
+  const line = { fill: 'none', stroke: '#B9B8B2', 'stroke-width': 1.5 };
+  small(
+    'M-184-24L-186-40L-185-62C-183-70-178-76-172-82L-141-85C-122-92-108-97-92-100C-70-105-50-106-29-106C-8-107 8-105 20-101' +
+    'L68-78C98-79 128-76 148-70C160-67 170-62 177-57L180-46L177-28L182-19L150-14H-79L-144-18Z',
+    '#F3F2EE', g
+  );
+  small('M72-79C100-80 128-77 147-71C158-68 166-65 172-61C150-68 120-73 74-75Z', black, g); // the hood
+  small('M17-101L24-100L70-78L57-78Z', '#46545C', g); // the windshield
+  small('M-85-90L-75-96C-58-100-38-101-20-101C-8-101 4-99 11-96L48-78L-48-80L-65-84Z', '#262A31', g);
+  el('path', { d: 'M-50-100L-48-80', stroke: '#F3F2EE', 'stroke-width': 2.4 }, g);
+  small('M27-86C32-89 38-86 40-81L44-75L34-77C28-79 26-82 27-86Z', black, g); // the mirror
+  el('path', { d: 'M-49-80C-60-66-61-48-54-31C-50-24-42-20-34-20L57-17C59-34 60-52 52-77M-46-68H-29M-138-60C-126-52-112-46-100-40', ...line }, g);
+  small('M-182-90L-165-86L-160-81L-176-79Z', black, g); // the wing
+  small('M-181-77L-166-75L-171-67L-182-67Z', '#7E2A2A', g);
+  small('M-186-38L-160-27L-144-18L-181-24Z', black, g);
+  small('M156-60L176-56L174-49L165-52Z', '#F7E3B4', g);
+  small('M168-49L180-45L177-28L164-30Z', black, g);
+  small('M148-18L186-17L188-14L150-11Z', black, g); // the splitter
+  small('M-143-46L-137-46L-144-34L-149-34Z', '#A93A34', g);
+  small('M150-42L155-41L156-31L152-30Z', '#D8893A', g);
+  sportWheel(g, -112, -28, 28);
+  sportWheel(g, 118, -28, 28);
 }
 
 function palm(parent: Element, x: number, y: number, height: number): void {
@@ -179,28 +210,32 @@ const stool = (parent: Element, x: number, floor: number, seat: number) => {
 function diningRoom(g: Element): void {
   const floor = 812;
   card(box(418, 474, 764, 352), '#B98359', g, { step: 24, wobble: 0.7 });
-  el('path', { d: 'M800 500L600 812H1000Z', fill: '#FFDFA0', opacity: 0.2, class: 'lamp' }, g);
   card(box(396, floor - 6, 808, 100), '#7D5842', g, { step: 24, wobble: 0.7 });
   small(box(456, 520, 74, 84), '#E8D9BF', g); // a picture of the yard
   el('path', { d: box(463, 527, 60, 70), fill: '#7FA0A6' }, g);
   el('path', { d: 'M463 597V580Q490 564 523 578V597Z', fill: '#61784C' }, g);
-  small(bar([800, 474], [800, 520], 3), '#3A2E2B', g);
-  small('M768 542C770 520 786 514 800 514S830 520 832 542Z', '#3A2E2B', g);
-  small(circle(800, 545, 9), '#FFE9B0', g);
+  // Two lamps, kept to the sides so nobody ends up with a halo.
+  for (const x of [724, 876]) {
+    el('path', { d: blob(x, 560, 62, 48), fill: '#FFDFA0', opacity: 0.2, class: 'lamp' }, g);
+    small(bar([x, 474], [x, 512], 3), '#3A2E2B', g);
+    small(`M${x - 23} 534C${x - 21} 516 ${x - 10} 510 ${x} 510S${x + 21} 516 ${x + 23} 534Z`, '#3A2E2B', g);
+    small(circle(x, 537, 7), '#FFE9B0', g);
+  }
 
   computer(group(g, '', `translate(500 ${floor - 62}) scale(.62)`));
   cat(g, 'maggie', 490, floor - 152, 0.44);
   recliner(g, 1112, floor + 6);
   sleepingCat(g, 'baby', 1112, floor - 52, 0.56);
 
+  stool(g, 800, floor - 4, 702);
   seated(g, 'dick', 800, 700, 0);
   stool(g, 652, floor + 8, 706);
   seated(g, 'mom', 652, 704, 1);
   stool(g, 948, floor + 8, 706);
   seated(g, 'steven', 948, 704, -1);
 
-  small(bar([800, 672], [800, 800], 15), '#2B2A2F', g); // the marble table
-  small('M756 816C764 800 836 800 844 816Z', '#2B2A2F', g);
+  small(bar([800, 672], [800, 806], 11), '#2B2A2F', g); // the marble table
+  small('M752 822C762 806 838 806 848 822Z', '#2B2A2F', g);
   small('M676 664C676 650 924 650 924 664C924 680 676 680 676 664Z', '#3B3C44', g);
   el('path', { d: 'M700 663Q734 657 760 664T820 661M842 667Q870 660 902 665', stroke: '#8E9099', 'stroke-opacity': 0.6, 'stroke-width': 2, fill: 'none' }, g);
   for (const x of [718, 800, 882]) {
@@ -357,7 +392,7 @@ export const house: SceneFactory = (stage, { half }) => {
       tl.to(all('.yard'), { x: -2300, duration: 1.6, ease: 'power2.inOut' }, 0)
         .to(all('.room'), { x: 0, duration: 1.8, ease: 'power3.out' }, 0.7)
         .to(all('.roof'), { y: 0, duration: 1.6, ease: 'back.out(.7)' }, 1.7)
-        .fromTo(all('.lamp'), { opacity: 0 }, { opacity: 0.32, duration: 1.4 }, 2.9);
+        .fromTo(all('.lamp'), { opacity: 0 }, { opacity: 0.34, duration: 1.4 }, 2.9);
     }],
   ];
 

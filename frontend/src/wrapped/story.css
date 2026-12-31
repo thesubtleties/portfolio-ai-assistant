@@ -320,5 +320,5 @@ button:focus-visible {
 }
 
 .playing .on-stage .line {
-  font-size: clamp(1.2rem, min(6vw, 5.4vh), 2.6rem);
+  font-size: clamp(1.2rem, min(6.3vw, 5.4vh), 2.6rem);
 }

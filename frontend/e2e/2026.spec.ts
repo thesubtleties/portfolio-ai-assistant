@@ -428,3 +428,26 @@ test('words never run into the ground on pages with a set', async ({ page }) => 
     expect(low).toEqual([]);
   }
 });
+
+test('the house set plays through to dinner and back', async ({ page }) => {
+  const storm = about(/confused, worried/i);
+  const dinner = about(/every day/i);
+  test.skip(!storm || !dinner || storm.song !== dinner.song, 'story.md has no such pages right now');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const inView = (selector: string) =>
+    page.locator(`.theater ${selector}`).last().evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return box.right > 0 && box.left < window.innerWidth && box.bottom > 0 && box.top < window.innerHeight;
+    });
+  await page.goto(`/2026#${dinner!.id}`);
+  await at(page, dinner!.id);
+  await expect(page.locator('.theater .room .person')).toHaveCount(3);
+  await expect(page.locator('.theater .room .cat')).toHaveCount(5);
+  expect(await inView('.room')).toBe(true);
+  expect(await inView('.yard')).toBe(false);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => inView('.room')).toBe(false);
+  expect(await inView('.yard')).toBe(true);
+  expect(errors).toEqual([]);
+});

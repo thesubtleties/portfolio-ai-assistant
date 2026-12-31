@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { house } from './house';
 import { nashville } from './nashville';
 import { opening } from './opening';
 import { el, group, paintGrain } from './paper';
@@ -8,7 +9,11 @@ import type { Page, Scene, SceneFactory, View } from './scene';
  * The sets. The first page has its own. After that there is one set per song,
  * by its name in songs.ts. A song without one is just words on color.
  */
-const SETS: Record<string, SceneFactory> = { opening, glorious: nashville };
+const SETS: Record<string, SceneFactory> = {
+  opening,
+  'shooting stars quiet': house,
+  glorious: nashville,
+};
 
 export interface Theater {
   show(index: number, finished: boolean): void;
@@ -95,7 +100,7 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
     setTimeout(() => {
       const scratch = group(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
       SETS[next](scratch, view(), document.createElement('div')).destroy();
-    }, 5000);
+    }, current?.name === 'opening' ? 60 : 5000); // the cover's curtains are still closed
   };
 
   // The set is cut to fit the screen, so cut it again when the screen changes.

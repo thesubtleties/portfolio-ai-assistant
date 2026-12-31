@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
+import { direct, sway, type Act } from './direct';
 import { between, circle, el, group, hang, mix, random, reseed } from './paper';
-import { bar, blob, box, card, cloud, rider, small, strike, tree, wheel } from './props';
+import { bar, blob, box, card, cloud, rider, small, tree, wheel } from './props';
 import type { SceneFactory } from './scene';
 
 const GROUND = 690;
@@ -128,8 +129,6 @@ function tacoTruck(g: Element): void {
 export const nashville: SceneFactory = (stage) => {
   reseed(11);
   const loops: gsap.core.Animation[] = [];
-  let intro: gsap.core.Timeline | null = null;
-  let act: gsap.core.Timeline | null = null;
   const all = (selector: string) => stage.querySelectorAll(selector);
   const ground = (className = '', transform = '') => group(group(stage, 'ground', transform), className);
 
@@ -186,8 +185,7 @@ export const nashville: SceneFactory = (stage) => {
       .to(all(`${selector} .fill`), { attr: { fill: color }, duration: 1.8, ease: 'sine.inOut' }, at)
       .to(all(`${selector} .edge`), { attr: { fill: mix(color, '#ffffff', 0.22) }, duration: 1.8, ease: 'sine.inOut' }, at);
 
-  /** What each page does, found by a word in it, so pages can move around freely. */
-  const acts: Array<[word: RegExp, play: (tl: gsap.core.Timeline, finished: boolean) => void]> = [
+  const acts: Act[] = [
     [/is it great/i, (tl) => {
       tl.to(all('.lit'), { opacity: 1, duration: 0.5, ease: 'steps(3)', stagger: { each: 0.13, from: 'random' } }, 0.6);
     }],
@@ -244,43 +242,16 @@ export const nashville: SceneFactory = (stage) => {
     }],
   ];
 
-  const stop = () => {
-    intro?.kill();
-    act?.kill();
-    loops.splice(0).forEach((loop) => loop.kill());
-  };
+  const arrive = () =>
+    gsap.timeline({ delay: 0.9 })
+      .from(all('.moon, .cloud'), { y: -800, duration: 1.6, stagger: 0.18, ease: 'back.out(1.1)' }, 0)
+      .from(all('.far'), { y: 420, duration: 1.1, ease: 'back.out(1.1)' }, 0.2)
+      .from(all('.tower'), { y: 480, duration: 1, stagger: 0.07, ease: 'back.out(1.35)' }, 0.5)
+      .from(all('.near'), { y: 340, duration: 1.1, ease: 'back.out(1.1)' }, 0.6)
+      .from(all('.road'), { y: 220, duration: 0.9, ease: 'back.out(1)' }, 0.95)
+      .from(all('.tree'), {
+        rotation: (i: number) => (i % 2 ? 95 : -95), scale: 0.4, svgOrigin: '0 0', duration: 1, stagger: 0.045, ease: 'back.out(1.8)',
+      }, 1.15);
 
-  return {
-    enter(finished) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      stage.querySelectorAll('.sway').forEach((piece, i) => {
-        loops.push(gsap.fromTo(piece,
-          { attr: { transform: 'rotate(-1.2 0 -900)' } },
-          { attr: { transform: 'rotate(1.2 0 -900)' }, duration: 3 + i * 0.4, repeat: -1, yoyo: true, ease: 'sine.inOut' }
-        ));
-      });
-      if (finished) return;
-      intro = gsap.timeline({ delay: 0.9 })
-        .from(all('.moon, .cloud'), { y: -800, duration: 1.6, stagger: 0.18, ease: 'back.out(1.1)' }, 0)
-        .from(all('.far'), { y: 420, duration: 1.1, ease: 'back.out(1.1)' }, 0.2)
-        .from(all('.tower'), { y: 480, duration: 1, stagger: 0.07, ease: 'back.out(1.35)' }, 0.5)
-        .from(all('.near'), { y: 340, duration: 1.1, ease: 'back.out(1.1)' }, 0.6)
-        .from(all('.road'), { y: 220, duration: 0.9, ease: 'back.out(1)' }, 0.95)
-        .from(all('.tree'), {
-          rotation: (i: number) => (i % 2 ? 95 : -95), scale: 0.4, svgOrigin: '0 0', duration: 1, stagger: 0.045, ease: 'back.out(1.8)',
-        }, 1.15);
-    },
-    page({ text }, finished) {
-      intro?.progress(1);
-      act?.progress(1);
-      act = gsap.timeline();
-      for (const [word, play] of acts) if (word.test(text)) play(act, finished);
-      if (finished) act.progress(1);
-    },
-    leave(done) {
-      stop();
-      strike(stage, done);
-    },
-    destroy: stop,
-  };
+  return direct(stage, { loops, arrive, idle: () => sway(stage, loops), acts });
 };

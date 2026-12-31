@@ -102,9 +102,20 @@ export const hill: SceneFactory = (stage, { half, tall }) => {
     }],
   ];
 
+  // No falling, no bounce. It parts slowly, and his light goes with him.
+  const exit = () => {
+    const slow = { duration: 3.6, ease: 'sine.inOut' };
+    return gsap.timeline()
+      .to(all('.desk, .chair, .light, .near'), { x: -1900, ...slow }, 0)
+      .to(all('.shade, .far'), { x: 1900, ...slow }, 0)
+      .to(all('.sun'), { opacity: 0, duration: 2, ease: 'sine.inOut' }, 0)
+      .to(all('.star'), { y: '-=1300', duration: 3.4, stagger: 0.06, ease: 'sine.in' }, 0);
+  };
+
   return direct(stage, {
     loops,
     acts,
+    exit,
     idle: () => {
       sway(stage, loops, 0.45);
       loops.push(gsap.to(all('.cursor'), { opacity: 0, duration: 0.01, repeat: -1, yoyo: true, repeatDelay: 0.62 }));

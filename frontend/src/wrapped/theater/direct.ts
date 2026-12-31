@@ -13,13 +13,15 @@ interface Direction {
   arrive: () => gsap.core.Timeline;
   /** Small movement that never stops, like things swaying on strings. */
   idle?: () => void;
+  /** How it goes, if falling away would be wrong. */
+  exit?: () => gsap.core.Timeline;
   acts: Act[];
 }
 
 export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Runs a set: brings it in, plays each page's act, and clears it away. */
-export function direct(stage: SVGGElement, { loops, arrive, idle, acts }: Direction): Scene {
+export function direct(stage: SVGGElement, { loops, arrive, idle, exit, acts }: Direction): Scene {
   let intro: gsap.core.Timeline | null = null;
   let act: gsap.core.Timeline | null = null;
   const stop = () => {
@@ -41,7 +43,8 @@ export function direct(stage: SVGGElement, { loops, arrive, idle, acts }: Direct
     },
     leave(done) {
       stop();
-      strike(stage, done);
+      if (exit) exit().eventCallback('onComplete', done);
+      else strike(stage, done);
     },
     destroy: stop,
   };

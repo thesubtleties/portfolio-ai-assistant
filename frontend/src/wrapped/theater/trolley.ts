@@ -419,15 +419,17 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   LEAVING.forEach((i, k) => figure(gone, { ...FRIENDS[i], away: true }, 446 - k * 46, 824, 0.62));
 
   const rain = group(group(stage, 'rain', 'rotate(10 800 450)'), 'falling');
+  let drops = '';
   for (let i = 0; i < 100; i++) {
     const [x, y, length] = [800 + between(-950, 950) * Math.max(1, half / 800), between(-1000, 0), between(20, 42)];
-    for (const repeat of [0, 1000]) el('path', { d: `M${x} ${y + repeat}V${y + repeat + length}`, stroke: '#BFD3E6', 'stroke-width': 2.4, 'stroke-opacity': 0.55, 'stroke-linecap': 'round' }, rain);
+    for (const repeat of [0, 1000]) drops += `M${x} ${y + repeat}V${y + repeat + length}`;
   }
+  el('path', { d: drops, stroke: '#BFD3E6', 'stroke-width': 2.4, 'stroke-opacity': 0.55, 'stroke-linecap': 'round' }, rain);
 
   gsap.set(all('.sway > path:first-child'), { opacity: 0.4 });
   gsap.set(all('.strip'), { x: 1500 });
   gsap.set(all('.bus'), { x: -1900 });
-  gsap.set(all('.landing'), { x: 1850, y: 236, autoAlpha: 0 });
+  gsap.set(all('.landing'), { x: 1850 + Math.max(0, half - 800), y: 236, autoAlpha: 0 });
   gsap.set(all('.curb .figure'), { y: 150, autoAlpha: 0 });
   gsap.set(all('.riders .passenger'), { y: 100, autoAlpha: 0 });
   gsap.set([hat, ...all('.shelter, .gone, .flyer, .flyer-umbrella'), updraft, rain], { autoAlpha: 0 });
@@ -460,7 +462,9 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
     [/tour guide/i, (tl) => {
       const aboard = [0, 1, 2, 3, 4, 5];
       tl.to(all('.bus'), { x: 0, duration: 1.7, ease: 'power2.out' }, 0.2)
-        .to(all('.here, .fireworks'), { x: -2100, duration: 3, ease: 'power1.in' }, 3);
+        .to(all('.here, .fireworks'), { x: -2100, duration: 3, ease: 'power1.in' }, 3)
+        // Out of sight, so nobody has to draw it.
+        .set(all('.here, .fireworks'), { display: 'none' }, 6);
       // Out of the window, then onto the bus.
       tl.to(all('.at-home'), { y: 26, autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, 0.5);
       pop(tl, [me], true, 1.4);

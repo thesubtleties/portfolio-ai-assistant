@@ -81,8 +81,8 @@ import { parseLine, plainText } from '../wrapped/text';
                   ))}
                 </ul>
                 <ul class="credits" aria-label="The songs">
-                  {credits.map((song) => (
-                    <li class="hung">
+                  {credits.map((song, i) => (
+                    <li class="hung" style={`z-index:${credits.length - i}`}>
                       <div class="sign song">
                         <svg class="paper" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true" data-paper={song.color}></svg>
                         <svg class="picture" viewBox="0 0 44 44" aria-hidden="true" data-song={song.picture}></svg>

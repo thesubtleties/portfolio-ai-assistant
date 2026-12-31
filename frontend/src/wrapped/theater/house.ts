@@ -285,12 +285,14 @@ export const house: SceneFactory = (stage, { half }) => {
 
   const haze = el('rect', { x: -400, y: -900, width: 2400, height: 2400, fill: '#A65D4B', opacity: 0, class: 'haze' }, stage);
   const rain = group(group(stage, 'rain', 'rotate(14 800 450)'), 'falling');
+  let drops = '';
   for (let i = 0; i < 90; i++) {
     const x = 800 + between(-900, 900) * Math.max(1, half / 800);
     const y = between(-1000, 0);
     const length = between(22, 46);
-    for (const repeat of [0, 1000]) el('path', { d: `M${x} ${y + repeat}V${y + repeat + length}`, stroke: '#F0DCCB', 'stroke-width': 2.6, 'stroke-opacity': 0.6, 'stroke-linecap': 'round' }, rain);
+    for (const repeat of [0, 1000]) drops += `M${x} ${y + repeat}V${y + repeat + length}`;
   }
+  el('path', { d: drops, stroke: '#F0DCCB', 'stroke-width': 2.6, 'stroke-opacity': 0.6, 'stroke-linecap': 'round' }, rain);
   const gloom = el('rect', { x: -400, y: -900, width: 2400, height: 2400, fill: '#10141E', opacity: 0 }, stage);
 
   diningRoom(ground('room'));

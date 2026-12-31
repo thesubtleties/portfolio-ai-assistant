@@ -402,6 +402,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   });
   const warm = [-60, 380, 830, 1280, 1720].map((x, i) => el('path', { d: `M${x - 9} 176H${x + 9}L${x + 250} 985H${x - 250}Z`, fill: 'url(#beam-5)', opacity: 0, class: `warm-${i}` }, lights));
 
+  const overhead = group(stage, 'overhead');
   // Sitting on the edge of it, at the very end.
   const edge = group(world, 'edge');
   const lamp = el('radialGradient', { id: 'last-light' }, defs);
@@ -430,6 +431,8 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       const x = 800 + (Math.abs(at) < 74 ? (at < 0 ? -80 : 80) : at);
       const person = watcher(crowd, someone(), x, y + between(-6, 6), scale, dark);
       person.spot.dataset.wave = String(wave);
+      // Too far back to see the light catch their edges.
+      person.spot.querySelectorAll('.edge').forEach((line) => line.remove());
       later.push(person);
     }
   };
@@ -449,7 +452,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   }
   const everyone = [...front, ...later];
   // Nobody can see shadows back there in the dark, and dancing is easier without them.
-  for (const person of later) person.spot.querySelectorAll('[stroke-opacity="0.05"]').forEach((line) => line.remove());
+  for (const person of later) person.spot.querySelectorAll('.shadow').forEach((line) => line.remove());
   // Somebody kept the umbrella.
   const umbrella = group(group(front[4].turn, '', 'translate(40 -34) rotate(12)'), 'umbrella');
   small(bar([0, 46], [0, -40], 5), '#5B4632', umbrella);
@@ -483,7 +486,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   holdBar();
   gsap.set(brolly, { autoAlpha: 0 });
   gsap.set(brolly.querySelectorAll('.canopy'), { svgOrigin: '0 0', scaleX: 0.1 });
-  gsap.set(ghosts.g, { autoAlpha: 0 });
+  gsap.set([ghosts.dick, ghosts.mocha], { autoAlpha: 0 });
   gsap.set([...everyone.map((person) => person.front)], { autoAlpha: 0 });
   gsap.set(everyone.map((person) => person.turn), { svgOrigin: '0 0' });
   gsap.set([...all('.arm'), ghosts.dick, ghosts.mocha, him.point, him.flex, him.forearm, him.body, ...blades, ...all('.beam')], { svgOrigin: '0 0', rotation: 0 });
@@ -626,6 +629,27 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     return spots;
   };
   let night = false;
+  let ending = false;
+  /** Now and then, one goes by. */
+  const streak = el('linearGradient', { id: 'streak', x1: 1, y1: 0, x2: 0, y2: 0 }, defs);
+  for (const [offset, alpha] of [[0, 1], [0.12, 0.7], [1, 0]]) el('stop', { offset, 'stop-color': '#FFF6DC', 'stop-opacity': alpha }, streak);
+  const passBy = (again: boolean) => {
+    if (night) {
+      // Behind the stage while there's sky to see, and across the big screen at the end.
+      const path = group(ending ? overhead : sky, '', `translate(${800 + between(-0.95, 0.35) * half} ${between(20, tall ? 330 : 120)}) rotate(${between(17, 27)})`);
+      const shot = group(path, 'shooting-star');
+      el('path', { d: 'M0-1.7L-190 0L0 1.7Q3 0 0-1.7Z', fill: 'url(#streak)' }, shot);
+      el('path', { d: circle(-1, 0, 2.5), fill: '#FFFDF2' }, shot);
+      const far = between(420, 640);
+      loops.push(gsap.timeline({ onComplete: () => path.remove() })
+        .fromTo(shot, { x: 0, opacity: 0 }, { x: far, duration: far / 520, ease: 'sine.in' }, 0)
+        .to(shot, { opacity: ending ? 0.75 : 0.95, duration: 0.25 }, 0)
+        .to(shot, { opacity: 0, duration: 0.4 }, far / 520 - 0.4));
+      // Sometimes it has company.
+      if (again && random() < 0.28) loops.push(gsap.delayedCall(between(0.25, 0.9), passBy, [false]));
+    }
+    if (again) loops.push(gsap.delayedCall(night ? between(8, 18) : 2.5, passBy, [true]));
+  };
   const arriveInCrowd = (tl: gsap.core.Timeline, wave: number, at: number) => {
     later.filter((person) => person.spot.dataset.wave === String(wave)).forEach((person, i) => {
       const start = at + ((i * 5) % 9) * 0.34;
@@ -809,7 +833,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       face(tl, false, 0.6);
       tl.to(world, { ...look(STAGE.middle, 0.8, 770), duration: 3.4, ease: 'sine.inOut' }, 0.3)
         // And there they are.
-        .to(ghosts.g, { autoAlpha: 0.84, duration: 3, ease: 'sine.inOut' }, 2.8);
+        .to([ghosts.dick, ghosts.mocha], { autoAlpha: 0.84, duration: 3, ease: 'sine.inOut' }, 2.8);
     }],
     [/not only do\b/i, (tl) => {
       night = true;
@@ -911,6 +935,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       if (!still) loops.push(gsap.fromTo(meFront.arms[1], { rotation: -150 }, { rotation: -122, duration: 1.15, delay: finished ? 0 : 4, repeat: -1, yoyo: true, ease: 'sine.inOut', immediateRender: false }));
     }],
     [/thanks for being here/i, (tl) => {
+      ending = true;
       tl.to(warm, { opacity: 0, duration: 1.8, stagger: 0.15 }, 0)
         .to(forYou, { autoAlpha: 0, duration: 1.2 }, 0)
         .to(shade, { opacity: 0.86, duration: 2 }, 0.3)
@@ -936,6 +961,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     acts,
     idle: () => {
       for (const i of [1, 2, 3]) loops.push(gsap.to(all(`.shine-${i}`), { opacity: 1, duration: 0.55 + i * 0.17, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: i * 0.3 }));
+      passBy(true);
       // Eyes that big need a blink. Every other time, she does it twice.
       const lids = { scaleY: 0.07, transformOrigin: '50% 50%', duration: 0.11, repeat: 1, yoyo: true, ease: 'sine.inOut' };
       const eyes = ghosts.mocha.querySelectorAll('.eyes');

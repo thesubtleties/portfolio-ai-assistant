@@ -72,10 +72,12 @@ export function cut(d: string, step = 10, wobble = 0.9): string {
 
 /** A soft shadow made of plain strokes. Real blurs are slow in Safari. */
 export function shadow(d: string, parent: Element, size = 1, color = '#4a3a22'): void {
-  for (const width of [26, 17, 10, 4]) {
+  // Small pieces look the same with two, and there are thousands of them to draw.
+  const layers = size <= 0.5 ? [[21, 0.075], [8, 0.1]] : [[26, 0.05], [17, 0.05], [10, 0.05], [4, 0.05]];
+  for (const [width, opacity] of layers) {
     el('path', {
-      d, fill: 'none', stroke: color, 'stroke-width': width * size,
-      'stroke-opacity': 0.05, 'stroke-linejoin': 'round', transform: `translate(0 ${3 * size})`,
+      class: 'shadow', d, fill: 'none', stroke: color, 'stroke-width': width * size,
+      'stroke-opacity': opacity, 'stroke-linejoin': 'round', transform: `translate(0 ${3 * size})`,
     }, parent);
   }
 }

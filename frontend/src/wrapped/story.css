@@ -301,6 +301,11 @@ button:focus-visible {
   pointer-events: none;
 }
 
+/* The side of someone you can't see doesn't need drawing. */
+.theater .turn > g[style*='visibility: hidden'] {
+  display: none;
+}
+
 /* On the cover, the paper numbers stand in for the big 2026 and the rest is a ticket. */
 [data-staged] .opening h1 > [aria-hidden] {
   display: none;
@@ -589,6 +594,11 @@ button:focus-visible {
     flex-wrap: nowrap;
     column-gap: 1.1vw;
   }
+}
+
+/* When songs stack, strings pass behind the ones above. */
+.playing .credits .hung {
+  position: relative;
 }
 
 /* Phones: two songs side by side. */

@@ -91,7 +91,7 @@ export const opening: SceneFactory = (stage, { half, tall }, ticket) => {
   }
 
   const floor = group(stage);
-  paper('M-100 868C300 850 900 862 1700 852V1000H-100Z', '#EAE4D8', floor, { step: 26 });
+  paper('M-500 866L-100 868C300 850 900 862 1700 852L2100 856V1000H-500Z', '#EAE4D8', floor, { step: 26 });
   for (let i = 0; i < 150; i++) {
     const pick = random();
     const size = between(3, 7);

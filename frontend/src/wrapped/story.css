@@ -375,8 +375,17 @@ button:focus-visible {
   padding-top: max(8vh, 3.4rem);
 }
 
+/* A soft edge in the page's own color, for when a moon or a string passes behind. */
 .playing .on-stage .line {
+  text-shadow: 0 0 0.12em var(--bg), 0 0 0.4em var(--bg);
   font-size: clamp(1.2rem, min(6.3vw, 5.4vh), 2.6rem);
+}
+
+/* Very wide screens have room for longer lines. */
+@media (min-aspect-ratio: 2 / 1) and (min-height: 600px) {
+  .playing .on-stage .words {
+    max-width: 64rem;
+  }
 }
 
 /* Written by hand, one stroke at a time. */
@@ -407,7 +416,7 @@ button:focus-visible {
 }
 
 /* The last signs to come down. Each hangs from the top of the screen on two strings. */
-.playing .closing .words {
+.playing .moment.closing .words {
   --sign: clamp(3rem, min(14vh, 16vw), 6.6rem);
   max-width: 84rem;
 }

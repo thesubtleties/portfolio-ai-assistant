@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { outline } from './outline';
 
 // Tools for making things out of cut paper and glitter.
 
@@ -40,29 +41,27 @@ const cuts = new Map<string, { shape: string; seed: number }>();
 
 /** Re-cuts a smooth outline by hand: many short, slightly uneven edges. */
 export function cut(d: string, step = 10, wobble = 0.9): string {
-  // Measuring outlines is slow, so remember every cut and where it left off.
+  // Remember every cut and where it left off, so nothing is cut twice.
   const key = `${seed}|${step}|${wobble}|${d}`;
   const known = cuts.get(key);
   if (known) {
     seed = known.seed;
     return known.shape;
   }
-  const path = document.createElementNS(NS, 'path');
   const shape = d
     .split(/(?=M)/)
     .filter((part) => part.trim())
     .map((part) => {
-      path.setAttribute('d', part);
-      const length = path.getTotalLength();
+      const { length, at } = outline(part);
       const count = Math.max(8, Math.round(length / step));
       let out = '';
       let dx = 0;
       let dy = 0;
       for (let i = 0; i < count; i++) {
-        const point = path.getPointAtLength((length * i) / count);
+        const [x, y] = at((length * i) / count);
         dx = dx * 0.6 + between(-wobble, wobble);
         dy = dy * 0.6 + between(-wobble, wobble);
-        out += `${i ? 'L' : 'M'}${(point.x + dx).toFixed(1)} ${(point.y + dy).toFixed(1)}`;
+        out += `${i ? 'L' : 'M'}${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`;
       }
       return `${out}Z`;
     })
@@ -108,6 +107,7 @@ const FLECKS: Record<Glitter, string[]> = {
 const TILE = 320;
 const SHINES = [1, 2, 3];
 const tiles: Partial<Record<Glitter, string[]>> = {};
+const tile = (kind: Glitter, i: number): string => ((tiles[kind] ??= [])[i] ??= paintTile(FLECKS[kind], i > 0));
 
 /** Paints a square of glitter that repeats without a seam. */
 function paintTile(colors: string[], sparkleOnly: boolean): string {
@@ -148,12 +148,22 @@ function paintTile(colors: string[], sparkleOnly: boolean): string {
   return canvas.toDataURL();
 }
 
+/** Paints glitter ahead of time, one square at a time so nothing stutters. */
+export function warmGlitter(kinds: Glitter[]): void {
+  const jobs = kinds.flatMap((kind) => [0, ...SHINES].map((i) => () => tile(kind, i)));
+  const step = () => {
+    jobs.shift()?.();
+    if (jobs.length) setTimeout(step, 220);
+  };
+  setTimeout(step, 4500);
+}
+
 /** Makes the glitter available to everything inside this drawing. */
 export function addGlitter(stage: Element, kinds: Glitter[] = ['gold', 'silver']): void {
   const defs = el('defs', {}, stage);
   for (const kind of kinds) {
-    tiles[kind] ??= [0, ...SHINES].map((i) => paintTile(FLECKS[kind], i > 0));
-    tiles[kind].forEach((href, i) => {
+    [0, ...SHINES].forEach((i) => {
+      const href = tile(kind, i);
       const pattern = el('pattern', { id: `${kind}-${i}`, width: TILE, height: TILE, patternUnits: 'userSpaceOnUse' }, defs);
       el('image', { href, width: TILE, height: TILE }, pattern);
     });

@@ -41,8 +41,8 @@ export const hill: SceneFactory = (stage, { half, tall }) => {
     small(star(size, 0.32, 4), '#F6E7C4', hung.piece);
   }
 
-  card('M-80 700C200 640 420 690 700 680S1200 610 1680 690V960H-80Z', '#8E4A60', ground('far'), { step: 18 });
-  card('M-80 850C260 800 520 742 800 742S1340 800 1680 850V960H-80Z', '#3B2440', ground('near'), { step: 18 });
+  card('M-620 750L-80 700C200 640 420 690 700 680S1200 610 1680 690L2220 760V960H-620Z', '#8E4A60', ground('far'), { step: 18 });
+  card('M-620 940L-80 850C260 800 520 742 800 742S1340 800 1680 850L2220 940V960H-620Z', '#3B2440', ground('near'), { step: 18 });
   // The light from his screen, on the hill behind and then on everything near it.
   const defs = el('defs', {}, stage);
   const warm = el('radialGradient', { id: 'screen-light' }, defs);

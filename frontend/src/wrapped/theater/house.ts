@@ -240,6 +240,8 @@ export const house: SceneFactory = (stage, { half }) => {
   reseed(21);
   const loops: gsap.core.Animation[] = [];
   const all = (selector: string) => stage.querySelectorAll(selector);
+  // Very wide screens see further, so things wait further away.
+  const beyond = Math.max(0, half - 800);
   // Narrow screens see the whole thing from further back.
   const zoom = Math.min(1, (half * 2) / 800);
   const place = `translate(800 900) scale(${zoom}) translate(-800 -900)`;
@@ -284,7 +286,7 @@ export const house: SceneFactory = (stage, { half }) => {
   const haze = el('rect', { x: -400, y: -900, width: 2400, height: 2400, fill: '#A65D4B', opacity: 0, class: 'haze' }, stage);
   const rain = group(group(stage, 'rain', 'rotate(14 800 450)'), 'falling');
   for (let i = 0; i < 90; i++) {
-    const x = between(-100, 1700);
+    const x = 800 + between(-900, 900) * Math.max(1, half / 800);
     const y = between(-1000, 0);
     const length = between(22, 46);
     for (const repeat of [0, 1000]) el('path', { d: `M${x} ${y + repeat}V${y + repeat + length}`, stroke: '#F0DCCB', 'stroke-width': 2.6, 'stroke-opacity': 0.6, 'stroke-linecap': 'round' }, rain);
@@ -296,9 +298,9 @@ export const house: SceneFactory = (stage, { half }) => {
 
   gsap.set(all('.sway > path:first-child, .roof .sway > path:nth-child(2)'), { opacity: 0.5 }); // the strings
   gsap.set(all('.car'), { x: -1500 });
-  gsap.set(all('.home, .yard, .room'), { x: 2300 });
+  gsap.set(all('.home, .yard, .room'), { x: 2300 + beyond });
   gsap.set(all('.sun, .star, .roof'), { y: -1300 });
-  gsap.set(farDust, { x: 1800 });
+  gsap.set(farDust, { x: 1800 + beyond });
   gsap.set(all('.my-light'), { opacity: 0 });
   gsap.set(all('.home .cat-head'), { y: 74 });
   gsap.set(rain, { autoAlpha: 0 });
@@ -312,7 +314,7 @@ export const house: SceneFactory = (stage, { half }) => {
         .to(all('.car .wheel'), { rotation: 1400, transformOrigin: '50% 50%', duration: 2.6, ease: 'power2.out' }, 0.4);
     }],
     [/sold my car/i, (tl) => {
-      tl.to(all('.car'), { x: 1900, duration: 2.6, ease: 'power2.in' }, 1)
+      tl.to(all('.car'), { x: 1900 + beyond, duration: 2.6, ease: 'power2.in' }, 1)
         .to(all('.car .wheel'), { rotation: 3000, transformOrigin: '50% 50%', duration: 2.6, ease: 'power2.in' }, 1);
     }],
     [/moved in/i, (tl) => {
@@ -324,17 +326,17 @@ export const house: SceneFactory = (stage, { half }) => {
       lightsOn(tl, 0.5);
       // Days go by. The light never goes off.
       for (let i = 0; i < 3; i++) {
-        const at = 1.5 + i * 1.7;
+        const at = 1.4 + i * 2.2;
         tl.to(all('.moon'), { y: -1300, duration: 0.8, ease: 'power2.in' }, at)
           .to(all('.sun'), { y: 0, duration: 0.85, ease: 'power2.out' }, at + 0.25)
           .to(day, { opacity: 0.4, duration: 0.7 }, at + 0.2)
           .to(all('.sun'), { y: -1300, duration: 0.8, ease: 'power2.in' }, at + 1)
-          .to(all('.moon'), { y: 0, duration: 0.85, ease: 'power2.out' }, at + 1.2)
+          .to(all('.moon'), { y: 0, duration: 0.8, ease: 'power2.out' }, at + 1.2)
           .to(day, { opacity: 0, duration: 0.7 }, at + 1.1);
       }
     }],
     [/confused, worried/i, (tl, finished) => {
-      tl.to(all('.home, .streetlight'), { x: -2300, duration: 1.7, ease: 'power2.inOut' }, 0)
+      tl.to(all('.home, .streetlight'), { x: -2300 - beyond, duration: 1.7, ease: 'power2.inOut' }, 0)
         .to(street, { y: 260, duration: 1.2, ease: 'power2.in' }, 0.3)
         .to(all('.yard'), { x: 0, duration: 1.7, ease: 'power2.inOut' }, 0.15)
         // The wall comes slowly, and then it's all there is.
@@ -366,7 +368,7 @@ export const house: SceneFactory = (stage, { half }) => {
       tl.to(all('.star'), { y: 0, duration: 1.8, stagger: 0.14, ease: 'back.out(.9)' }, 0.3);
     }],
     [/every day/i, (tl) => {
-      tl.to(all('.yard'), { x: -2300, duration: 1.6, ease: 'power2.inOut' }, 0)
+      tl.to(all('.yard'), { x: -2300 - beyond, duration: 1.6, ease: 'power2.inOut' }, 0)
         .to(all('.room'), { x: 0, duration: 1.8, ease: 'power3.out' }, 0.7)
         .to(all('.roof'), { y: 0, duration: 1.6, ease: 'back.out(.7)' }, 1.7)
         .fromTo(all('.lamp'), { opacity: 0 }, { opacity: 0.34, duration: 1.4 }, 2.9);

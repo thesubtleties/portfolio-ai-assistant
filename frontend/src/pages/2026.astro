@@ -27,7 +27,7 @@ import { parseLine, plainText } from '../wrapped/text';
           data-song={moment.song}
           data-pace={moment.pace}
           data-hold={moment.hold}
-          style={`background-color:${moment.bg};color:${INK[moment.ink]};--accent:${moment.accent}`}
+          style={`background-color:${moment.bg};color:${INK[moment.ink]};--bg:${moment.bg};--accent:${moment.accent}`}
         >
           <div class="words">
             {moment.lines.map((line, i) => {

@@ -1,4 +1,4 @@
-/** The part of the drawing this screen can see. The drawing is 1600 by 900. */
+/** The part of the drawing this screen can see. The drawing is 1600 by 900, or up to 2160 wide on very wide screens. */
 export interface View {
   /** Visible width on each side of the center, which is at x = 800. */
   half: number;

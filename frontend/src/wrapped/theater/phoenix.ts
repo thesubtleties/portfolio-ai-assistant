@@ -71,7 +71,7 @@ export const phoenix: SceneFactory = (stage, { half }) => {
 
   // Clouds that stream past while the plane is up.
   const passing = group(stage, 'passing');
-  for (const offset of [0, 1800]) {
+  for (const offset of [-1800, 0, 1800, 3600]) {
     for (const [x, y, s] of [[140, 420, 1.2], [620, 640, 1.7], [1120, 500, 1], [1500, 720, 1.5]]) {
       cloud(group(passing, '', `translate(${x + offset} ${y})`), s, '#F7F7F3');
     }
@@ -202,7 +202,7 @@ export const phoenix: SceneFactory = (stage, { half }) => {
         .from(all('.sun'), { y: -1000, duration: 1.8, ease: 'back.out(.9)' }, 0)
         .from(all('.cloud'), { y: -1000, duration: 1.7, stagger: 0.2, ease: 'back.out(.9)' }, 0.2)
         .from(all('.tarmac'), { y: 300, duration: 1.1, ease: 'power3.out' }, 0.3)
-        .from(all('.walker'), { x: 1300, duration: 2.4, ease: 'power2.out' }, 0.9)
+        .from(all('.walker'), { x: 1300 + Math.max(0, half - 800), duration: 2.4, ease: 'power2.out' }, 0.9)
         .from(all('.walker .traveler'), { y: -9, duration: 0.2, repeat: 11, yoyo: true, ease: 'sine.inOut' }, 0.9),
   });
 };

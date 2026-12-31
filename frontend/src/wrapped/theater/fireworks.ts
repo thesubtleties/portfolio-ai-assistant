@@ -31,9 +31,10 @@ export function createFireworks(stage: SVGGElement) {
   const [width, height] = [window.innerWidth, window.innerHeight];
   canvas.width = width * density;
   canvas.height = height * density;
-  // The same fit as the drawing: 1600 by 900, filling the screen, lined up at the bottom.
-  const k = Math.max(width / 1600, height / 900) * density;
-  const [left, top] = [canvas.width / 2 - 800 * k, canvas.height - 900 * k];
+  // The same fit as the drawing.
+  const fit = (svg as SVGSVGElement).getScreenCTM();
+  const k = (fit?.a ?? 1) * density;
+  const [left, top] = [(fit?.e ?? 0) * density, (fit?.f ?? 0) * density];
 
   let rockets: Array<{ x: number; y: number; from: number; to: number; age: number; size: number; shape?: Array<[number, number]> }> = [];
   let sparks: Spark[] = [];

@@ -213,7 +213,7 @@ export const building: SceneFactory = (stage, { half }) => {
   const place = `translate(800 900) scale(${zoom}) translate(-800 -900)`;
   const ground = (className: string) => group(group(stage, 'ground', place), className);
 
-  const veil = el('rect', { x: -200, y: -200, width: 2000, height: 1300, fill: '#0F1B2E', opacity: 0 }, stage);
+  const veil = el('rect', { x: -700, y: -200, width: 3000, height: 1300, fill: '#0F1B2E', opacity: 0 }, stage);
   town(ground('town'), (half / zoom) * 0.97);
 
   // The city, its river, and everything under it move together.
@@ -282,9 +282,10 @@ export const building: SceneFactory = (stage, { half }) => {
   // On the way to the office.
   const street = ground('street');
   const rows = group(street, 'row');
-  for (const offset of [0, 1600]) {
+  for (const offset of [-1600, 0, 1600, 3200]) {
     reseed(31);
     [40, 190, 350, 480, 660, 830, 960, 1120, 1290, 1450].forEach((x, i) => {
+      if (Math.abs(x + offset - 1600) > 2050) return;
       if (i % 3 === 1) {
         small(bar([x + offset, 784], [x + offset, 590], 7), '#22344A', rows);
         small(bar([x + offset, 592], [x + offset + 34, 592], 6), '#22344A', rows);
@@ -292,8 +293,8 @@ export const building: SceneFactory = (stage, { half }) => {
       } else tree(rows, x + offset, 784, between(0.75, 1.1), i % 2 ? 'round' : 'pine', ['#2F6152', '#3F7A62', '#28544A'][i % 3]);
     });
   }
-  card('M-900 780H3400V990H-900Z', '#22344A', street, { step: 40 });
-  const dashes = el('path', { d: Array.from({ length: 28 }, (_, i) => box(-880 + i * 160, 846, 84, 8, 2)).join(''), fill: '#F2E6B8' }, street);
+  card('M-900 780H4000V990H-900Z', '#22344A', street, { step: 40 });
+  const dashes = el('path', { d: Array.from({ length: 31 }, (_, i) => box(-880 + i * 160, 846, 84, 8, 2)).join(''), fill: '#F2E6B8' }, street);
   const pages = group(street, 'pages');
   for (let i = 0; i < 6; i++) {
     const page = group(pages, 'page');

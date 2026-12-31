@@ -420,7 +420,7 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
 
   const rain = group(group(stage, 'rain', 'rotate(10 800 450)'), 'falling');
   for (let i = 0; i < 100; i++) {
-    const [x, y, length] = [between(-150, 1750), between(-1000, 0), between(20, 42)];
+    const [x, y, length] = [800 + between(-950, 950) * Math.max(1, half / 800), between(-1000, 0), between(20, 42)];
     for (const repeat of [0, 1000]) el('path', { d: `M${x} ${y + repeat}V${y + repeat + length}`, stroke: '#BFD3E6', 'stroke-width': 2.4, 'stroke-opacity': 0.55, 'stroke-linecap': 'round' }, rain);
   }
 

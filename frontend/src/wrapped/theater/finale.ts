@@ -16,6 +16,7 @@ import { FRIENDS, STAYING } from './trolley';
 
 const CREAM = '#F2EADB';
 const WOOD = '#9A7050';
+export const PARTY_GLITTER: Glitter[] = ['gold', 'pink', 'teal', 'violet'];
 /** Two beats of the song. */
 const BEAT = 60 / 77.5;
 const STAGE = { left: -330, right: 1990, floor: 780, edge: 905, middle: 830 };
@@ -205,7 +206,7 @@ function watcher(parent: Element, who: Fan, x: number, y: number, scale: number,
 /** A blank canvas, everything I hope for, and what it was all along. */
 export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   reseed(207);
-  addGlitter(stage, ['gold', 'pink', 'teal', 'violet']);
+  addGlitter(stage, PARTY_GLITTER);
   const loops: gsap.core.Animation[] = [];
   const all = (selector: string) => stage.querySelectorAll(selector);
   const zoom = Math.min(1, (half * 2) / 800);
@@ -437,15 +438,18 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   row(9, 824, 0.68, 0.42, 1, -0.95, 0.95);
   const near = (x: number, who: Fan) => watcher(crowd, who, x, 858, 0.9, 0.3);
   const [f0, f2, f3, f4, f6] = STAYING.map((i) => FRIENDS[i]);
-  const front = [near(462, f6), near(548, f3), near(634, 'mom'), near(716, f2), near(886, f0), near(968, f4), near(1050, 'bizzy'), near(1130, 'baby')];
+  // Mom has a cat on each side of her, naturally.
+  const front = [near(446, f6), near(536, 'bizzy'), near(626, 'mom'), near(714, 'baby'), near(886, f0), near(970, f4), near(1054, f2), near(1138, f3)];
   if (reach > 520) {
-    for (const x of [90, 180, 272, 366, 1226, 1318, 1410, 1500]) {
+    for (const x of [90, 180, 272, 366, 1226, 1318, 1410, 1500, ...(reach > 860 ? [-180, -90, 0, 1590, 1680, 1770] : [])]) {
       const person = near(x, someone());
       person.spot.dataset.wave = x < 280 || x > 1400 ? '2' : '1';
       later.push(person);
     }
   }
   const everyone = [...front, ...later];
+  // Nobody can see shadows back there in the dark, and dancing is easier without them.
+  for (const person of later) person.spot.querySelectorAll('[stroke-opacity="0.05"]').forEach((line) => line.remove());
   // Somebody kept the umbrella.
   const umbrella = group(group(front[4].turn, '', 'translate(40 -34) rotate(12)'), 'umbrella');
   small(bar([0, 46], [0, -40], 5), '#5B4632', umbrella);
@@ -546,7 +550,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     dance(person.body, person.arms, i % 4, i * 0.11, 10);
     party.to(person.spot, { rotation: 5, svgOrigin: '0 0', ...swinging }, i * 0.11);
   });
-  front.forEach((person, i) => dance(person.hop, person.arms, [3, 0, 2, 1, 3, 0][i] ?? 1, 0.2 + (i % 3) * 0.13, person.arms.length ? 9 : 5));
+  front.forEach((person, i) => dance(person.hop, person.arms, [3, 0, 2, 0, 3, 0, 1, 2][i], 0.2 + (i % 3) * 0.13, person.arms.length ? 9 : 5));
   later.forEach((person, i) => dance(person.hop, person.arms, (i * 3) % 4, 0.1 + (i % 5) * 0.12, 8));
   // Slower than everybody else, and enjoying it.
   const [hisLeft, hisRight] = ghosts.arms;
@@ -562,6 +566,8 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     .to(maggie, { rotation: -5, svgOrigin: '0 0', ...swinging }, 0.2)
     .to(all('.gear'), { rotation: (i: number) => (i ? -360 : 360), transformOrigin: '50% 50%', duration: BEAT * 8, repeat: -1, ease: 'none' }, 0)
     .to(all('.weight'), { y: -13, duration: BEAT / 2, repeat: -1, yoyo: true, stagger: BEAT / 4, ease: 'sine.out' }, 0)
+    // Even the trees.
+    .to(all('.mountains .tree'), { rotation: (i: number) => (i % 2 ? 9 : -9), svgOrigin: '0 0', duration: BEAT / 2, repeat: -1, yoyo: true, stagger: BEAT / 6, ease: 'sine.inOut' }, 0)
     .to(all('.speaker'), { scaleY: 1.025, transformOrigin: '50% 100%', ...hopping }, 0)
     .to(all('.wave'), { x: (i: number) => (i % 2 ? 24 : -24), ...swinging }, 0)
     .to(all('.window'), { opacity: 1, ...hopping }, 0)
@@ -593,7 +599,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     for (const part of music) tl.to(part, { timeScale: 0, duration: slowing, ease: 'sine.out' }, at);
     const rest = at + slowing + 0.05;
     tl.call(() => { for (const part of music) part.pause(); }, undefined, rest)
-      .to([...all('.arm'), ...people.map((person) => person.spot), pi, maggie], { rotation: 0, duration: easing, ease: 'sine.inOut' }, rest + 0.05)
+      .to([...all('.arm'), ...people.map((person) => person.spot), pi, maggie, ...all('.mountains .tree')], { rotation: 0, duration: easing, ease: 'sine.inOut' }, rest + 0.05)
       .to([...people.map((person) => person.body), ...everyone.map((person) => person.hop), him.point, him.flex, him.forearm, him.body, ghosts.dick, ghosts.mocha], { y: 0, rotation: 0, duration: easing, ease: 'sine.inOut' }, rest + 0.05)
       .to(all('.tv-picture, .window'), { opacity: 1, duration: 0.6 }, rest + 0.05);
   };
@@ -817,15 +823,20 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
         .to(front.map((person) => person.spot), { y: 0, duration: 1.5, stagger: 0.07, ease: 'back.out(1.1)' }, 1.6)
         .fromTo(all('.tiny, .star-dot'), { opacity: 0 }, { opacity: 0.85, duration: 0.8, stagger: 0.03 }, 1.8)
         .to(moon, { y: 0, duration: 2, ease: 'power3.out' }, 2)
-        // And the lights come on.
-        .set([shade, lights], { autoAlpha: 1 }, on - 0.1)
-        .fromTo(shade, { opacity: 0 }, { opacity: 0.22, duration: 0.12 }, on)
+        // The house lights go down...
+        .set(shade, { autoAlpha: 1 }, on - 1.3)
+        .fromTo(shade, { opacity: 0 }, { opacity: 0.6, duration: 1, ease: 'sine.inOut', immediateRender: false }, on - 1.3)
+        // ...and the stage lights come on.
+        .set(lights, { autoAlpha: 1 }, on - 0.1)
+        .to(shade, { opacity: 0.22, duration: 0.25 }, on)
         .fromTo(beams, { opacity: 0 }, { opacity: 1, duration: 0.12, stagger: 0.05 }, on)
         .set(all('.number'), { autoAlpha: 1 }, on)
         .to(all('.number'), { y: 0, duration: 1.2, stagger: 0.12, ease: 'back.out(1.2)' }, on + 0.1)
         .to(maggie, { autoAlpha: 1, duration: 0.3 }, on + 0.6)
         .to(bike[0].querySelectorAll('.headlight'), { opacity: 0.4, duration: 0.2 }, on + 0.3)
         .to(marks, { opacity: 0.5, duration: 1 }, on);
+      recolor(tl, [cloth], '#3A2D6B', on - 1.3, 1);
+      recolor(tl, all('.boards'), '#665890', on - 1.3, 1);
       recolor(tl, [cloth], '#4B3A86', on, 0.3);
       recolor(tl, all('.boards'), '#8C7BB5', on, 0.3);
       if (still) for (const person of [...winners, ...front]) lift(tl, person, [140, -140], on);

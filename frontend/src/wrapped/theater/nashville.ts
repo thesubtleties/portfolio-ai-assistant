@@ -12,12 +12,12 @@ const TIRE = '#241820';
 
 /** A line of hills that repeats every 1600, so it can roll past forever. */
 const hills = (y: number, waves: Array<[height: number, count: number, shift: number]>) => {
-  let d = 'M-100 960';
-  for (let x = -100; x <= 3300; x += 40) {
+  let d = 'M-700 960';
+  for (let x = -700; x <= 3900; x += 40) {
     const lift = waves.reduce((sum, [h, n, s]) => sum + h * Math.sin((x / 1600) * 2 * Math.PI * n + s), 0);
     d += `L${x} ${(y + lift).toFixed(1)}`;
   }
-  return `${d}L3300 960Z`;
+  return `${d}L3900 960Z`;
 };
 
 export function tower(parent: Element, x: number, width: number, height: number, color: string, top = ''): void {
@@ -121,8 +121,10 @@ function tacoTruck(g: Element): void {
 }
 
 /** Downtown at dusk, then out of town on the motorcycle. */
-export const nashville: SceneFactory = (stage) => {
+export const nashville: SceneFactory = (stage, { half }) => {
   reseed(11);
+  // Very wide screens see further, so things wait further away.
+  const beyond = Math.max(0, half - 800);
   const loops: gsap.core.Animation[] = [];
   const all = (selector: string) => stage.querySelectorAll(selector);
   const ground = (className = '', transform = '') => group(group(stage, 'ground', transform), className);
@@ -149,18 +151,18 @@ export const nashville: SceneFactory = (stage) => {
   tower(city, 834, 96, 226, '#33183A', 'batman');
   card(hills(700, [[16, 1, 2], [10, 2, 0]]), '#4C2144', ground('near'), { step: 22 });
 
-  // The trees are planted twice, a screen apart, so the row can loop.
+  // The same trees again every 1600, so the row can loop on any screen.
   const row = ground('row');
-  for (const offset of [0, 1600]) {
+  for (const offset of [-1600, 0, 1600, 3200]) {
     reseed(99);
     [70, 210, 330, 520, 620, 1010, 1130, 1290, 1420, 1540].forEach((x, i) =>
-      tree(row, x + offset, 782, between(0.72, 1.12), i % 2 ? 'round' : 'pine', LEAVES[i % 3])
+      Math.abs(x + offset - 1600) < 2050 && tree(row, x + offset, 782, between(0.72, 1.12), i % 2 ? 'round' : 'pine', LEAVES[i % 3])
     );
   }
   const road = ground('road');
-  card('M-100 778H3300V960H-100Z', '#2B1830', road, { step: 30 });
+  card('M-700 778H3900V960H-700Z', '#2B1830', road, { step: 30 });
   el('path', {
-    d: Array.from({ length: 22 }, (_, i) => box(-80 + i * 160, 838, 84, 8, 2)).join(''), fill: '#E3BC9C', class: 'dashes',
+    d: Array.from({ length: 30 }, (_, i) => box(-720 + i * 160, 838, 84, 8, 2)).join(''), fill: '#E3BC9C', class: 'dashes',
   }, road);
 
   tacoTruck(ground('truck', 'translate(884 808) scale(.84)'));
@@ -169,7 +171,7 @@ export const nashville: SceneFactory = (stage) => {
   motorcycle(ground('motorcycle', 'translate(800 838)'));
   gsap.set(all('.truck'), { x: 1500 });
   gsap.set(all('.scooter'), { x: -1300 });
-  gsap.set(all('.squirrel'), { x: -1200 });
+  gsap.set(all('.squirrel'), { x: -1200 - beyond });
   gsap.set(all('.motorcycle'), { x: -1500 });
   gsap.set(all('.sun'), { y: -900 });
 
@@ -190,12 +192,14 @@ export const nashville: SceneFactory = (stage) => {
       tl.to(all('.squirrel'), { x: -138, duration: 0.9, ease: 'power2.out' }, 2)
         .to(all('.squirrel'), { ...hop, repeat: 7 }, 2)
         .to(all('.squirrel .tail'), { rotation: -16, svgOrigin: '-20 -8', duration: 0.16, repeat: 7, yoyo: true }, 3)
-        .to(all('.squirrel'), { x: 1200, duration: 1.2, ease: 'power2.in' }, 4.6)
+        .to(all('.squirrel'), { x: 1200 + beyond, duration: 1.2, ease: 'power2.in' }, 4.6)
         .to(all('.squirrel'), { ...hop, repeat: 11 }, 4.6);
     }],
     [/taco/i, (tl) => {
       const [wheels, turn] = spin('.truck', -4);
       const [mine, mineTurn] = spin('.scooter', -0.5);
+      // The moon makes room for a third line.
+      tl.to(all('.moon'), { y: 74, duration: 2.4, ease: 'sine.inOut' }, 0);
       // Late enough to land with the line after the beat.
       tl.to(all('.scooter'), { x: -96, duration: 1.2, ease: 'power1.inOut' }, 2.8)
         .to(mine, { ...mineTurn, duration: 1.2, ease: 'power1.inOut' }, 2.8)

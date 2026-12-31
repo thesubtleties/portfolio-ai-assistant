@@ -4,6 +4,7 @@ import { createNavigator } from './navigator';
 import { createPlayer } from './player';
 import { songs } from './songs';
 import { createStage } from './stage';
+import { cutSigns } from './theater/signs';
 import { createTheater, type Theater } from './theater/theater';
 
 declare global {
@@ -26,6 +27,7 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
   let theater: Theater | null = null;
   try {
     theater = createTheater(root, { reduced });
+    cutSigns(root);
   } catch (error) {
     console.error(error); // the words and music still work without the art
   }

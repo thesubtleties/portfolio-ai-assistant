@@ -52,7 +52,7 @@ function bust(g: Element, look: Who, smiling = true): void {
  * Sitting on a tall stool. (x, y) is the middle of the seat. `side` is which way
  * the table is: -1 left, 1 right, 0 for sitting behind it.
  */
-export function seated(parent: Element, who: Who, x: number, y: number, side: -1 | 0 | 1): void {
+export function seated(parent: Element, who: Who, x: number, y: number, side: -1 | 0 | 1, arms = true): void {
   const g = group(group(parent, '', `translate(${x} ${y})`), `person ${who}`);
   const { skin, shirt, pants } = LOOKS[who];
   const sleeve = mix(shirt, who === 'dick' ? '#000000' : '#ffffff', 0.12);
@@ -67,7 +67,9 @@ export function seated(parent: Element, who: Who, x: number, y: number, side: -1
     small(bar([side * 26, 68], [side * 48, 68], 13), '#2A2226', g);
   }
   small('M-27 4C-31-40-30-74-18-86H18C30-74 31-40 27 4Z', shirt, g);
-  if (side === 0) {
+  if (side === 0 && !arms) {
+    // Whoever asked for no arms is drawing their own.
+  } else if (side === 0) {
     small(bar([-24, -70], [-36, -34], 15), sleeve, g);
     small(bar([24, -70], [36, -34], 15), sleeve, g);
   } else {
@@ -246,7 +248,7 @@ export function dancer(parent: Element, look: Stranger | 'steven' | 'steven away
 }
 
 /** Head and shoulders, for riding along behind something. */
-export function passenger(parent: Element, look: Stranger | 'steven' | 'momNow', x: number, y: number, scale: number): SVGGElement {
+export function passenger(parent: Element, look: Stranger | 'steven' | 'momNow' | 'dick', x: number, y: number, scale: number): SVGGElement {
   const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'passenger');
   small('M-30 70V20C-28 8-14 4 0 4S28 8 30 20V70Z', typeof look === 'string' ? LOOKS[look].shirt : look.shirt, g);
   if (typeof look === 'string') bust(g, look);

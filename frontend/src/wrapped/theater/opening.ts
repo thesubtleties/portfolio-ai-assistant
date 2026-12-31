@@ -2,11 +2,10 @@ import { gsap } from 'gsap';
 import { DIGITS } from './digits';
 import {
   addGlitter, between, circle, cut, el, fan, glitter, group, hang, mix, paper, random, reseed, shadow, star,
-  type Glitter,
 } from './paper';
 import type { SceneFactory } from './scene';
 
-type Decoration = [kind: 'fan' | 'star', side: number, y: number, size: number, glitter: Glitter];
+type Decoration = [kind: 'fan' | 'star', side: number, y: number, size: number, glitter: 'gold' | 'silver'];
 
 // `side` runs from -1 at the left edge of the screen to 1 at the right.
 const WIDE: Decoration[] = [
@@ -23,7 +22,7 @@ const TALL: Decoration[] = [
   ['fan', -0.6, 822, 38, 'gold'], ['fan', 0.58, 806, 46, 'silver'],
   ['star', 0.78, 600, 20, 'gold'], ['star', -0.8, 585, 18, 'silver'],
 ];
-const FAN_PAPER: Record<Glitter, [string, string]> = {
+const FAN_PAPER: Record<'gold' | 'silver', [string, string]> = {
   gold: ['#F7EBCB', '#E8D3A0'],
   silver: ['#F6F6F4', '#D9DCDE'],
 };

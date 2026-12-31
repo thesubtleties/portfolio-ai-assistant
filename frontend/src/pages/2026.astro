@@ -72,26 +72,30 @@ import { parseLine, plainText } from '../wrapped/text';
               <div class="extra ending">
                 <ul class="links">
                   {links.map((link) => (
-                    <li class="tag">
-                      <a href={link.href}>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[link.icon]} fill-rule="evenodd" /></svg>
-                        {link.label}
+                    <li class="hung">
+                      <a class="sign" href={link.href}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" data-sign={link.icon}><path d={ICONS[link.icon]} fill-rule="evenodd" /></svg>
+                        <span class="label">{link.label}</span>
                       </a>
                     </li>
                   ))}
                 </ul>
                 <ul class="credits" aria-label="The songs">
                   {credits.map((song) => (
-                    <li class="tag song">
-                      <span class="title">{song.title}</span>
-                      <span class="artist">{song.artist}</span>
-                      <span class="listen">
-                        {song.listen.map(({ place, icon, href }) => (
-                          <a href={href} target="_blank" rel="noopener" aria-label={`${song.title} on ${place}`} title={place}>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[icon]} fill-rule="evenodd" /></svg>
-                          </a>
-                        ))}
-                      </span>
+                    <li class="hung">
+                      <div class="sign song">
+                        <svg class="paper" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true" data-paper={song.color}></svg>
+                        <svg class="picture" viewBox="0 0 44 44" aria-hidden="true" data-song={song.picture}></svg>
+                        <span class="title">{song.title}</span>
+                        <span class="artist">{song.artist}</span>
+                        <span class="listen">
+                          {song.listen.map(({ place, icon, href }) => (
+                            <a href={href} target="_blank" rel="noopener" aria-label={`${song.title} on ${place}`} title={place}>
+                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[icon]} fill-rule="evenodd" /></svg>
+                            </a>
+                          ))}
+                        </span>
+                      </div>
                     </li>
                   ))}
                 </ul>

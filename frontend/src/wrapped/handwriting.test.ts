@@ -22,6 +22,6 @@ test('it is written one stroke at a time, left to right, and splits at the dash'
 
 test('letters nobody has drawn yet are reported with the line', () => {
   expect(cannotWrite('October 9')).toBe('');
-  expect(cannotWrite('Zebra')).toBe('Za');
+  expect(cannotWrite('Zebra')).toBe('Z');
   expect(() => parseStory('# A\nhi\n_Zebra_')).toThrow(/line 3.*Z/s);
 });

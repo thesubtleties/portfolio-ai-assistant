@@ -97,14 +97,17 @@ export function paper(d: string, fill: string, parent: Element, options: PieceOp
   el('path', { d: shape, fill, class: 'fill' }, parent);
 }
 
-export type Glitter = 'gold' | 'silver';
+export type Glitter = 'gold' | 'silver' | 'pink' | 'teal' | 'violet';
 const FLECKS: Record<Glitter, string[]> = {
   gold: ['#8F6420', '#B98A2F', '#D3A544', '#EAC869', '#FFF0B8'],
   silver: ['#838587', '#A6A7A8', '#C4C5C5', '#E0E0DF', '#FFFFFF'],
+  pink: ['#B02E6B', '#DB4C8E', '#F06FA8', '#FF9CC6', '#FFE6F1'],
+  teal: ['#13808A', '#22A9B3', '#4CCBD0', '#8BE7E6', '#E8FFFD'],
+  violet: ['#5B3DB0', '#7C5BD8', '#9E80F0', '#C4AEFF', '#F3EDFF'],
 };
 const TILE = 320;
 const SHINES = [1, 2, 3];
-let tiles: Record<string, string> | null = null;
+const tiles: Partial<Record<Glitter, string[]>> = {};
 
 /** Paints a square of glitter that repeats without a seam. */
 function paintTile(colors: string[], sparkleOnly: boolean): string {
@@ -146,18 +149,14 @@ function paintTile(colors: string[], sparkleOnly: boolean): string {
 }
 
 /** Makes the glitter available to everything inside this drawing. */
-export function addGlitter(stage: Element): void {
-  if (!tiles) {
-    tiles = {};
-    for (const kind of Object.keys(FLECKS) as Glitter[]) {
-      tiles[`${kind}-0`] = paintTile(FLECKS[kind], false);
-      for (const i of SHINES) tiles[`${kind}-${i}`] = paintTile(FLECKS[kind], true);
-    }
-  }
+export function addGlitter(stage: Element, kinds: Glitter[] = ['gold', 'silver']): void {
   const defs = el('defs', {}, stage);
-  for (const [id, href] of Object.entries(tiles)) {
-    const pattern = el('pattern', { id, width: TILE, height: TILE, patternUnits: 'userSpaceOnUse' }, defs);
-    el('image', { href, width: TILE, height: TILE }, pattern);
+  for (const kind of kinds) {
+    tiles[kind] ??= [0, ...SHINES].map((i) => paintTile(FLECKS[kind], i > 0));
+    tiles[kind].forEach((href, i) => {
+      const pattern = el('pattern', { id: `${kind}-${i}`, width: TILE, height: TILE, patternUnits: 'userSpaceOnUse' }, defs);
+      el('image', { href, width: TILE, height: TILE }, pattern);
+    });
   }
 }
 

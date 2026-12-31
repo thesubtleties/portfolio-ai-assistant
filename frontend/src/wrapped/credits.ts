@@ -27,11 +27,11 @@ const listen = (spotify: string, apple: string, youtube: string) =>
     { place: 'YouTube Music', icon: 'youtube', href: `https://music.youtube.com/watch?v=${youtube}` },
   ] as const;
 
-/** In the order they play. */
+/** In the order they play, each in the color of its part of the story. */
 export const credits = [
-  { title: 'Shooting Stars', artist: 'Flume ft. Toro y Moi', listen: listen('6Pt5ky10RuJCMwAQi8xJFy', '1657329002?i=1657329014', 'ZLcXIrTwPUM') },
-  { title: 'Glorious', artist: 'Macklemore ft. Skylar Grey', listen: listen('3HVr6jTVwBHBa2flM0eURR', '1272352116?i=1272352851', '7OrLroFa0AI') },
-  { title: 'Pink Skies', artist: 'Zach Bryan ft. Watchhouse', listen: listen('2K46B3hmaeTsoMrGU6ieA9', '1819829616?i=1819830235', 'AAWXS7g1o90') },
-  { title: 'Parachute', artist: 'Paul Kalkbrenner', listen: listen('3NgAAoUZPkxL5mpvUI7Rl5', '1522733944?i=1522734996', 'u-d-ePJ54o0') },
-  { title: 'CHANT', artist: 'Macklemore ft. Tones And I', listen: listen('5BgeAX4HuZdcuCqmu4pIMM', '1668005390?i=1668005392', 'MLuDL-TlJgg') },
+  { title: 'Shooting Stars', color: '#A8741F', picture: 'star', artist: 'Flume ft. Toro y Moi', listen: listen('6Pt5ky10RuJCMwAQi8xJFy', '1657329002?i=1657329014', 'ZLcXIrTwPUM') },
+  { title: 'Glorious', color: '#7D2F54', picture: 'city', artist: 'Macklemore ft. Skylar Grey', listen: listen('3HVr6jTVwBHBa2flM0eURR', '1272352116?i=1272352851', '7OrLroFa0AI') },
+  { title: 'Pink Skies', color: '#A85A6A', picture: 'sunset', artist: 'Zach Bryan ft. Watchhouse', listen: listen('2K46B3hmaeTsoMrGU6ieA9', '1819829616?i=1819830235', 'AAWXS7g1o90') },
+  { title: 'Parachute', color: '#3F5E48', picture: 'cat', artist: 'Paul Kalkbrenner', listen: listen('3NgAAoUZPkxL5mpvUI7Rl5', '1522733944?i=1522734996', 'u-d-ePJ54o0') },
+  { title: 'CHANT', color: '#2F5E92', picture: 'umbrella', artist: 'Macklemore ft. Tones And I', listen: listen('5BgeAX4HuZdcuCqmu4pIMM', '1668005390?i=1668005392', 'MLuDL-TlJgg') },
 ];

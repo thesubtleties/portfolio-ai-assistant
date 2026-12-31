@@ -1,15 +1,16 @@
 import { gsap } from 'gsap';
 import { lettering, television } from './building';
 import { cat, catFromBehind, type CatName } from './cats';
-import { constellation } from './constellation';
 import { DIGITS } from './digits';
 import { calm, direct, recolor, type Act } from './direct';
 import { createFireworks } from './fireworks';
 import { motorcycle } from './nashville';
-import { addGlitter, between, circle, cut, el, glitter, group, hang, mix, random, reseed, shadow, star } from './paper';
+import { addGlitter, between, circle, cut, el, glitter, group, hang, mix, random, reseed, shadow, star, type Glitter } from './paper';
 import { dancer, passenger, seated, stranger, type Stranger } from './people';
 import { bar, box, card, small, tree } from './props';
+import { projection } from './projection';
 import type { Scene, SceneFactory } from './scene';
+import { scribble } from './scribble';
 import { statue } from './statue';
 import { FRIENDS, STAYING } from './trolley';
 
@@ -40,7 +41,7 @@ const brace = (g: Element, x: number, y: number, height: number, side: number) =
   small(bar([x + side * 4, y - 3], [x + side * height * 0.42, y - 3], 7), WOOD, g);
 };
 
-function whiteboard(g: Element): void {
+function whiteboard(g: Element) {
   for (const x of [-96, 96]) {
     small(bar([x, -4], [x, -250], 7), '#6F7780', g);
     small(bar([x - 20, -8], [x + 20, -8], 7), '#6F7780', g);
@@ -48,15 +49,7 @@ function whiteboard(g: Element): void {
   }
   card(box(-118, -252, 236, 150, 6), '#8C949B', g, { step: 12, wobble: 0.5 });
   small(box(-110, -244, 220, 134, 3), '#FDFCF8', g);
-  el('path', {
-    d: 'M-88-190C-60-236-30-150-8-196S36-232 20-170S-50-130-62-168S10-226 48-204S88-150 52-136S-20-190 86-216',
-    class: 'tangle', pathLength: 1, 'stroke-dasharray': '1 2', 'stroke-dashoffset': 1, stroke: '#C4564A', 'stroke-width': 3.4, fill: 'none', 'stroke-linecap': 'round',
-  }, g);
-  const plan = group(g, 'plan');
-  [['#4A6FA0', -92], ['#4F7F6B', -24], ['#D9A441', 44]].forEach(([color, x]) =>
-    el('path', { d: box(x as number, -204, 48, 34, 5), fill: 'none', stroke: color, 'stroke-width': 4 }, plan)
-  );
-  el('path', { d: 'M-40-187H-28M-34-193L-27-187L-34-181M28-187H40M34-193L41-187L34-181M-90-146H88M-90-132H30', stroke: '#5B6670', 'stroke-width': 3.2, fill: 'none', 'stroke-linecap': 'round' }, plan);
+  const words = scribble(g, ['We’re All', 'Gonna', 'Make It'], -205, 42, 0.36);
   // Two gears that finally fit.
   for (const [x, y, r, color] of [[152, -138, 34, '#C98B45'], [197, -92, 24, '#5E8794']] as const) {
     const gear = group(group(g, '', `translate(${x} ${y})`), 'gear');
@@ -66,6 +59,7 @@ function whiteboard(g: Element): void {
   }
   small(bar([152, -138], [152, -4], 7), '#6F7780', g);
   small(bar([197, -92], [197, -4], 7), '#6F7780', g);
+  return words;
 }
 
 function house(g: Element): void {
@@ -118,12 +112,48 @@ function gym(g: Element): void {
   });
 }
 
+function redUmbrella(g: Element): void {
+  small(bar([0, 14], [0, -62], 4.5), '#5B4632', g);
+  const top = group(g, 'canopy');
+  small('M-62-58C-58-116 58-116 62-58Q52-67 41-58Q31-67 21-58Q10-67 0-58Q-10-67-21-58Q-31-67-41-58Q-52-67-62-58Z', '#C73E3A', top);
+  small('M-21-58C-19-88-9-100 0-102C9-100 19-88 21-58Q10-67 0-58Q-10-67-21-58Z', '#D9625C', top);
+}
+
 function barbell(g: Element): void {
   small(bar([-92, 0], [92, 0], 6), '#8D969F', g);
   for (const side of [-1, 1]) {
     small(box(side * 72 - 7, -29, 14, 58, 4), '#2F333C', g);
     small(box(side * 86 - 5, -21, 10, 42, 4), '#C4564A', g);
   }
+}
+
+/** Points along a digit's edge. Worked out by hand, because asking the browser takes long enough to notice. */
+function outline(d: string, gap: number): Array<[number, number]> {
+  const spots: Array<[number, number]> = [];
+  let [x, y, startX, startY] = [0, 0, 0, 0];
+  for (const [, command, rest] of d.matchAll(/([MLHVQZ])([^MLHVQZ]*)/g)) {
+    const n = (rest.match(/-?[\d.]+/g) ?? []).map(Number);
+    if (command === 'M') {
+      [x, y] = [startX, startY] = [n[0], n[1]];
+      continue;
+    }
+    // Straight lines are curves that don't bend.
+    const curves: number[][] = [];
+    if (command === 'Q') for (let i = 0; i < n.length; i += 4) curves.push(n.slice(i, i + 4));
+    else {
+      const [u, v] = command === 'H' ? [n[0], y] : command === 'V' ? [x, n[0]] : command === 'L' ? n : [startX, startY];
+      curves.push([(x + u) / 2, (y + v) / 2, u, v]);
+    }
+    for (const [cx, cy, u, v] of curves) {
+      const steps = Math.max(1, Math.round((Math.hypot(cx - x, cy - y) + Math.hypot(u - cx, v - cy)) / gap));
+      for (let i = 0; i < steps; i++) {
+        const p = i / steps;
+        spots.push([(1 - p) ** 2 * x + 2 * p * (1 - p) * cx + p * p * u, (1 - p) ** 2 * y + 2 * p * (1 - p) * cy + p * p * v]);
+      }
+      [x, y] = [u, v];
+    }
+  }
+  return spots;
 }
 
 // ---- The crowd
@@ -175,7 +205,7 @@ function watcher(parent: Element, who: Fan, x: number, y: number, scale: number,
 /** A blank canvas, everything I hope for, and what it was all along. */
 export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   reseed(207);
-  addGlitter(stage);
+  addGlitter(stage, ['gold', 'pink', 'teal', 'violet']);
   const loops: gsap.core.Animation[] = [];
   const all = (selector: string) => stage.querySelectorAll(selector);
   const zoom = Math.min(1, (half * 2) / 800);
@@ -194,10 +224,6 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     const [x, y] = [800 + between(-1, 1) * half, between(30, tall ? 620 : 540)];
     small(star(between(3, 6.5), 0.36, 4), '#F6E7C4', group(group(sky, '', `translate(${x} ${y})`), 'tiny'));
   }
-  const them = constellation(sky);
-  // Off to one side at first. The figure's own middle is about (-70, -60).
-  const corner = tall ? { x: 800 - 0.36 * half, y: 470, scale: 0.4 } : { x: 800 - 0.79 * half, y: 214, scale: Math.min(0.42, (half * 0.3) / 520) };
-  const center = tall ? { x: 800 + 24, y: 420, scale: (half * 1.72) / 520 } : { x: 860, y: 352, scale: 1.02 };
 
   // ---- The canvas, and everything on it
 
@@ -212,22 +238,27 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   const marks = group(world, 'marks');
   for (const [x, y, color] of [[480, 868, '#C4564A'], [1010, 872, '#4A6FA0'], [1300, 866, '#D9A441'], [250, 878, '#4F7F6B'], [1650, 870, '#C4564A'], [700, 878, '#D9A441']] as const) tape(marks, x, y, color);
 
-  // 2027, in the glitter from the cover.
+  // The two of them.
+  const ghosts = projection(world);
+
+  // 2027, in glitter like the cover, but dressed for a party. It hangs on either side of them.
+  const whole = Math.max(0.44, Math.min(0.6, (reach * 2 * 0.86) / (STAGE.right - STAGE.left)));
   const numbers = group(world, 'numbers');
-  const widths = [...'2027'].map((digit) => DIGITS[digit].w * 0.92 + 16);
-  let left = 640 - widths.reduce((a, b) => a + b) / 2;
-  [...'2027'].forEach((digit, i) => {
-    const w = DIGITS[digit].w;
-    const { drop, piece } = hang(numbers, left + widths[i] / 2, 432 + [0, 10, -6, 8][i], [[-w * 0.22, -170], [w * 0.22, -170]]);
+  const shown = reach / whole; // how much of the stage we'll see on each side of its middle
+  const middles = [Math.max(110, STAGE.middle - shown + 220), Math.min(1640, STAGE.middle + shown - 205)];
+  [['2', 'pink', 0, -1], ['0', 'teal', 0, 1], ['2', 'gold', 1, -1], ['7', 'violet', 1, 1]].forEach(([digit, color, side, spot], i) => {
+    const { d, w } = DIGITS[digit as string];
+    const scale = 1.08;
+    const x = middles[side as number] + (spot as number) * (side ? 92 : 106);
+    const { drop, piece } = hang(numbers, x, 440 + [0, 12, -6, 8][i], [[-w * 0.24, -200], [w * 0.24, -200]]);
     drop.classList.add('number');
     // Tied to the lighting rig, so nothing crosses the words.
-    piece.querySelectorAll('path').forEach((string, k) => string.setAttribute('d', `M${(k ? 1 : -1) * w * 0.22} -170V-268`));
-    const g = group(piece, '', `scale(.92) translate(${-w / 2} 0)`);
-    const shape = cut(DIGITS[digit].d, 8, 0.5);
+    piece.querySelectorAll('path').forEach((string, k) => string.setAttribute('d', `M${(k ? 1 : -1) * w * 0.24} -200V-282`));
+    const g = group(piece, '', `scale(${scale}) translate(${-w / 2} 0)`);
+    const shape = cut(d, 8, 0.5);
     shadow(shape, g, 0.8);
     el('path', { d: shape, fill: '#FFFDF8', stroke: '#FFFDF8', 'stroke-width': 15, 'stroke-linejoin': 'round' }, g);
-    glitter(shape, 'gold', g, 0.1);
-    left += widths[i];
+    glitter(shape, color as Glitter, g, 0.1);
   });
 
   const prop = (name: string, x: number, y: number, scale = 1) => group(group(group(world, '', `translate(${x} ${y}) scale(${scale})`), name), 'hopper');
@@ -235,7 +266,8 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   river(prop('river', 40, 806));
   house(prop('house', 1530, 792, 1.05));
   gym(prop('gym', 1790, 796));
-  whiteboard(prop('board', 480, 796));
+  const words = whiteboard(prop('board', 480, 796));
+  words.show(0, 0);
 
   const { drop: tvDrop, piece: tvPiece } = hang(world, 1080, 462);
   const tvString = tvPiece.querySelector('path')!;
@@ -279,8 +311,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
 
   const winners = [{ skin: '#EDC4A6', hair: '#3A2C2A', shirt: '#5E9B8B' }, { skin: '#A8714E', hair: '#2F2523', shirt: '#E6DFD2' }, { skin: '#F0CBB0', hair: '#8A3F2B', shirt: '#3F6C78', long: true }]
     .map((look, i) => dancer(world, look, [800, 712, 888][i], 806 - [112, 80, 52][i], 0.74));
-  const circleOfComfort = el('ellipse', { cx: 960, cy: FRONT + 4, rx: 74, ry: 17, fill: 'none', stroke: '#A89C86', 'stroke-width': 4, 'stroke-dasharray': '13 9', opacity: 0 }, world);
-  const newFriends = [someone(), { ...someone(), long: true }].map((look, i) => dancer(world, look, 1120 + i * 84, FRONT + 4, 0.8));
+  const newFriends = [{ skin: '#E6B592', hair: '#C79C58', shirt: '#4A6FA0' }, { skin: '#8A5A3E', hair: '#2B2224', shirt: '#D9784A', long: true }].map((look, i) => dancer(world, look, 1120 + i * 84, FRONT + 4, 0.8));
 
   const bike = [false, true].map((ridden) => {
     const g = group(group(world, '', 'translate(250 852) scale(.86)'), ridden ? 'ridden' : 'parked');
@@ -295,10 +326,38 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   // Me: facing you, or facing everything I made.
   const meSpot = group(group(world, '', `translate(0 ${FRONT})`), 'me');
   const mePop = group(meSpot);
+  // Held up in my right hand, when I need it.
+  const brolly = group(group(mePop, '', 'translate(28 -124)'), 'brolly');
+  redUmbrella(brolly);
   const meFront = dancer(mePop, 'steven', 0, 0, 0.84);
   const meBack = dancer(mePop, 'steven away', 0, 0, 0.84);
-  const weights = group(group(mePop, '', 'translate(0 -158)'), 'barbell');
-  barbell(weights);
+  // The bar goes up in front of me and ends up over my head, so there's one on each side.
+  const barBehind = group(mePop, 'barbell');
+  barbell(barBehind);
+  mePop.insertBefore(barBehind, mePop.firstChild);
+  const barFront = group(mePop, 'barbell');
+  barbell(barFront);
+  mePop.insertBefore(barFront, meFront.spot.parentElement!.nextSibling);
+  const press = { y: -8, tilt: 0, held: 0 };
+  /** Puts the bar where it should be, and both hands on it. */
+  const holdBar = () => {
+    const over = press.y < -104;
+    for (const [bar, shown] of [[barFront, !over], [barBehind, over]] as const) {
+      bar.setAttribute('transform', `translate(0 ${press.y}) rotate(${press.tilt})`);
+      bar.style.visibility = shown && press.held > -1 ? 'inherit' : 'hidden';
+    }
+    if (!press.held) return;
+    const turn = (press.tilt * Math.PI) / 180;
+    meFront.arms.forEach((arm, i) => {
+      const side = i ? 1 : -1;
+      // From shoulder to grip, in the arm's own sizes. At rest it points down and slightly out.
+      const x = (side * 43 * Math.cos(turn)) / 0.84 - side * 21;
+      const y = (press.y + side * 43 * Math.sin(turn)) / 0.84 + 99;
+      const rest = Math.atan2(48, side * 13);
+      const angle = ((Math.atan2(y, x) - rest) * 180) / Math.PI;
+      gsap.set(arm, { rotation: side < 0 && angle < -90 ? angle + 360 : angle, scale: Math.hypot(x, y) / Math.hypot(13, 48) });
+    });
+  };
 
   // ---- What it was all along
 
@@ -348,9 +407,16 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   for (const [offset, alpha] of [[0, 0.5], [0.5, 0.2], [1, 0]]) el('stop', { offset, 'stop-color': '#FFCB80', 'stop-opacity': alpha }, lamp);
   el('ellipse', { cx: 828, cy: 880, rx: 330, ry: 150, fill: 'url(#last-light)' }, edge);
   card(box(STAGE.left, 902, STAGE.right - STAGE.left, 13), '#5C4A4E', edge, { step: 40, wobble: 0.5 });
-  seated(edge, 'steven', 790, 900, 0);
+  seated(edge, 'steven', 790, 900, 0, false);
+  // One hand on the edge, and one arm around Pi.
+  small(bar([767, 832], [751, 866], 15), '#5F5E68', edge);
+  small(bar([751, 866], [748, 893], 13), '#5F5E68', edge);
+  small(circle(747, 900, 7.5), '#E3B08F', edge);
+  small(bar([813, 832], [846, 856], 15), '#5F5E68', edge);
+  small(bar([846, 856], [872, 866], 13), '#5F5E68', edge);
   for (const x of [775, 805]) small(bar([x, 899], [x + (x < 790 ? -2 : 2), 916], 23), '#3A4760', edge);
-  cat(edge, 'pi', 874, 905, 0.82);
+  cat(edge, 'pi', 852, 905, 0.82);
+  small(circle(881, 868, 7.5), '#E3B08F', edge);
 
   // ---- The people out front
 
@@ -385,13 +451,6 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   small(bar([0, 46], [0, -40], 5), '#5B4632', umbrella);
   small('M-54-34C-50-84 50-84 54-34Q45-42 36-34Q27-42 18-34Q9-42 0-34Q-9-42-18-34Q-27-42-36-34Q-45-42-54-34Z', '#C73E3A', umbrella);
   small('M-18-34C-16-60-8-70 0-72C8-70 16-60 18-34Q9-42 0-34Q-9-42-18-34Z', '#D9625C', umbrella);
-  // Little lights, held up.
-  const glows = everyone.filter((person) => person.arms.length).map((person, i) => {
-    const g = group(group(crowd, '', `translate(${person.x + (i % 2 ? 26 : -24)} ${i % 3 ? 752 : 738})`), 'glow-light');
-    el('path', { d: circle(0, 0, 15), fill: '#FFD98A', opacity: 0.22 }, g);
-    el('path', { d: circle(0, 0, 4.6), fill: '#FFF3CF' }, g);
-    return g;
-  });
   // The open spot, right up front.
   const forYou = el('path', { d: 'M794 330H806L872 940H728Z', fill: 'url(#beam-5)', opacity: 0 }, crowd);
 
@@ -401,8 +460,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   gsap.set(world, { svgOrigin: '0 0' });
   gsap.set(sky, { autoAlpha: 0 });
   gsap.set(moon, { y: -900 });
-  gsap.set(them, { svgOrigin: '0 0', ...corner });
-  gsap.set([cloth, rig, shade, lights, edge, maggie, crowd, scissors, stick, ...glows], { autoAlpha: 0 });
+  gsap.set([cloth, rig, shade, lights, edge, maggie, crowd, scissors, stick], { autoAlpha: 0 });
   gsap.set(all('.number'), { y: -900, autoAlpha: 0 });
   gsap.set(all('.mountains, .river, .house, .gym'), { y: HIDE, autoAlpha: 0 });
   gsap.set(all('.board'), { x: -1500, autoAlpha: 0 });
@@ -411,17 +469,20 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   gsap.set(tinyBox, { y: 300, autoAlpha: 0 });
   gsap.set([bike[0], bike[1]], { autoAlpha: 0 });
   gsap.set(bike[1], { x: -1500 });
-  gsap.set(all('.plan'), { opacity: 0 });
   gsap.set(all('.window'), { opacity: 0.25 });
   gsap.set(all('.bulbs path'), { opacity: 0.35 });
   gsap.set([pi, mePop, ...[...winners, ...newFriends].map((person) => person.spot)], { svgOrigin: '0 0', scale: 0 });
   gsap.set(mePop, { scale: 1 });
   gsap.set(meSpot, { x: 800 });
   gsap.set(meBack.spot, { autoAlpha: 0 });
-  gsap.set(weights, { autoAlpha: 0 });
+  gsap.set([barFront, barBehind], { opacity: 0 });
+  holdBar();
+  gsap.set(brolly, { autoAlpha: 0 });
+  gsap.set(brolly.querySelectorAll('.canopy'), { svgOrigin: '0 0', scaleX: 0.1 });
+  gsap.set(ghosts.g, { autoAlpha: 0 });
   gsap.set([...everyone.map((person) => person.front)], { autoAlpha: 0 });
   gsap.set(everyone.map((person) => person.turn), { svgOrigin: '0 0' });
-  gsap.set([...all('.arm'), him.point, him.flex, him.forearm, him.body, ...blades, ...all('.beam')], { svgOrigin: '0 0', rotation: 0 });
+  gsap.set([...all('.arm'), ghosts.dick, ghosts.mocha, him.point, him.flex, him.forearm, him.body, ...blades, ...all('.beam')], { svgOrigin: '0 0', rotation: 0 });
   gsap.set(umbrella, { svgOrigin: '0 40' });
   for (const person of later) gsap.set(person.spot, { x: (person.x < 800 ? -1 : 1) * (reach + 260 - Math.abs(person.x - 800)) });
   gsap.set(front.map((person) => person.spot), { y: 330 });
@@ -433,7 +494,6 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   gsap.set(world, look(800, 1, STAGE.floor));
   const pan = (tl: gsap.core.Timeline, focus: number, at: number, duration = 1.8) =>
     tl.to(world, { ...look(focus, 1, STAGE.floor), duration, ease: 'power2.inOut' }, at);
-  const whole = Math.max(0.44, Math.min(0.6, (reach * 2 * 0.86) / (STAGE.right - STAGE.left)));
 
   const face = (tl: gsap.core.Timeline, forward: boolean, at: number) =>
     tl.set(meFront.spot, { autoAlpha: forward ? 1 : 0 }, at).set(meBack.spot, { autoAlpha: forward ? 0 : 1 }, at);
@@ -488,6 +548,16 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   });
   front.forEach((person, i) => dance(person.hop, person.arms, [3, 0, 2, 1, 3, 0][i] ?? 1, 0.2 + (i % 3) * 0.13, person.arms.length ? 9 : 5));
   later.forEach((person, i) => dance(person.hop, person.arms, (i * 3) % 4, 0.1 + (i % 5) * 0.12, 8));
+  // Slower than everybody else, and enjoying it.
+  const [hisLeft, hisRight] = ghosts.arms;
+  party.to(ghosts.dick, { y: -7, ...hopping }, 0.1)
+    .fromTo(ghosts.dick, { rotation: 0 }, { rotation: 5, duration: BEAT, ease: 'sine.out' }, 0)
+    .to(ghosts.dick, { rotation: -5, duration: BEAT * 2, repeat: -1, yoyo: true, ease: 'sine.inOut' }, BEAT)
+    .to(hisLeft, { rotation: 118, duration: 0.7 }, 0).to(hisRight, { rotation: -118, duration: 0.7 }, 0)
+    .to(hisLeft, { rotation: 88, ...swinging }, 0.7).to(hisRight, { rotation: -146, ...swinging }, 0.7)
+    .to(ghosts.mocha, { y: -14, ...hopping }, BEAT / 2)
+    .to(ghosts.mocha, { rotation: 5, duration: BEAT, repeat: -1, yoyo: true, ease: 'sine.inOut' }, 0)
+    .to(ghosts.mocha.querySelectorAll('.tail'), { rotation: -16, svgOrigin: '26 -10', ...swinging }, 0);
   party.to(pi, { rotation: 6, svgOrigin: '0 0', ...swinging }, 0)
     .to(maggie, { rotation: -5, svgOrigin: '0 0', ...swinging }, 0.2)
     .to(all('.gear'), { rotation: (i: number) => (i ? -360 : 360), transformOrigin: '50% 50%', duration: BEAT * 8, repeat: -1, ease: 'none' }, 0)
@@ -510,10 +580,46 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     .to(him.body, { rotation: 6, ...swinging }, BEAT * 4)
     .to(him.body, { y: -13, ...hopping }, BEAT * 4);
 
+  const mine = gsap.timeline({ paused: true });
+  loops.push(mine);
+  mine.to(meFront.arms[0], { rotation: 150, duration: 0.4 }, 0).to(meFront.arms[1], { rotation: -150, duration: 0.4 }, 0)
+    .to(meFront.arms[0], { rotation: 116, ...hopping }, 0.4).to(meFront.arms[1], { rotation: -116, ...hopping }, 0.4)
+    .to(meFront.body, { y: -12, ...hopping }, 0).to(meFront.spot, { rotation: 6, svgOrigin: '0 0', ...swinging }, 0);
+
+  const music = [party, statueParty, mine];
+  /** Everyone slows down and stands easy, and the statue goes back to being a statue. */
+  const settle = (tl: gsap.core.Timeline, at: number, slowing: number, easing: number) => {
+    const people = [...winners, ...newFriends, meFront];
+    for (const part of music) tl.to(part, { timeScale: 0, duration: slowing, ease: 'sine.out' }, at);
+    const rest = at + slowing + 0.05;
+    tl.call(() => { for (const part of music) part.pause(); }, undefined, rest)
+      .to([...all('.arm'), ...people.map((person) => person.spot), pi, maggie], { rotation: 0, duration: easing, ease: 'sine.inOut' }, rest + 0.05)
+      .to([...people.map((person) => person.body), ...everyone.map((person) => person.hop), him.point, him.flex, him.forearm, him.body, ghosts.dick, ghosts.mocha], { y: 0, rotation: 0, duration: easing, ease: 'sine.inOut' }, rest + 0.05)
+      .to(all('.tv-picture, .window'), { opacity: 1, duration: 0.6 }, rest + 0.05);
+  };
+  /** From the top. The start of each dance is standing still, so nothing jumps. */
+  const strikeUp = (tl: gsap.core.Timeline, at: number, withMe: boolean) => {
+    if (still) return;
+    tl.call(() => { for (const part of withMe ? music : [party]) part.timeScale(1).restart(); }, undefined, at);
+  };
+
   const fireworks = createFireworks(stage);
+  /** The year, as places for sparks to go. */
+  const year = () => {
+    const size = tall ? (half * 1.7) / 740 : 1.3;
+    const spots: Array<[number, number]> = [];
+    let left = 800 - 370 * size;
+    for (const digit of '2027') {
+      for (const [x, y] of outline(DIGITS[digit].d, 5.2)) {
+        // A little loose, so it glows instead of drawing a line.
+        const loose = () => (Math.random() - 0.5) * 9 * size;
+        spots.push([left + x * size + loose(), (tall ? 440 : 400) + y * size + loose()]);
+      }
+      left += (DIGITS[digit].w + 13) * size;
+    }
+    return spots;
+  };
   let night = false;
-  /** Anything else that has to stop when it goes quiet. */
-  const quiet: gsap.core.Timeline[] = [];
   const arriveInCrowd = (tl: gsap.core.Timeline, wave: number, at: number) => {
     later.filter((person) => person.spot.dataset.wave === String(wave)).forEach((person, i) => {
       const start = at + ((i * 5) % 9) * 0.34;
@@ -537,12 +643,15 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       pan(tl, 560, 0.3);
       appear(tl, '.board', 0.7);
       blink(tl, 655, 0.6, 1.5);
-      tl.to(all('.tangle'), { attr: { 'stroke-dashoffset': 0 }, duration: 1.5, ease: 'none' }, 1.8)
-        .to(all('.tangle'), { opacity: 0, duration: 0.5 }, 3.8)
-        .to(all('.plan'), { opacity: 1, duration: 0.7 }, 4.1)
+      const marker = { drawn: 0, sorted: 0 };
+      const draw = () => words.show(marker.drawn, marker.sorted);
+      tl.to(marker, { drawn: 1, duration: 2, ease: 'sine.inOut', onUpdate: draw }, 1.8)
+        .to(marker, { sorted: 1, duration: 2.6, ease: 'none', onUpdate: draw }, 4.1)
         .to(all('.gear'), { rotation: (i: number) => (i ? -170 : 120), transformOrigin: '50% 50%', duration: 2.6, ease: 'power2.inOut' }, 4.2);
-      lift(tl, meFront, [96, 0], 3.5);
-      lift(tl, meFront, [0, 0], 5.6);
+      lift(tl, meFront, [96, 0], 1.7);
+      lift(tl, meFront, [0, 0], 4);
+      lift(tl, meFront, [150, -150], 6.6);
+      lift(tl, meFront, [0, 0], 7.8);
     }],
     [/those around me/i, (tl) => {
       const [third, second, first] = blocks;
@@ -591,27 +700,42 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       lift(tl, meFront, [0, 0], 5.6);
     }],
     [/comfort zone/i, (tl) => {
-      pan(tl, 980, 0);
-      walk(tl, 960, 0, 1.2);
-      tl.to(circleOfComfort, { opacity: 0.9, duration: 0.6 }, 1);
-      // One foot out, back in, and then all the way.
-      tl.to(meSpot, { x: 985, duration: 0.4, ease: 'sine.inOut' }, 2.4).to(meSpot, { x: 960, duration: 0.3, ease: 'sine.inOut' }, 2.9);
-      jump(tl, 1056, 0, 3.7);
-      lift(tl, meFront, [110, -110], 3.7, 0.2);
-      lift(tl, meFront, [0, 0], 4.4);
+      // Up on the corner of my own TV, where it's nice and safe.
+      const ledge = -354;
+      pan(tl, 1180, 0);
+      tl.to(mePop, { scale: 0, duration: 0.35, ease: 'back.in(1.8)' }, 0)
+        .set(meSpot, { x: 1200, y: ledge }, 0.36)
+        .to(mePop, { scale: 1, duration: 0.5, ease: 'back.out(1.9)' }, 1.2);
+      lift(tl, meFront, [70, -70], 1.9, 0.3);
+      tl.to(meFront.body, { rotation: 4, svgOrigin: '0 0', duration: 0.24, repeat: 5, yoyo: true, ease: 'sine.inOut' }, 1.9);
+      // Umbrella up. Deep breath. Go.
+      lift(tl, meFront, [30, -150], 3.3, 0.35);
+      tl.set(brolly, { autoAlpha: 1 }, 3.5)
+        .to(brolly.querySelectorAll('.canopy'), { scaleX: 1, duration: 0.4, ease: 'back.out(2.2)' }, 3.5)
+        .to(meSpot, { x: 1232, y: ledge - 46, duration: 0.45, ease: 'power2.out' }, 4.1)
+        .to(tvPiece, { rotation: -2.2, svgOrigin: '0 -300', duration: 0.35, repeat: 3, yoyo: true, ease: 'sine.inOut' }, 4.1)
+        .to(meSpot, { y: 0, duration: 3.2, ease: 'sine.in' }, 4.55)
+        .to(meSpot, { x: 1330, duration: 1.1, ease: 'sine.inOut' }, 4.55)
+        .to(meSpot, { x: 1262, duration: 1.1, ease: 'sine.inOut' }, 5.65)
+        .to(meSpot, { x: 1296, duration: 1, ease: 'sine.inOut' }, 6.75)
+        .to(mePop, { rotation: 7, duration: 0.55, ease: 'sine.inOut' }, 4.55)
+        .to(mePop, { rotation: -7, duration: 1.1, ease: 'sine.inOut' }, 5.1)
+        .to(mePop, { rotation: 5, duration: 1.1, ease: 'sine.inOut' }, 6.2)
+        .to(mePop, { rotation: 0, duration: 0.45, ease: 'sine.inOut' }, 7.3)
+        .to(brolly.querySelectorAll('.canopy'), { scaleX: 0.1, duration: 0.3, ease: 'power2.in' }, 8.1)
+        .set(brolly, { autoAlpha: 0 }, 8.4);
+      lift(tl, meFront, [0, 0], 8.4);
     }],
     [/like-minded/i, (tl) => {
-      pan(tl, 1080, 0);
-      popUp(tl, newFriends.map((person) => person.spot), 0.8, 0.6);
-      tl.to(circleOfComfort, { opacity: 0.25, duration: 1.2 }, 0.4);
+      popUp(tl, newFriends.map((person) => person.spot), 0.5, 0.6);
       newFriends.forEach((person, i) => {
-        lift(tl, person, [140, 0], 1.7 + i * 0.6);
-        tl.to(person.arms[0], { rotation: 112, duration: 0.2, repeat: 5, yoyo: true, ease: 'sine.inOut' }, 2.1 + i * 0.6);
-        lift(tl, person, [0, 0], 3.5 + i * 0.6);
+        lift(tl, person, [0, -140], 1.4 + i * 0.6);
+        tl.to(person.arms[1], { rotation: -112, duration: 0.2, repeat: 5, yoyo: true, ease: 'sine.inOut' }, 1.8 + i * 0.6);
+        lift(tl, person, [0, 0], 3.2 + i * 0.6);
       });
-      lift(tl, meFront, [0, -140], 1.9);
-      tl.to(meFront.arms[1], { rotation: -112, duration: 0.2, repeat: 5, yoyo: true, ease: 'sine.inOut' }, 2.3);
-      lift(tl, meFront, [0, 0], 3.8);
+      lift(tl, meFront, [140, 0], 1.6);
+      tl.to(meFront.arms[0], { rotation: 112, duration: 0.2, repeat: 5, yoyo: true, ease: 'sine.inOut' }, 2);
+      lift(tl, meFront, [0, 0], 3.5);
     }],
     [/sense of community/i, (tl) => {
       pan(tl, 1470, 0);
@@ -643,21 +767,24 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
         .set(meSpot, { x: 1790, y: 0 }, 0.3);
       pan(tl, 1700, 0.2, 2.6);
       appear(tl, '.gym', 1.5);
-      tl.set(weights, { autoAlpha: 1, y: 118 }, 1.6)
-        .to(mePop, { scale: 1, duration: 0.5, ease: 'back.out(1.9)' }, 2.3)
-        // Heavier than it looked.
-        .to(weights, { y: 60, duration: 0.7, ease: 'power1.out' }, 3.2)
-        .to(weights, { y: 74, duration: 0.3, ease: 'sine.inOut' }, 3.9)
-        .to(weights, { y: -4, duration: 0.8, ease: 'power2.out' }, 4.3)
-        .to(weights, { rotation: 5, transformOrigin: '50% 50%', duration: 0.16, repeat: 7, yoyo: true, ease: 'sine.inOut' }, 4.6);
-      lift(tl, meFront, [120, -120], 3.2, 0.7);
-      lift(tl, meFront, [152, -152], 4.3, 0.8);
-      tl.to(meFront.body, { rotation: 2.5, svgOrigin: '0 0', duration: 0.13, repeat: 9, yoyo: true, ease: 'sine.inOut' }, 4.5);
+      const move = { onUpdate: holdBar };
+      tl.set(press, { y: -8, ...{ held: 0 } }, 0)
+        .set([barFront, barBehind], { opacity: 1 }, 1.6)
+        .to(mePop, { scale: 1, duration: 0.5, ease: 'back.out(1.9)' }, 2.3);
+      // Down for it, then up. Heavier than it looked.
+      tl.to(press, { held: 1, duration: 0.01, ...move }, 3)
+        .to(press, { y: -62, duration: 0.8, ease: 'power1.out', ...move }, 3.05)
+        .to(press, { y: -54, duration: 0.35, ease: 'sine.inOut', ...move }, 3.9)
+        .to(press, { y: -143, duration: 0.8, ease: 'power2.out', ...move }, 4.35)
+        .to(press, { tilt: 5, duration: 0.17, ...move }, 4.9)
+        .to(press, { tilt: -5, duration: 0.17, repeat: 5, yoyo: true, ease: 'sine.inOut', ...move }, 5.07)
+        .to(press, { tilt: 0, duration: 0.3, ...move }, 6.15);
     }],
     [/look like I work out/i, (tl) => {
-      tl.to(weights, { y: 170, rotation: 0, duration: 0.4, ease: 'power2.in' }, 0)
-        .to(weights, { autoAlpha: 0, duration: 0.3 }, 0.6);
-      lift(tl, meFront, [0, 0], 0);
+      tl.set(press, { held: 0 }, 0)
+        .to(press, { y: -8, duration: 0.35, ease: 'power2.in', onUpdate: holdBar }, 0)
+        .to([barFront, barBehind], { opacity: 0, duration: 0.3 }, 0.4)
+        .to(meFront.arms, { rotation: 0, scale: 1, duration: 0.3 }, 0);
       pan(tl, 1360, 0.4);
       blink(tl, 1435, 0.4, 1.5);
       tl.to(marble, { y: -60, duration: 2, ease: 'power2.out' }, 0.8)
@@ -674,8 +801,9 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       tl.to(meFront.body, { rotation: 0, duration: 0.3 }, 0);
       blink(tl, 616, 0.2, 1.6);
       face(tl, false, 0.6);
-      tl.to(circleOfComfort, { opacity: 0, duration: 0.8 }, 0)
-        .to(world, { ...look(STAGE.middle, 0.8, 770), duration: 3.4, ease: 'sine.inOut' }, 0.3);
+      tl.to(world, { ...look(STAGE.middle, 0.8, 770), duration: 3.4, ease: 'sine.inOut' }, 0.3)
+        // And there they are.
+        .to(ghosts.g, { autoAlpha: 0.72, duration: 3, ease: 'sine.inOut' }, 2.8);
     }],
     [/not only do\b/i, (tl) => {
       night = true;
@@ -691,10 +819,11 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
         .to(moon, { y: 0, duration: 2, ease: 'power3.out' }, 2)
         // And the lights come on.
         .set([shade, lights], { autoAlpha: 1 }, on - 0.1)
-        .fromTo(shade, { opacity: 0 }, { opacity: 0.34, duration: 0.12 }, on)
+        .fromTo(shade, { opacity: 0 }, { opacity: 0.22, duration: 0.12 }, on)
         .fromTo(beams, { opacity: 0 }, { opacity: 1, duration: 0.12, stagger: 0.05 }, on)
         .set(all('.number'), { autoAlpha: 1 }, on)
         .to(all('.number'), { y: 0, duration: 1.2, stagger: 0.12, ease: 'back.out(1.2)' }, on + 0.1)
+        .to(ghosts.g, { autoAlpha: 0.94, duration: 0.4 }, on)
         .to(maggie, { autoAlpha: 1, duration: 0.3 }, on + 0.6)
         .to(bike[0].querySelectorAll('.headlight'), { opacity: 0.4, duration: 0.2 }, on + 0.3)
         .to(marks, { opacity: 0.5, duration: 1 }, on);
@@ -702,9 +831,9 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       recolor(tl, all('.boards'), '#8C7BB5', on, 0.3);
       if (still) for (const person of [...winners, ...front]) lift(tl, person, [140, -140], on);
       else {
-        tl.call(() => { party.timeScale(1).play(); }, undefined, on + 0.2)
-          // Last one to start.
-          .call(() => { statueParty.timeScale(1).play(); }, undefined, on + 4.2);
+        strikeUp(tl, on + 0.2, false);
+        // Last one to start.
+        tl.call(() => { statueParty.timeScale(1).play(); }, undefined, on + 4.2);
       }
       arriveInCrowd(tl, 1, on + 3);
     }],
@@ -712,28 +841,13 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       face(tl, true, 0.6);
       tl.to(meSpot, { y: -30, duration: 0.2, repeat: 1, yoyo: true, ease: 'power2.out' }, 0.5);
       if (still) return void lift(tl, meFront, [150, -150], 0.8);
-      const mine = gsap.timeline({ paused: true });
-      loops.push(mine);
-      mine.to(meFront.arms[0], { rotation: 150, duration: 0.4 }, 0).to(meFront.arms[1], { rotation: -150, duration: 0.4 }, 0)
-        .to(meFront.arms[0], { rotation: 116, ...hopping }, 0.4).to(meFront.arms[1], { rotation: -116, ...hopping }, 0.4)
-        .to(meFront.body, { y: -12, ...hopping }, 0).to(meFront.spot, { rotation: 6, svgOrigin: '0 0', ...swinging }, 0);
-      tl.call(() => { mine.play(); }, undefined, 1);
-      quiet.push(mine);
+      tl.call(() => { mine.timeScale(1).play(); }, undefined, 1);
     }],
     [/slow down/i, (tl) => {
-      for (const music of [party, statueParty, ...quiet]) tl.to(music, { timeScale: 0, duration: 2.4, ease: 'sine.out' }, 0);
-      tl.call(() => { for (const music of [party, statueParty, ...quiet]) music.pause(); }, undefined, 2.45);
-      const people = [...winners, ...newFriends, meFront];
+      settle(tl, 0, 2.4, 1.5);
       tl.to(beams, { opacity: 0, duration: 3.4, stagger: 0.12, ease: 'sine.inOut' }, 0.4)
-        .to(shade, { opacity: 0.66, duration: 4, ease: 'sine.inOut' }, 0.6)
-        .to(all('.number'), { y: -260, autoAlpha: 0, duration: 2, stagger: 0.1, ease: 'sine.in' }, 1)
+        .to(shade, { opacity: 0.56, duration: 4, ease: 'sine.inOut' }, 0.6)
         .to(bike[0].querySelectorAll('.headlight'), { opacity: 0, duration: 2 }, 1)
-        // Everyone lets their arms down, and the statue goes back to being a statue.
-        .to(all('.arm'), { rotation: 0, duration: 1.6, ease: 'sine.inOut' }, 2.5)
-        .to([...people.map((person) => person.body), ...everyone.map((person) => person.hop)], { y: 0, rotation: 0, duration: 1.2, ease: 'sine.inOut' }, 2.5)
-        .to([...people.map((person) => person.spot), pi, maggie], { rotation: 0, duration: 1.4, ease: 'sine.inOut' }, 2.5)
-        .to([him.point, him.flex, him.forearm, him.body], { rotation: 0, y: 0, duration: 1.8, ease: 'sine.inOut' }, 2.5)
-        .to(all('.tv-picture, .window'), { opacity: 1, duration: 0.8 }, 2.5)
         // We look up.
         .to(world, { ...look(STAGE.middle, whole, 836), duration: 4.6, ease: 'sine.inOut' }, 2.6)
         .to(crowd, { y: 96, duration: 4.6, ease: 'sine.inOut' }, 2.6);
@@ -742,45 +856,35 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       face(tl, false, 3.4);
     }],
     [/^$/, (tl, finished) => {
-      tl.to(them, { ...center, duration: 5, ease: 'sine.inOut' }, 0)
-        .to(moon, { opacity: 0.55, y: tall ? -215 : 0, duration: 4, ease: 'sine.inOut' }, 0)
+      tl.to(moon, { opacity: 0.55, duration: 4, ease: 'sine.inOut' }, 0)
         .to(all('.tiny'), { opacity: 0.5, duration: 3 }, 0);
       if (!finished && !still) {
         const shows: Array<[at: number, side: number, y: number, size: number]> = [[0.2, -0.5, 250, 300], [1.7, 0.46, 200, 340], [3.1, -0.12, 170, 390], [4.2, -0.66, 200, 280], [4.7, 0.68, 240, 300], [5.9, 0.08, 220, 460]];
         for (const [at, side, y, size] of shows) tl.call(() => fireworks.launch(800 + side * half, tall ? y + 120 : y, size * (tall ? 0.62 : 1)), undefined, at);
+        // And one more.
+        tl.call(() => fireworks.spell(800, tall ? 380 : 270, year()), undefined, 7.2);
       }
-      // The last sparks fade, and a few stars turn out to belong together.
-      const tie = 8.4;
-      tl.to(them.querySelectorAll('.star-dot'), { opacity: 1, duration: 1.5 }, tie - 1)
-        .to(them.querySelectorAll('.thread.him'), { attr: { 'stroke-dashoffset': 0 }, duration: 1.7, stagger: 0.3, ease: 'sine.inOut' }, tie)
-        .to(them.querySelectorAll('.glasses'), { opacity: 0.85, duration: 1 }, tie + 2.2)
-        .to(them.querySelectorAll('.thread.her'), { attr: { 'stroke-dashoffset': 0 }, duration: 1.3, stagger: 0.35, ease: 'sine.inOut' }, tie + 2)
-        // One slow blink.
-        .to(them.querySelectorAll('.hers'), { scaleY: 0.08, transformOrigin: '50% 50%', duration: 0.55, ease: 'sine.inOut' }, tie + 4.4)
-        .to(them.querySelectorAll('.hers'), { scaleY: 1, duration: 0.75, ease: 'sine.inOut' }, tie + 5.2);
     }],
     [/proactive kindness/i, (tl) => {
-      tl.to(them, { ...corner, duration: 3.4, ease: 'sine.inOut' }, 0)
-        .to(world, { ...look(STAGE.middle, whole, tall ? 648 : 690), duration: 3.4, ease: 'sine.inOut' }, 0)
-        .to(crowd, { y: 0, duration: 3.4, ease: 'sine.inOut' }, 0)
-        .to(moon, { opacity: 1, y: 0, duration: 3, ease: 'sine.inOut' }, 0.4)
-        .to(warm, { opacity: 0.5, duration: 3, stagger: 0.2, ease: 'sine.inOut' }, 1)
-        .to(shade, { opacity: 0.44, duration: 3 }, 1);
+      tl.to(world, { ...look(STAGE.middle, whole, 648), duration: 3, ease: 'sine.inOut' }, 0)
+        .to(crowd, { y: 0, duration: 3, ease: 'sine.inOut' }, 0)
+        .to(moon, { opacity: 1, duration: 2 }, 0.4)
+        // Lights back on, and everybody's off again.
+        .to(shade, { opacity: 0.22, duration: 0.3 }, 2.2)
+        .to(beams, { opacity: 1, duration: 0.15, stagger: 0.05 }, 2.2)
+        .to(bike[0].querySelectorAll('.headlight'), { opacity: 0.4, duration: 0.3 }, 2.4);
+      recolor(tl, [cloth], '#4B3A86', 2.2, 0.4);
+      recolor(tl, all('.boards'), '#8C7BB5', 2.2, 0.4);
       face(tl, true, 1.6);
+      strikeUp(tl, 2.4, true);
       // "Strangers as well": there's room, come on in.
-      const wave = front[4].arms[1];
-      tl.to(wave, { rotation: -150, duration: 0.5, ease: 'back.out(1.5)' }, 4.2)
-        .to(wave, { rotation: -112, duration: 0.26, repeat: 7, yoyo: true, ease: 'sine.inOut' }, 4.7)
-        .to(wave, { rotation: 0, duration: 0.7 }, 7);
       arriveInCrowd(tl, 2, 4.4);
     }],
-    [/grateful for their/i, (tl) => {
-      tl.to(glows, { autoAlpha: 1, duration: 0.9, stagger: { each: 0.09, from: 'random' }, ease: 'sine.out' }, 0.5);
-      if (!still) loops.push(gsap.fromTo(glows, { x: -7 }, { x: 7, duration: 2.1, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
-    }],
-    [/thankful for you/i, (tl) => {
-      tl.to(glows, { autoAlpha: 0, duration: 1 }, 0)
-        .to(shade, { opacity: 0.3, duration: 2 }, 0.4)
+    [/thankful for you/i, (tl, finished) => {
+      settle(tl, 0, 0.7, 0.7);
+      tl.to(beams, { opacity: 0, duration: 1.4, ease: 'sine.inOut' }, 0.7)
+        .to(bike[0].querySelectorAll('.headlight'), { opacity: 0, duration: 1.4 }, 0.7)
+        .to(shade, { opacity: 0.22, duration: 2 }, 0.4)
         .to(warm, { opacity: 0.75, duration: 2 }, 0.4);
       // Everyone turns around.
       everyone.forEach((person, i) => {
@@ -792,21 +896,28 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       });
       // Except for one spot, right up front. That one's yours.
       tl.to(forYou, { opacity: 0.95, duration: 1.8, ease: 'sine.inOut' }, 3.4);
-      for (const person of [...winners, meFront]) lift(tl, person, [0, -148], 3.2, 0.6);
+      // Just me, waving.
+      lift(tl, meFront, [0, -150], 3, 0.9);
+      if (!still) loops.push(gsap.fromTo(meFront.arms[1], { rotation: -150 }, { rotation: -122, duration: 1.15, delay: finished ? 0 : 4, repeat: -1, yoyo: true, ease: 'sine.inOut', immediateRender: false }));
     }],
     [/thanks for being here/i, (tl) => {
       tl.to(warm, { opacity: 0, duration: 1.8, stagger: 0.15 }, 0)
-        .to([...glows, forYou], { autoAlpha: 0, duration: 1.2 }, 0)
+        .to(forYou, { autoAlpha: 0, duration: 1.2 }, 0)
         .to(shade, { opacity: 0.86, duration: 2 }, 0.3)
         .to(rig, { opacity: 0.3, duration: 2 }, 0.6)
         .to(everyone.map((person) => person.spot), { y: 420, duration: 1.6, stagger: 0.025, ease: 'sine.in' }, 0.2)
         .to(mePop, { scale: 0, duration: 0.35, ease: 'back.in(1.8)' }, 1)
         .to(pi, { scale: 0, duration: 0.35, ease: 'back.in(1.8)' }, 1)
-        .set(crowd, { autoAlpha: 0 }, 3)
+        .set(crowd, { autoAlpha: 0 }, 2.6)
+        // Too dark to see it sparkle now.
+        .set(numbers.querySelectorAll('.shine'), { visibility: 'hidden' }, 0)
         .to(world, { ...look(822, 1.15, 604), duration: 3.2, ease: 'sine.inOut' }, 1)
         .set(edge, { autoAlpha: 1 }, 1.8)
         .from(edge, { y: 260, duration: 1.4, ease: 'back.out(1)' }, 1.8)
         .to(all('.tiny'), { opacity: 0.9, duration: 2 }, 1);
+      // The last things to come down: real signs, that go real places.
+      const signs = document.querySelectorAll('.closing .hung');
+      tl.fromTo(signs, { y: () => -window.innerHeight }, { y: 0, duration: 1.5, stagger: 0.13, ease: 'back.out(.9)' }, 2);
     }],
   ];
 

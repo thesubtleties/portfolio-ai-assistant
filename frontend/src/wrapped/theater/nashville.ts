@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { direct, recolor, sway, type Act } from './direct';
 import { taco } from './food';
 import { between, circle, el, group, hang, mix, random, reseed } from './paper';
+import { scooterRider } from './people';
 import { bar, blob, box, card, cloud, rider, small, tree, wheel } from './props';
 import type { SceneFactory } from './scene';
 
@@ -50,12 +51,8 @@ export function scooter(g: Element): void {
   wheel(g, -62, -13, 14, TIRE, '#C9BBAA');
   wheel(g, 66, -13, 14, TIRE, '#C9BBAA');
   small(bar([64, -18], [46, -128], 8), '#E9DFCF', g);
-  small(box(-46, -122, 24, 42, 8), '#D9893F', g);
-  rider(g, {
-    hip: [-10, -84], neck: [2, -132], hand: [44, -126], knee: [2, -52], foot: [-8, -26],
-    shirt: '#3E7C82', pants: '#2C3A55', helmet: '#F0C25E',
-  });
   small(bar([50, -130], [34, -130], 8), TIRE, g);
+  scooterRider(g);
 }
 
 export function squirrel(g: Element): void {

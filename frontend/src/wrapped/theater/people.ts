@@ -85,6 +85,32 @@ export function sleeper(parent: Element, x: number, y: number, scale: number): v
   el('path', { d: 'M-16-27Q-12-23-8-27M8-27Q12-23 16-27', class: 'lids', stroke: LINE, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, g);
 }
 
+/** Steven standing on the scooter, heading right. (0, 0) is the ground between its wheels. */
+export function scooterRider(g: Element): void {
+  const { skin, shirt, pants } = LOOKS.steven;
+  const sleeve = mix(shirt, '#ffffff', 0.12);
+  // The backpack: a roomy main part, a front pocket, a handle and a water bottle.
+  const pack = group(g, 'backpack', 'translate(-14 -108) rotate(12)');
+  el('path', { d: 'M-16-33C-18-44-4-44-5-33', stroke: '#1C1D22', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, pack);
+  small('M4-34C-14-37-29-32-31-16L-33 20C-33 28-28 31-20 31H4Z', '#3A3C45', pack);
+  small('M-22-4C-34-5-40 0-40 8V20C-40 27-36 30-29 30H-20Z', '#565A65', pack);
+  el('path', { d: 'M-27-19C-20-26-10-28 1-27M-37 7C-33 3-28 2-23 3', stroke: '#8B8F99', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, pack);
+  small('M-15 3H-4V25H-15Z', '#7F97A3', pack);
+  small('M-19 13H0V30H-19Z', '#565A65', pack);
+
+  small(bar([-9, -82], [-14, -30], 17), mix(pants, '#000000', 0.18), g);
+  small(bar([-16, -26], [-4, -26], 10), '#2A2226', g);
+  small(bar([-6, -82], [6, -54], 18), pants, g);
+  small(bar([6, -54], [4, -30], 16), pants, g);
+  small(bar([4, -26], [17, -26], 10), '#2A2226', g);
+  small('M-22-78C-26-104-20-130-8-138H12C20-126 18-98 12-78Z', shirt, g);
+  bust(group(g, 'head', 'translate(5 -143) rotate(4) scale(.74)'), 'steven');
+  el('path', { d: 'M-9-135C4-130 8-112-4-96L-17-90', stroke: '#1C1D22', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }, g); // strap
+  small(bar([3, -124], [21, -108], 13), sleeve, g);
+  small(bar([21, -108], [41, -124], 12), sleeve, g);
+  small(circle(44, -127, 6), skin, g);
+}
+
 /** At a laptop, seen through a window. (x, y) is the middle of the sill. */
 export function atLaptop(parent: Element, x: number, y: number, scale: number, smiling = false): void {
   const g = group(parent, '', `translate(${x} ${y}) scale(${scale})`);

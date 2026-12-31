@@ -6,6 +6,7 @@ import { nashville } from './nashville';
 import { opening } from './opening';
 import { phoenix } from './phoenix';
 import { el, group, paintGrain } from './paper';
+import { trolley } from './trolley';
 import type { Page, Scene, SceneFactory, View } from './scene';
 
 /**
@@ -20,6 +21,7 @@ const SETS: Record<string, SceneFactory> = {
   'pink skies': hill,
   parachute: mocha,
   'chant/home': phoenix,
+  'chant/people': trolley,
 };
 
 export interface Theater {

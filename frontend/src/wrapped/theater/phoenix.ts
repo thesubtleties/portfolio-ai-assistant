@@ -19,7 +19,7 @@ const PASSENGERS: Array<Stranger | 'pi'> = [
 ];
 
 /** Facing left, because Phoenix is west. About 660 wide. */
-function plane(g: Element, id: string): void {
+export function plane(g: Element, id: string): void {
   small('M214-46L300-164H350L326-44Z', '#2F8078', g);
   card('M-326 4C-330-34-286-64-216-72H250C300-70 340-56 344-34C346-14 300 26 214 32H-216C-286 32-322 26-326 4Z', '#F6F3EC', g, { step: 12, wobble: 0.6 });
   small('M-322 12C-296 30-240 32-216 32H214C262 30 300 16 322 0H-322Z', '#DDE2E2', g);

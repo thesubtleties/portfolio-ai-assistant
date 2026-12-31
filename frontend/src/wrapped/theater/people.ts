@@ -131,15 +131,59 @@ export interface Stranger {
   hair: string;
   shirt: string;
   long?: boolean;
+  /** Facing away. */
+  away?: boolean;
 }
 
 /** Someone made up. The chin is at (0, 0). */
-export function stranger(parent: Element, { skin, hair, shirt, long }: Stranger, x: number, y: number, scale: number): void {
+export function stranger(parent: Element, { skin, hair, shirt, long, away }: Stranger, x: number, y: number, scale: number): void {
   const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'stranger');
   if (long) small('M-36 16C-42-20-38-64 0-66C38-64 42-20 36 16Z', hair, g);
   small('M-34 34C-34 10-20 4 0 4S34 10 34 34Z', shirt, g);
   small('M-27-32C-27-54-16-60 0-60S27-54 27-32C27-10 14 3 0 3S-27-10-27-32Z', skin, g);
+  if (away) {
+    small(long ? 'M-31 12C-38-24-34-68 0-69C34-68 38-24 31 12Z' : 'M-29-30C-32-58-20-69 0-69S32-58 29-30C28-12 14-6 0-6S-28-12-29-30Z', hair, g);
+    return;
+  }
   small(long ? 'M-29-26C-34-54-18-68 2-68C26-66 34-46 29-24C26-42 14-50 2-54C-10-48-22-42-29-26Z' : 'M-29-32C-33-56-20-69 0-69S33-56 29-32C26-46 18-51 0-51S-26-46-29-32Z', hair, g);
   for (const eye of [-11, 11]) el('path', { d: circle(eye, -28, 2.6), fill: LINE }, g);
   el('path', { d: 'M-8-11Q0-3 8-11', stroke: LINE, 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, g);
+}
+
+type Hand = [x: number, y: number];
+
+/**
+ * A whole person, facing you, about 178 tall with their feet at (x, y). Hands
+ * are measured from the feet, so people can hold on to each other.
+ */
+export function figure(
+  parent: Element, look: Stranger | 'steven', x: number, y: number, scale: number,
+  hands: [left: Hand, right: Hand] = [[-34, -52], [34, -52]]
+): SVGGElement {
+  const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'figure');
+  const { skin, shirt } = look === 'steven' ? LOOKS.steven : look;
+  const pants = look === 'steven' ? LOOKS.steven.pants : mix(shirt, '#26304A', 0.72);
+  for (const side of [-1, 1]) {
+    small(bar([side * 11, -52], [side * 13, -8], 18), pants, g);
+    small(bar([side * 11, -4], [side * 19, -4], 10), '#2A2226', g);
+  }
+  small('M-25-46C-29-74-28-100-17-108H17C28-100 29-74 25-46Z', shirt, g);
+  hands.forEach(([hx, hy], i) => {
+    const side = i === 0 ? -1 : 1;
+    small(bar([side * 21, -99], [hx, hy], 12), mix(shirt, '#ffffff', 0.12), g);
+    small(circle(hx, hy, 6.5), skin, g);
+  });
+  const head = group(g, '', 'translate(0 -112) scale(.92)');
+  if (look === 'steven') bust(head, 'steven');
+  else stranger(head, look, 0, 0, 1);
+  return g;
+}
+
+/** Head and shoulders, for riding along behind something. */
+export function passenger(parent: Element, look: Stranger | 'steven', x: number, y: number, scale: number): SVGGElement {
+  const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'passenger');
+  small('M-30 70V20C-28 8-14 4 0 4S28 8 30 20V70Z', look === 'steven' ? LOOKS.steven.shirt : look.shirt, g);
+  if (look === 'steven') bust(g, 'steven');
+  else stranger(g, look, 0, 0, 1);
+  return g;
 }

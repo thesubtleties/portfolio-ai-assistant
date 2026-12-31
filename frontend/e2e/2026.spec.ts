@@ -534,3 +534,23 @@ test('the Phoenix trip ends up back in Nashville', async ({ page }) => {
   await expect.poll(() => inView('.room')).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('the tour loses two people in the rain and keeps the rest', async ({ page }) => {
+  const rain = about(/hurt you/i);
+  const lifted = about(/count on/i);
+  test.skip(!rain || !lifted || rain.song !== 'chant', 'story.md has no such pages right now');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const shown = (selector: string) =>
+    page.locator(`.theater ${selector}`).evaluateAll((els) => els.filter((el) => getComputedStyle(el).visibility === 'visible').length);
+  await page.goto(`/2026#${rain!.id}`);
+  await at(page, rain!.id);
+  await expect.poll(() => shown('.riders .passenger')).toBe(6);
+  await expect.poll(() => shown('.shelter')).toBe(1);
+  await page.goto('about:blank');
+  await page.goto(`/2026#${lifted!.id}`);
+  await at(page, lifted!.id);
+  expect(await shown('.riders .passenger')).toBe(0);
+  expect(await shown('.flyer')).toBe(6);
+  expect(errors).toEqual([]);
+});

@@ -16,6 +16,6 @@ export const parseLine = (line: string): Word[] =>
   });
 
 export const plainText = (line: string): string =>
-  parseLine(line)
+  parseLine(line.replace(/^_([^_]+)_$/, '$1'))
     .map((word) => word.text)
     .join(' ');

@@ -1,3 +1,4 @@
+import { cannotWrite, isHandwritten } from './handwriting';
 import { COLORS, lookFor, type Look } from './look';
 import { songs } from './songs';
 
@@ -93,7 +94,12 @@ export function parseStory(text: string): Moment[] {
     if (/^\(just color\)$/i.test(line)) page.blank = true;
     else if (/^\(beat\)$/i.test(line)) page.held++;
     else {
-      page.lines.push(tidy(line));
+      const text = tidy(line);
+      const missing = isHandwritten(text) ? cannotWrite(text.slice(1, -1)) : '';
+      if (missing) {
+        throw new Error(`story.md line ${number}: I haven't drawn these letters by hand yet: ${missing}. Ask Claude to add them.`);
+      }
+      page.lines.push(text);
       page.beats.push(page.held);
       page.held = 0;
     }

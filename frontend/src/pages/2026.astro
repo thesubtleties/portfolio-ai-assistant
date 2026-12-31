@@ -1,5 +1,6 @@
 ---
 import StoryLayout from '../layouts/StoryLayout.astro';
+import { isHandwritten, write } from '../wrapped/handwriting';
 import { INK } from '../wrapped/look';
 import { story } from '../wrapped/story';
 import { parseLine, plainText } from '../wrapped/text';
@@ -40,8 +41,19 @@ const links = [
               return (
                 <Tag class="line" data-beats={moment.beats[i]}>
                   <span class="sr-only">{plainText(line)}</span>
+                  {isHandwritten(line) && (
+                    <span class="handwriting" aria-hidden="true">
+                      {write(line.slice(1, -1)).map((part) => (
+                        <svg viewBox={`-8 -104 ${part.width + 10} 146`} style={`--width:${part.width + 10}`}>
+                          {part.strokes.map((stroke) => (
+                            <path d={stroke.d} transform={stroke.transform} pathLength="1" />
+                          ))}
+                        </svg>
+                      ))}
+                    </span>
+                  )}
                   <span aria-hidden="true">
-                    {parseLine(line).map((word) => (
+                    {!isHandwritten(line) && parseLine(line).map((word) => (
                       <>
                         <span class:list={['word', { accent: word.accent, vanish: word.vanish }]}>
                           {word.text}

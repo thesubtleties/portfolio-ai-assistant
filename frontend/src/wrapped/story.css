@@ -322,3 +322,30 @@ button:focus-visible {
 .playing .on-stage .line {
   font-size: clamp(1.2rem, min(6.3vw, 5.4vh), 2.6rem);
 }
+
+/* Written by hand, one stroke at a time. */
+.handwriting {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35em 0.5em;
+  padding-top: 0.15em;
+}
+
+.handwriting svg {
+  --size: 0.0092em;
+  width: calc(var(--width) * var(--size));
+  height: calc(146 * var(--size));
+  overflow: visible;
+  fill: none;
+  stroke: #ffd395;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 760px) {
+  .handwriting svg {
+    --size: 0.0112em;
+  }
+}

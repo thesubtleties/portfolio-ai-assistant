@@ -50,9 +50,18 @@ export const hill: SceneFactory = (stage, { half, tall }) => {
 
   card('M-80 700C200 640 420 690 700 680S1200 610 1680 690V960H-80Z', '#8E4A60', ground('far'), { step: 18 });
   card('M-80 850C260 800 520 742 800 742S1340 800 1680 850V960H-80Z', '#3B2440', ground('near'), { step: 18 });
+  // The light from his screen, on the hill behind and then on everything near it.
+  const defs = el('defs', {}, stage);
+  const warm = el('radialGradient', { id: 'screen-light' }, defs);
+  for (const [offset, alpha] of [[0, 1], [0.45, 0.45], [1, 0]]) el('stop', { offset, 'stop-color': '#FFC46E', 'stop-opacity': alpha }, warm);
+  const light = (opacity: string, cx: number, cy: number, rx: number, ry: number) =>
+    el('ellipse', { cx, cy, rx, ry, fill: 'url(#screen-light)', opacity: 0, class: `light ${opacity}` }, group(stage, 'ground'));
+  light('behind', 760, 660, 330, 220);
+
   tree(ground('shade'), 1024, 774, 1.75, 'round', '#35503F');
   computer(ground('desk', 'translate(808 672) scale(.86)'));
   chair(ground('chair', 'translate(664 766) scale(.92)'));
+  light('over', 726, 668, 210, 150);
 
   gsap.set(all('.star'), { y: -1300 });
   gsap.set(all('.sway > path:first-child'), { opacity: 0.45 });
@@ -79,8 +88,17 @@ export const hill: SceneFactory = (stage, { half, tall }) => {
       recolor(tl, all('.sweater'), '#5E2634', 1.5, 5);
     }],
     [/forever be grateful/i, (tl) => {
-      tl.to(all('.star'), { y: 0, duration: 3.4, stagger: 0.4, ease: 'power3.out' }, 1)
-        .to(all('.glow'), { opacity: 0.62, duration: 4, ease: 'sine.inOut' }, 2);
+      // The stars come down and it all goes still. Then his screen lights up his
+      // chair, just before the dates are written.
+      const lit = 6;
+      tl.to(all('.star'), { y: 0, duration: 2.8, stagger: 0.28, ease: 'power3.out' }, 0.8)
+        .to(all('.glow'), { opacity: 0.86, duration: 3.2, ease: 'sine.inOut' }, lit)
+        .to(all('.light.behind'), { opacity: 0.5, duration: 3.4, ease: 'sine.inOut' }, lit)
+        .to(all('.light.over'), { opacity: 0.3, duration: 3.4, ease: 'sine.inOut' }, lit);
+      recolor(tl, all('.sweater'), '#9A3436', lit, 3.4);
+      recolor(tl, all('.far'), '#18233A', lit, 3.4);
+      recolor(tl, all('.near'), '#0A101B', lit, 3.4);
+      recolor(tl, all('.shade'), '#18272B', lit, 3.4);
     }],
   ];
 

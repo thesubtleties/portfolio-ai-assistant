@@ -464,3 +464,19 @@ test('the hill ends with stars out and his screen still on', async ({ page }) =>
   expect(tops.length).toBeGreaterThan(4);
   for (const top of tops) expect(top).toBeGreaterThan(words.y + words.height);
 });
+
+test('handwriting is hidden, then written, and reads as normal text', async ({ page }) => {
+  const line = story.flatMap((m) => m.lines.map((text) => ({ id: m.id, text }))).find(({ text }) => /^_.+_$/.test(text));
+  test.skip(!line, 'story.md has no _handwriting_ right now');
+  await page.goto(`/2026#${line!.id}`);
+  const strokes = page.locator(`[data-id="${line!.id}"] .handwriting path`);
+  await expect(strokes.last()).toHaveCSS('opacity', '0');
+  await at(page, line!.id);
+  await expect(strokes.last()).toHaveCSS('opacity', '1');
+  await expect(strokes.last()).toHaveCSS('stroke-dashoffset', '0px');
+  await expect(page.locator(`[data-id="${line!.id}"] .sr-only`).last()).toHaveText(line!.text.slice(1, -1));
+  const tops = await page
+    .locator(`[data-id="${line!.id}"] .handwriting svg`)
+    .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});

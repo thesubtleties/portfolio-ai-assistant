@@ -194,8 +194,8 @@ export function computer(parent: Element): void {
   small(box(-72, -146, 128, 104, 12), '#E4D6BC', parent);
   el('path', { d: box(-58, -133, 100, 74, 12), fill: '#22303A' }, parent);
   el('path', { d: box(-58, -133, 100, 74, 12), fill: '#F3B768', opacity: 0.12, class: 'glow' }, parent);
-  el('path', { d: 'M-46-116L-38-109L-46-102', stroke: '#FFD48A', 'stroke-width': 4, fill: 'none' }, parent);
-  el('path', { d: box(-32, -116, 10, 15), fill: '#FFD48A', class: 'cursor' }, parent);
+  el('path', { d: 'M-46-116L-38-109L-46-102', stroke: '#FFF1D0', 'stroke-width': 4, fill: 'none' }, parent);
+  el('path', { d: box(-32, -116, 10, 15), fill: '#FFF1D0', class: 'cursor' }, parent);
   small(bar([76, -12], [104, -12], 9), '#D8C9AE', parent);
 }
 

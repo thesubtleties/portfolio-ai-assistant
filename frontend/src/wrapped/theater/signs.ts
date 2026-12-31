@@ -1,8 +1,8 @@
 import { ICONS } from '../credits';
 import { catHead } from './cats';
 import { TV_LETTERS } from './logo';
-import { circle, cut, el, group, star } from './paper';
-import { bar, box, card, small } from './props';
+import { circle, cut, el, group, shadow, star } from './paper';
+import { bar, blob, box, card, small } from './props';
 
 // The signs on the last page are real links, so they live in the page itself.
 // These cut them out of the same paper as everything else.
@@ -64,7 +64,35 @@ const SONGS: Record<string, (g: Element) => void> = {
   },
 };
 
+/** The music note in the corner: gold when there's sound, pale and crossed out when there isn't. */
+function soundSign(button: HTMLElement): void {
+  const svg = el('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' });
+  const pieces = ['M24 13L51 7V17L24 23Z', bar([26, 18], [26, 45], 5), bar([49, 12], [49, 40], 5), blob(19, 46, 9.5, 7), blob(42, 41, 9.5, 7)];
+  const note = (g: Element, color: string, dark: string) => {
+    // A cream border, so it shows up on any page.
+    const whole = pieces.join('');
+    shadow(whole, g, 0.42, '#160a18');
+    el('path', { d: whole, fill: '#FFFAEC', stroke: '#FFFAEC', 'stroke-width': 7, 'stroke-linejoin': 'round' }, g);
+    pieces.forEach((piece, i) => el('path', { d: cut(piece, 4, 0.3), fill: i ? color : dark }, g));
+  };
+  note(group(svg, 'note on'), '#E8A33D', '#D98A2B');
+  const off = group(svg, 'off');
+  const disc = cut(circle(32, 32, 28), 5, 0.4);
+  shadow(disc, off, 0.42, '#160a18');
+  el('path', { d: disc, fill: '#FFFAEC' }, off);
+  const quiet = group(off, '', 'translate(9.5 11.5) scale(.66)');
+  pieces.forEach((piece, i) => el('path', { d: cut(piece, 4, 0.3), fill: i ? '#B3A5BC' : '#A294AD' }, quiet));
+  const ring = group(off, 'ring');
+  el('path', { d: 'M15.5 15.5L48.5 48.5', fill: 'none', stroke: '#FFFAEC', 'stroke-width': 8.6 }, ring);
+  el('path', { d: `${cut(circle(32, 32, 23.5), 5, 0.35)}M15.5 15.5L48.5 48.5`, fill: 'none', stroke: '#E9A19B', 'stroke-width': 4.8, 'stroke-linejoin': 'round' }, ring);
+  button.replaceChildren(svg);
+  button.dataset.cut = '';
+}
+
 export function cutSigns(root: HTMLElement): void {
+  const sound = root.querySelector<HTMLElement>('[data-sound]');
+  if (sound) soundSign(sound);
+
   root.querySelectorAll<SVGElement>('svg[data-sign]').forEach((svg) => {
     svg.replaceChildren();
     svg.setAttribute('viewBox', '0 0 120 120');

@@ -4,6 +4,7 @@ import {
   addGlitter, between, circle, cut, el, fan, glitter, group, hang, mix, paper, random, reseed, shadow, star,
 } from './paper';
 import type { SceneFactory } from './scene';
+import { printTicket } from './ticket';
 
 type Decoration = [kind: 'fan' | 'star', side: number, y: number, size: number, glitter: 'gold' | 'silver'];
 
@@ -31,6 +32,7 @@ const FAN_PAPER: Record<'gold' | 'silver', [string, string]> = {
 export const opening: SceneFactory = (stage, { half, tall }, ticket) => {
   reseed(5);
   addGlitter(stage);
+  const stopWatching = printTicket(ticket);
   const loops: gsap.core.Animation[] = [];
   let intro: gsap.core.Timeline | null = null;
 
@@ -164,6 +166,7 @@ export const opening: SceneFactory = (stage, { half, tall }, ticket) => {
   };
 
   const stop = () => {
+    stopWatching();
     intro?.kill();
     loops.splice(0).forEach((loop) => loop.kill());
   };
@@ -172,6 +175,7 @@ export const opening: SceneFactory = (stage, { half, tall }, ticket) => {
     enter(finished) {
       gsap.killTweensOf(ticket); // it may still be falling from last time
       gsap.set(ticket, { clearProps: 'transform' });
+      gsap.set(ticket, { rotation: -1.3 }); // nobody puts a ticket down perfectly straight
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!calm) comeAlive();
       if (finished) {

@@ -121,6 +121,12 @@ test('starting with sound loads the first song, and missing songs break nothing'
   expect(errors).toEqual([]);
 });
 
+test('there is no way to wander off until the end', async ({ page }) => {
+  await page.goto(`/2026#${third.id}`);
+  await at(page, third.id);
+  await expect(page.getByRole('link')).toHaveCount(0);
+});
+
 test('sound can be turned on part way through', async ({ page }) => {
   const later = story.find((m) => m.song && m.song !== story[0].song)!;
   await withoutSongs(page);
@@ -220,7 +226,7 @@ test('text is a comfortable size on a phone', async ({ page }) => {
   expect(size).toBeGreaterThanOrEqual(24);
 });
 
-test('the back link stays readable after quick steps', async ({ page }) => {
+test('the arrows stay readable after quick steps', async ({ page }) => {
   // Two quick steps back, where the text flips between dark and light.
   const start = story.findIndex(
     (m, i) => i > 1 && m.ink !== story[i - 1].ink && story[i - 1].bg === story[i - 2].bg
@@ -233,7 +239,7 @@ test('the back link stays readable after quick steps', async ({ page }) => {
   await page.waitForTimeout(400);
   await page.keyboard.press('ArrowUp');
   await at(page, target.id);
-  await expect(page.locator('.back')).toHaveCSS('color', rgb(INK[target.ink]));
+  await expect(page.locator('[data-next]')).toHaveCSS('color', rgb(INK[target.ink]));
 });
 
 test('buttons move forward and back without any scrolling', async ({ page }) => {

@@ -239,6 +239,14 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   const marks = group(world, 'marks');
   for (const [x, y, color] of [[480, 868, '#C4564A'], [1010, 872, '#4A6FA0'], [1300, 866, '#D9A441'], [250, 878, '#4F7F6B'], [1650, 870, '#C4564A'], [700, 878, '#D9A441']] as const) tape(marks, x, y, color);
 
+  // What's left playing on the big screen once everyone has gone home.
+  const screenSky = group(world, 'screen-sky');
+  const farStars = Array.from({ length: 58 }, () => {
+    const g = group(group(screenSky, '', `translate(${between(-270, 1930)} ${between(190, 690)})`), 'far-star');
+    el('path', { d: star(between(3.4, 7.4), 0.36, 4), fill: '#FFF6DC' }, g);
+    return g;
+  });
+
   // The two of them.
   const ghosts = projection(world);
 
@@ -402,7 +410,6 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
     return beam;
   });
 
-  const overhead = group(stage, 'overhead');
   // Sitting on the edge of it, at the very end.
   const edge = group(world, 'edge');
   const lamp = el('radialGradient', { id: 'last-light' }, defs);
@@ -504,7 +511,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   holdBar();
   gsap.set(brolly, { autoAlpha: 0 });
   gsap.set(brolly.querySelectorAll('.canopy'), { svgOrigin: '0 0', scaleX: 0.1 });
-  gsap.set([ghosts.dick, ghosts.mocha], { autoAlpha: 0 });
+  gsap.set([ghosts.dick, ghosts.mocha, screenSky], { autoAlpha: 0 });
   gsap.set([...everyone.map((person) => person.front)], { autoAlpha: 0 });
   gsap.set(everyone.map((person) => person.turn), { svgOrigin: '0 0' });
   gsap.set([...all('.arm'), ghosts.dick, ghosts.mocha, him.point, him.flex, him.forearm, him.body, ...blades, ...all('.beam')], { svgOrigin: '0 0', rotation: 0 });
@@ -653,15 +660,17 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
   for (const [offset, alpha] of [[0, 1], [0.12, 0.7], [1, 0]]) el('stop', { offset, 'stop-color': '#FFF6DC', 'stop-opacity': alpha }, streak);
   const passBy = (again: boolean) => {
     if (night) {
-      // Behind the stage while there's sky to see, and across the big screen at the end.
-      const path = group(ending ? overhead : sky, '', `translate(${800 + between(-0.95, 0.35) * half} ${between(20, tall ? 330 : 120)}) rotate(${between(17, 27)})`);
+      // Up in the real sky during the show, and on the big screen at the end.
+      const path = ending
+        ? group(screenSky, '', `translate(${822 + (between(-0.95, 0.35) * reach) / 1.15} ${between(tall ? 200 : 268, 440)}) rotate(${between(17, 27)})`)
+        : group(sky, '', `translate(${800 + between(-0.95, 0.35) * half} ${between(20, tall ? 330 : 120)}) rotate(${between(17, 27)})`);
       const shot = group(path, 'shooting-star');
       el('path', { d: 'M0-1.7L-190 0L0 1.7Q3 0 0-1.7Z', fill: 'url(#streak)' }, shot);
       el('path', { d: circle(-1, 0, 2.5), fill: '#FFFDF2' }, shot);
       const far = between(420, 640);
       loops.push(gsap.timeline({ onComplete: () => path.remove() })
         .fromTo(shot, { x: 0, opacity: 0 }, { x: far, duration: far / 520, ease: 'sine.in' }, 0)
-        .to(shot, { opacity: ending ? 0.75 : 0.95, duration: 0.25 }, 0)
+        .to(shot, { opacity: 0.95, duration: 0.25 }, 0)
         .to(shot, { opacity: 0, duration: 0.4 }, far / 520 - 0.4));
       // Sometimes it has company.
       if (again && random() < 0.28) loops.push(gsap.delayedCall(between(0.25, 0.9), passBy, [false]));
@@ -961,7 +970,7 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
       ending = true;
       tl.to(beams, { opacity: 0, duration: 1.4, stagger: 0.08 }, 0)
         .to(forYou, { autoAlpha: 0, duration: 1.2 }, 0)
-        .to(shade, { opacity: 0.86, duration: 2 }, 0.3)
+        .to(shade, { opacity: 0.68, duration: 2 }, 0.3)
         .to(rig, { opacity: 0.3, duration: 2 }, 0.6)
         .to(everyone.map((person) => person.spot), { y: 420, duration: 1.6, stagger: 0.025, ease: 'sine.in' }, 0.2)
         .to(mePop, { scale: 0, duration: 0.35, ease: 'back.in(1.8)' }, 1)
@@ -973,6 +982,13 @@ export const finale: SceneFactory = (stage, { half, tall }): Scene => {
         .set(edge, { autoAlpha: 1 }, 1.8)
         .from(edge, { y: 260, duration: 1.4, ease: 'back.out(1)' }, 1.8)
         .to(all('.tiny'), { opacity: 0.9, duration: 2 }, 1);
+      // The screen goes to a night sky, and stays on.
+      recolor(tl, [cloth], '#121A33', 0.6, 2.4);
+      recolor(tl, all('.boards'), '#2C2A48', 0.4, 2);
+      tl.to(screenSky, { autoAlpha: 1, duration: 2.6, ease: 'sine.inOut' }, 2)
+        .to([ghosts.dick, ghosts.mocha], { opacity: 0.6, duration: 2.4, ease: 'sine.inOut' }, 0.6)
+        .to([numbers], { opacity: 0.5, duration: 2 }, 0.4);
+      if (!still) loops.push(gsap.to(farStars, { opacity: 0.25, duration: 2.3, repeat: -1, yoyo: true, stagger: { each: 0.31, from: 'random' }, ease: 'sine.inOut' }));
       // The last things to come down: real signs, that go real places.
       const signs = document.querySelectorAll('.closing .hung');
       tl.fromTo(signs, { y: () => -window.innerHeight }, { y: 0, duration: 1.5, stagger: 0.13, ease: 'back.out(.9)' }, 2);

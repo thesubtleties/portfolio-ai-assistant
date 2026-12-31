@@ -15,7 +15,7 @@ export const COLORS: Record<string, Look> = {
   gray: { bg: '#C9C6C1', ink: 'dark', accent: '#2C3E50' },
   slate: { bg: '#405165', ink: 'light', accent: '#F2C879' },
   blue: { bg: '#3A6491', ink: 'light', accent: '#F2C879' },
-  black: { bg: '#18161B', ink: 'light', accent: '#E3B565' },
+  black: { bg: '#18161B', ink: 'light', accent: '#9CCB85' },
   navy: { bg: '#141D2E', ink: 'light', accent: '#F0B7B0' },
   berry: { bg: '#6E2A4A', ink: 'light', accent: '#F2A65A' },
   ember: { bg: '#9C3F1E', ink: 'light', accent: '#FFD9A0' },

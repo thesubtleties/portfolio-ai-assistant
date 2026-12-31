@@ -36,6 +36,7 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
     [...moment.querySelectorAll('.line > .sr-only')].map((el) => el.textContent).join(' ');
 
   const holds = (index: number) =>
+    Number(moments[index].dataset.hold) > 0 ||
     [...moments[index].querySelectorAll<HTMLElement>('.line')].some(
       (line) => Number(line.dataset.beats) > 0
     );
@@ -137,6 +138,8 @@ export function createStage(root: HTMLElement, { reduced }: { reduced: boolean }
           at += duration + PEN.lift;
         }
       }
+      const hold = Number(moment.dataset.hold ?? 0);
+      if (hold > 0 && !reduced) tl.to({}, { duration: hold * BEAT * pace });
       if (extras.length) tl.to(extras, { autoAlpha: 1, duration: 0.8 }, '-=0.2');
       tl.call(settle);
       if (vanishing.length) {

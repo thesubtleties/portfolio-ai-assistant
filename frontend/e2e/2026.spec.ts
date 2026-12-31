@@ -496,3 +496,17 @@ test('Mocha is there at night, and then she is not', async ({ page }) => {
   expect(await visible('.hers .awake')).toBe(false);
   expect(await visible('.sleeper')).toBe(true);
 });
+
+test('a page with no words waits for its beats', async ({ page }) => {
+  const index = story.findIndex((m) => m.kind === 'blank' && m.hold > 0);
+  test.skip(index < 0, 'story.md has no such page right now');
+  await page.goto(`/2026#${story[index].id}`);
+  await expect(root(page)).toHaveAttribute('data-holding', 'true');
+  await page.waitForTimeout(1500);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(300);
+  await expect(root(page)).toHaveAttribute('data-active', story[index].id);
+  await at(page, story[index].id);
+  await page.keyboard.press('ArrowDown');
+  await expect(root(page)).toHaveAttribute('data-active', story[index + 1].id);
+});

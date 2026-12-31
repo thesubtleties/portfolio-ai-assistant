@@ -114,3 +114,8 @@ test('a beat does not carry over to the next page', () => {
   const story = parse('# A\none\n(beat)\n---\ntwo\n---\n(beat)\n---\nthree');
   expect(story.map((m) => m.beats)).toEqual([[0], [0], [0]]);
 });
+
+test('a page with no words can hold for some beats', () => {
+  const story = parse('# A\nhi\n---\n(just color)\n(beat)\n(beat)\n---\n(just color)\n---\nbye');
+  expect(story.map((m) => m.hold)).toEqual([0, 2, 0, 0]);
+});

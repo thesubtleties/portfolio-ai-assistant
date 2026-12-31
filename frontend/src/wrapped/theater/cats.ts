@@ -15,8 +15,8 @@ interface Coat {
 }
 
 export const CATS = {
-  mocha: { fur: '#211D24', eyes: '#D9A441' },
-  pi: { fur: '#8F8A96', eyes: '#A9BE6A' },
+  mocha: { fur: '#211D24', eyes: '#74B35F' },
+  pi: { fur: '#8F8A96', eyes: '#CBD36E' },
   bizzy: { fur: '#94785A', eyes: '#B9B25A', stripes: '#4E3B2C', white: '#C9B08E', size: 1.12, width: 1.18 },
   maggie: { fur: '#1F1E24', eyes: '#A9C06A', white: '#F1EDE6', size: 1.1, width: 0.86 },
   baby: { fur: '#8B8781', eyes: '#9DB46B', white: '#E6DFD6', stripes: '#5E5B58', patches: '#D3A27C', size: 0.92, fluffy: true, shortTail: true },

@@ -8,6 +8,8 @@ export interface Moment extends Look {
   lines: string[];
   /** How many beats to hold before each line. */
   beats: number[];
+  /** How many beats a page with no words waits before letting go. */
+  hold: number;
   /** A name from songs.ts, or null for silence. */
   song: string | null;
   /** 1 is normal. Higher is slower. */
@@ -116,6 +118,7 @@ export function parseStory(text: string): Moment[] {
       kind: p.lines.length ? 'text' : 'blank',
       lines: p.lines,
       beats: p.beats,
+      hold: p.lines.length ? 0 : p.held,
       song: p.song,
       pace: p.pace,
       ...p.look,

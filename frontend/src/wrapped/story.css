@@ -67,13 +67,64 @@ h1.line {
   display: none;
 }
 
-.links {
+.links,
+.credits {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem 1.75rem;
-  margin-top: 2.5rem;
+  margin-top: 2rem;
   list-style: none;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.links svg,
+.listen svg {
+  width: 1.15em;
+  height: 1.15em;
+  fill: currentColor;
+}
+
+.song {
+  display: grid;
+  justify-items: center;
+}
+
+.title,
+.artist,
+.thanks {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 0.85rem;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.listen {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.listen a {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: inherit;
+}
+
+.thanks {
+  margin-top: 1.25rem;
+}
+
+.thanks a {
+  color: inherit;
 }
 
 .links a,
@@ -347,5 +398,229 @@ button:focus-visible {
 @media (max-width: 760px) {
   .handwriting svg {
     --size: 0.0112em;
+  }
+}
+
+/* The last things hanging up at the end: paper tags, each on its own string. */
+.playing .closing .words {
+  max-width: 62rem;
+}
+
+.playing .closing .ending {
+  --string: 1.5rem;
+}
+
+.playing .closing .links,
+.playing .closing .credits {
+  gap: var(--string) 0.7rem;
+  margin-top: var(--string);
+}
+
+.playing .tag {
+  position: relative;
+  border-radius: 3px;
+  background: #fbf8f0;
+  color: #2c3e50;
+  box-shadow: 0 2px 2px #0006, 0 7px 13px #0005;
+  transform-origin: 50% calc(var(--string) * -1);
+}
+
+.playing .tag::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 1px;
+  height: var(--string);
+  background: linear-gradient(#c9bfa800, #c9bfa8);
+}
+
+.playing .tag:nth-child(odd) {
+  rotate: -1.1deg;
+}
+
+.playing .tag:nth-child(even) {
+  rotate: 0.9deg;
+}
+
+.playing .links a {
+  padding: 0.55rem 0.85rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.playing .song {
+  padding: 0.45rem 0.8rem 0.25rem;
+}
+
+.playing .song .title {
+  font-size: 0.86rem;
+}
+
+.playing .song .artist {
+  font-size: 0.72rem;
+  color: #5a6876;
+}
+
+.playing .song .listen a {
+  border-radius: 50%;
+}
+
+.playing .tag a:hover {
+  color: #b0512b;
+}
+
+.playing .thanks {
+  margin-top: 0.9rem;
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .playing .tag {
+    animation: hang 3.4s ease-in-out infinite alternate;
+  }
+
+  .playing .tag:nth-child(even) {
+    animation-duration: 4.1s;
+    animation-delay: -2s;
+  }
+
+  .playing .tag:nth-child(3n) {
+    animation-duration: 3.7s;
+    animation-delay: -1.2s;
+  }
+}
+
+@keyframes hang {
+  from {
+    transform: rotate(-1.3deg);
+  }
+
+  to {
+    transform: rotate(1.3deg);
+  }
+}
+
+/* Phones: the songs become a neat stack. */
+@media (max-width: 640px) {
+  .playing .closing .ending {
+    --string: 0.8rem;
+  }
+
+  .playing .closing .links {
+    gap: 0.6rem 0.45rem;
+  }
+
+  .playing .links a {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .playing .closing .credits {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 21rem;
+    margin-inline: auto;
+  }
+
+  .playing .song {
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+    align-items: center;
+    padding: 0.15rem 0.35rem 0.15rem 0.75rem;
+    text-align: left;
+  }
+
+  .playing .song .listen {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .playing .song::before {
+    display: none;
+  }
+}
+
+/* Short screens, like a phone on its side. */
+@media (max-height: 480px) and (min-width: 641px) {
+  .playing .closing .ending {
+    --string: 0.7rem;
+  }
+
+  .playing .closing .links,
+  .playing .closing .credits {
+    gap: 0.4rem 0.45rem;
+  }
+
+  .playing .links a {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .playing .closing .credits {
+    flex-wrap: nowrap;
+    padding-inline: 0.75rem;
+  }
+
+  .playing .song {
+    flex: 1 1 0;
+    padding: 0.2rem 0.2rem 0;
+  }
+
+  .playing .song .title {
+    font-size: 0.72rem;
+  }
+
+  .playing .song .artist {
+    font-size: 0.55rem;
+  }
+
+  .playing .song .listen a {
+    width: 1.75rem;
+    height: 1.6rem;
+  }
+
+  .playing .thanks {
+    margin-top: 0.4rem;
+  }
+}
+
+/* The smallest phones. */
+@media (max-width: 640px) and (max-height: 700px) {
+  .playing .closing .ending {
+    --string: 0.5rem;
+  }
+
+  .playing .closing .links {
+    gap: 0.4rem 0.35rem;
+  }
+
+  .playing .links a {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .playing .closing .credits {
+    gap: 0.25rem;
+  }
+
+  .playing .song {
+    padding-block: 0;
+  }
+
+  .playing .song .title {
+    font-size: 0.76rem;
+    line-height: 1.2;
+  }
+
+  .playing .song .artist {
+    font-size: 0.64rem;
+    line-height: 1.2;
+  }
+
+  .playing .thanks {
+    margin-top: 0.4rem;
+    font-size: 0.66rem;
   }
 }

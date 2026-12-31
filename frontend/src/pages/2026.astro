@@ -1,17 +1,10 @@
 ---
 import StoryLayout from '../layouts/StoryLayout.astro';
+import { credits, ICONS, links } from '../wrapped/credits';
 import { isHandwritten, write } from '../wrapped/handwriting';
 import { INK } from '../wrapped/look';
 import { story } from '../wrapped/story';
 import { parseLine, plainText } from '../wrapped/text';
-
-const links = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/stevenglab/' },
-  { label: 'GitHub', href: 'https://github.com/thesubtleties' },
-  { label: 'Email', href: 'mailto:steven@sbtl.dev' },
-  { label: 'sbtl.dev', href: '/' },
-  { label: 'More thoughts', href: '/thoughts' },
-];
 ---
 
 <StoryLayout
@@ -76,13 +69,36 @@ const links = [
               </div>
             )}
             {moment.kind === 'closing' && (
-              <ul class="extra links">
-                {links.map((link) => (
-                  <li>
-                    <a href={link.href}>{link.label}</a>
-                  </li>
-                ))}
-              </ul>
+              <div class="extra ending">
+                <ul class="links">
+                  {links.map((link) => (
+                    <li class="tag">
+                      <a href={link.href}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[link.icon]} fill-rule="evenodd" /></svg>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <ul class="credits" aria-label="The songs">
+                  {credits.map((song) => (
+                    <li class="tag song">
+                      <span class="title">{song.title}</span>
+                      <span class="artist">{song.artist}</span>
+                      <span class="listen">
+                        {song.listen.map(({ place, icon, href }) => (
+                          <a href={href} target="_blank" rel="noopener" aria-label={`${song.title} on ${place}`} title={place}>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[icon]} fill-rule="evenodd" /></svg>
+                          </a>
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p class="thanks">
+                  Every song belongs to its artist. If one is yours and you'd like it changed, <a href="mailto:steven@sbtl.dev?subject=A%20song%20on%20your%202026%20page">write to me</a>.
+                </p>
+              </div>
             )}
           </div>
         </div>

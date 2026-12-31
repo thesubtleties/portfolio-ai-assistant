@@ -212,11 +212,44 @@ export function figure(
   return g;
 }
 
+export interface Dancer {
+  /** Move this one around the stage. */
+  spot: SVGGElement;
+  /** Bounce this one. */
+  body: SVGGElement;
+  /** Turn these to lift them: the left one clockwise, the right one the other way. */
+  arms: SVGGElement[];
+}
+
+/** Like figure, but with arms that can move. */
+export function dancer(parent: Element, look: Stranger | 'steven' | 'steven away', x: number, y: number, scale: number): Dancer {
+  const spot = group(group(parent, '', `translate(${x} ${y})`), 'dancer');
+  const body = group(group(spot, '', `scale(${scale})`), 'body');
+  const { skin, shirt } = typeof look === 'string' ? LOOKS.steven : look;
+  const pants = typeof look === 'string' ? LOOKS.steven.pants : mix(shirt, '#26304A', 0.72);
+  for (const side of [-1, 1]) {
+    small(bar([side * 11, -52], [side * 13, -8], 18), pants, body);
+    small(bar([side * 11, -4], [side * 19, -4], 10), '#2A2226', body);
+  }
+  small('M-25-46C-29-74-28-100-17-108H17C28-100 29-74 25-46Z', shirt, body);
+  const arms = [-1, 1].map((side) => {
+    const arm = group(group(body, '', `translate(${side * 21} -99)`), 'arm');
+    small(bar([0, 0], [side * 13, 46], 12), mix(shirt, '#ffffff', 0.12), arm);
+    small(circle(side * 13, 48, 6.5), skin, arm);
+    return arm;
+  });
+  const head = group(body, 'head', 'translate(0 -112) scale(.92)');
+  if (look === 'steven') bust(head, 'steven');
+  else if (look === 'steven away') backOfHead(head);
+  else stranger(head, look, 0, 0, 1);
+  return { spot, body, arms };
+}
+
 /** Head and shoulders, for riding along behind something. */
-export function passenger(parent: Element, look: Stranger | 'steven', x: number, y: number, scale: number): SVGGElement {
+export function passenger(parent: Element, look: Stranger | 'steven' | 'momNow', x: number, y: number, scale: number): SVGGElement {
   const g = group(group(parent, '', `translate(${x} ${y}) scale(${scale})`), 'passenger');
-  small('M-30 70V20C-28 8-14 4 0 4S28 8 30 20V70Z', look === 'steven' ? LOOKS.steven.shirt : look.shirt, g);
-  if (look === 'steven') bust(g, 'steven');
+  small('M-30 70V20C-28 8-14 4 0 4S28 8 30 20V70Z', typeof look === 'string' ? LOOKS[look].shirt : look.shirt, g);
+  if (typeof look === 'string') bust(g, look);
   else stranger(g, look, 0, 0, 1);
   return g;
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { credits } from '../src/wrapped/credits';
 import { INK } from '../src/wrapped/look';
 import { parseStory } from '../src/wrapped/parse-story';
 import { songs } from '../src/wrapped/songs';
@@ -70,6 +71,17 @@ test('stops at the end, and goes back a step', async ({ page }) => {
   await page.keyboard.press('ArrowUp');
   await at(page, beforeLast.id);
   await expect(page.getByRole('link', { name: 'GitHub' })).toBeHidden();
+});
+
+test('the end says whose songs these are', async ({ page }) => {
+  await page.goto(`/2026#${last.id}`);
+  await at(page, last.id);
+  for (const { title, listen } of credits) {
+    for (const { place, href } of listen) {
+      await expect(page.getByRole('link', { name: `${title} on ${place}` })).toHaveAttribute('href', href);
+    }
+  }
+  await expect(page.getByRole('link', { name: `${credits[0].title} on Spotify` })).toBeInViewport({ ratio: 1 });
 });
 
 const songRequests = (page: Page) => {
@@ -421,8 +433,9 @@ test('words never run into the ground on pages with a set', async ({ page }) => 
     await page.setViewportSize(size);
     await page.goto('/2026');
     await at(page, story[0].id);
+    // The last page also has its tags, which only need to stay above the two on the edge of the stage.
     const low = await page.locator('.on-stage .words').evaluateAll((els) =>
-      els.filter((el) => el.getBoundingClientRect().bottom > window.innerHeight * 0.45)
+      els.filter((el) => el.getBoundingClientRect().bottom > window.innerHeight * (el.closest('.closing') ? 0.76 : 0.45))
         .map((el) => (el.parentElement as HTMLElement).dataset.id)
     );
     expect(low).toEqual([]);

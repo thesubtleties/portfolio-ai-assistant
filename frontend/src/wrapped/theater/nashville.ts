@@ -66,7 +66,7 @@ export function squirrel(g: Element): void {
   el('path', { d: circle(44, -56, 3) + circle(58, -50, 2.6), fill: '#1b1015' }, g);
 }
 
-function motorcycle(g: Element): void {
+export function motorcycle(g: Element, ridden = true): void {
   const frame = '#2B2430';
   const metal = '#6F6A78';
   const tank = '#F2EADB';
@@ -78,7 +78,7 @@ function motorcycle(g: Element): void {
   small(circle(8, -70, 19), metal, g);
   small(bar([-14, -36], [-78, -52], 17), mix(metal, '#ffffff', 0.2), g);
   small('M-24-112C-56-108-84-124-122-140L-128-129C-98-104-64-92-22-97Z', frame, g);
-  rider(g, {
+  if (ridden) rider(g, {
     hip: [-34, -134], neck: [22, -184], hand: [62, -154], knee: [30, -112], foot: [-10, -62], scale: 1.12,
     shirt: '#3B4A66', pants: '#28303F', helmet: tank,
   });

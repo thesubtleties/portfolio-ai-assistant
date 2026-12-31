@@ -12,7 +12,7 @@ const CREAM = '#F2EADB';
 const WOOD = '#8A5F45';
 const STREET = 780;
 
-const lettering = (g: Element, text: string, x: number, y: number, size: number, fill: string): SVGElement => {
+export const lettering = (g: Element, text: string, x: number, y: number, size: number, fill: string): SVGElement => {
   const line = el('text', { x, y, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 500, 'font-family': "'Space Grotesk', sans-serif", fill }, g);
   line.textContent = text;
   return line;
@@ -54,7 +54,7 @@ function desk(g: Element): void {
   cat(g, 'pi', 934, 690, 0.86);
 }
 
-function television(g: Element): void {
+export function television(g: Element): void {
   // Drawn around the spot between its rabbit ears, where the string goes.
   const tv = group(g, '', 'scale(.52) translate(-512 -112)');
   el('path', { d: box(258, 164, 510, 350, 40), fill: '#1D2A38' }, tv);

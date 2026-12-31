@@ -1,0 +1,114 @@
+import { gsap } from 'gsap';
+
+const GOLD = ['#FFF6D8', '#FFE7A3', '#F6CB66', '#E0A544', '#C98A3A'];
+
+interface Spark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  color: string;
+  /** Where it has been, newest last. */
+  trail: Array<[x: number, y: number, age: number]>;
+}
+
+/**
+ * Slow golden fireworks that hang and shimmer. They're painted on a canvas
+ * behind the paper, because this many sparkles would be too much for shapes.
+ */
+export function createFireworks(stage: SVGGElement) {
+  const svg = stage.ownerSVGElement;
+  const holder = svg?.parentElement;
+  if (!svg || !holder) return { launch() {}, stop() {} };
+  const canvas = document.createElement('canvas');
+  holder.insertBefore(canvas, svg);
+  const pen = canvas.getContext('2d');
+  const density = Math.min(1.5, window.devicePixelRatio || 1);
+  const [width, height] = [window.innerWidth, window.innerHeight];
+  canvas.width = width * density;
+  canvas.height = height * density;
+  // The same fit as the drawing: 1600 by 900, filling the screen, lined up at the bottom.
+  const k = Math.max(width / 1600, height / 900) * density;
+  const [left, top] = [canvas.width / 2 - 800 * k, canvas.height - 900 * k];
+
+  let rockets: Array<{ x: number; y: number; from: number; to: number; age: number; size: number }> = [];
+  let sparks: Spark[] = [];
+  let last = 0;
+  let running = false;
+
+  const burst = (x: number, y: number, size: number) => {
+    const count = Math.round(70 + size * 0.16);
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = size * (0.45 + 0.55 * Math.sqrt(Math.random()));
+      sparks.push({
+        x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - size * 0.12, age: 0,
+        life: 3.4 + Math.random() * 1.9, color: GOLD[1 + Math.floor(Math.random() * 4)], trail: [],
+      });
+    }
+  };
+
+  const dot = (x: number, y: number, size: number, alpha: number, color: string) => {
+    pen!.globalAlpha = Math.min(1, alpha);
+    pen!.fillStyle = color;
+    pen!.fillRect(left + (x - size / 2) * k, top + (y - size / 2) * k, size * k, size * k);
+  };
+
+  const tick = (time: number) => {
+    const step = Math.min(0.05, time - last || 0.016);
+    last = time;
+    pen!.clearRect(0, 0, canvas.width, canvas.height);
+    rockets = rockets.filter((rocket) => {
+      rocket.age += step;
+      const p = Math.min(1, rocket.age / 1.5);
+      rocket.y = rocket.from + (rocket.to - rocket.from) * (1 - (1 - p) ** 2);
+      for (let i = 0; i < 9; i++) dot(rocket.x + (Math.random() - 0.5) * 3, rocket.y + i * 7 * (1.2 - p), 2.4, (1 - i / 9) * Math.random(), GOLD[1]);
+      if (p < 1) return true;
+      burst(rocket.x, rocket.y, rocket.size);
+      return false;
+    });
+    sparks = sparks.filter((spark) => {
+      spark.age += step;
+      if (spark.age > spark.life) return false;
+      const drag = Math.exp(-1.45 * step);
+      spark.vx *= drag;
+      spark.vy = spark.vy * drag + 44 * step;
+      spark.x += spark.vx * step;
+      spark.y += spark.vy * step;
+      const newest = spark.trail.at(-1);
+      if (!newest || Math.hypot(spark.x - newest[0], spark.y - newest[1]) > 4.5) spark.trail.push([spark.x, spark.y, 0]);
+      const left = 1 - spark.age / spark.life;
+      const glow = Math.min(1, left * 1.7);
+      for (const bit of spark.trail) {
+        bit[2] += step;
+        const fresh = 1 - bit[2] / 1.7;
+        // Skipping some every time is what makes it glitter.
+        if (fresh > 0 && Math.random() < 0.5) dot(bit[0], bit[1] + bit[2] * 9, 1 + fresh * 1.5, fresh * glow * (0.35 + Math.random() * 0.65), Math.random() < 0.12 ? '#FFFFFF' : spark.color);
+      }
+      while (spark.trail.length && spark.trail[0][2] > 1.7) spark.trail.shift();
+      dot(spark.x, spark.y, 3.2, glow * (0.6 + Math.random() * 0.4), GOLD[0]);
+      return true;
+    });
+    if (rockets.length || sparks.length) return;
+    running = false;
+    gsap.ticker.remove(tick);
+    pen!.clearRect(0, 0, canvas.width, canvas.height);
+  };
+
+  return {
+    launch(x: number, y: number, size: number) {
+      if (!pen) return;
+      rockets.push({ x, y: 940, from: 940, to: y, age: 0, size });
+      if (running) return;
+      running = true;
+      last = 0;
+      gsap.ticker.add(tick);
+    },
+    stop() {
+      gsap.ticker.remove(tick);
+      canvas.remove();
+    },
+  };
+}

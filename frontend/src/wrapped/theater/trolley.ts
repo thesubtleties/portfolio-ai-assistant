@@ -10,7 +10,7 @@ const ORANGE = '#D9622B';
 const GREEN = '#1F4A3C';
 const CREAM = '#F2EADB';
 
-const FRIENDS: Stranger[] = [
+export const FRIENDS: Stranger[] = [
   { skin: '#EFC6A8', hair: '#D9B36C', shirt: '#C4564A', long: true },
   { skin: '#E8B998', hair: '#5A3F2E', shirt: '#4F7F6B' },
   { skin: '#EDC4A6', hair: '#6B4630', shirt: '#D9A441', long: true },
@@ -21,7 +21,7 @@ const FRIENDS: Stranger[] = [
 ];
 /** The two who get off in the rain. */
 const LEAVING = [1, 5];
-const STAYING = [0, 2, 3, 4, 6];
+export const STAYING = [0, 2, 3, 4, 6];
 const SEATS = [80, -20, 30, -70, -170, -120, -220];
 /** Where everyone ends up once they've moved in close. */
 const CLOSER: Record<number, number> = { 0: 84, 2: 38, 3: -8, 4: -54, 6: -100 };

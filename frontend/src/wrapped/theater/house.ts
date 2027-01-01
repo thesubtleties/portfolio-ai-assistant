@@ -5,6 +5,7 @@ import { calm, direct, sway, type Act } from './direct';
 import { between, circle, el, group, hang, mix, random, reseed, star } from './paper';
 import { atLaptop, seated } from './people';
 import { bar, blob, box, card, small } from './props';
+import { createRain } from './rain';
 import type { SceneFactory } from './scene';
 
 const WALL = '#A39684';
@@ -284,15 +285,7 @@ export const house: SceneFactory = (stage, { half }) => {
   backyard(ground('yard'));
 
   const haze = el('rect', { x: -400, y: -900, width: 2400, height: 2400, fill: '#A65D4B', opacity: 0, class: 'haze' }, stage);
-  const rain = group(group(stage, 'rain', 'rotate(14 800 450)'), 'falling');
-  let drops = '';
-  for (let i = 0; i < 90; i++) {
-    const x = 800 + between(-900, 900) * Math.max(1, half / 800);
-    const y = between(-1000, 0);
-    const length = between(22, 46);
-    for (const repeat of [0, 1000]) drops += `M${x} ${y + repeat}V${y + repeat + length}`;
-  }
-  el('path', { d: drops, stroke: '#F0DCCB', 'stroke-width': 2.6, 'stroke-opacity': 0.6, 'stroke-linecap': 'round' }, rain);
+  const rain = createRain(stage, { drops: 90, lean: 14, color: '#F0DCCB', width: 2.6, length: [22, 46], time: 0.95, half });
   const gloom = el('rect', { x: -400, y: -900, width: 2400, height: 2400, fill: '#10141E', opacity: 0 }, stage);
 
   diningRoom(ground('room'));
@@ -305,7 +298,6 @@ export const house: SceneFactory = (stage, { half }) => {
   gsap.set(farDust, { x: 1800 + beyond });
   gsap.set(all('.my-light'), { opacity: 0 });
   gsap.set(all('.home .cat-head'), { y: 74 });
-  gsap.set(rain, { autoAlpha: 0 });
 
   const lightsOn = (tl: gsap.core.Timeline, at: number) =>
     tl.to(all('.my-light'), { opacity: 1, duration: 0.5, ease: 'steps(4)' }, at);
@@ -344,18 +336,18 @@ export const house: SceneFactory = (stage, { half }) => {
         // The wall comes slowly, and then it's all there is.
         .to(farDust, { x: -520, duration: 6.5, ease: 'power1.in' }, 1.7)
         .to(haze, { opacity: 0.46, duration: 2.2, ease: 'sine.in' }, 5.6)
-        .to(rain, { autoAlpha: 1, duration: 1.2 }, 7);
+        .to(rain, { alpha: 0.6, duration: 1.2 }, 7);
       if (calm()) return;
-      loops.push(gsap.to(rain, { y: 1000, duration: 0.95, repeat: -1, ease: 'none' }));
+      rain.falling = true;
       loops.push(gsap.fromTo(all('.yard .blow'), { rotation: -2 }, {
         rotation: -9, transformOrigin: '50% 100%', duration: 0.42, repeat: -1, yoyo: true, ease: 'sine.inOut', stagger: 0.09, delay: finished ? 0 : 6,
       }));
     }],
     [/real adversity/i, (tl) => {
-      tl.to(rain, { opacity: 0.3, duration: 3 }, 0.5);
+      tl.to(rain, { alpha: 0.18, duration: 3 }, 0.5);
     }],
     [/not anymore/i, (tl) => {
-      tl.to(rain, { autoAlpha: 0, duration: 1.4 }, 0)
+      tl.to(rain, { alpha: 0, duration: 1.4 }, 0)
         .to(all('.my-light'), { opacity: 0, duration: 0.12 }, 1.5)
         .to(gloom, { opacity: 0.42, duration: 2.2, ease: 'sine.inOut' }, 1.5)
         .add(() => loops.filter((loop) => loop !== undefined && loop.repeat() === -1 && !swaying.has(loop)).forEach((loop) => loop.pause()), 1.4);
@@ -396,11 +388,17 @@ export const house: SceneFactory = (stage, { half }) => {
       .to(all('.beam'), { keyframes: { opacity: [0, 0.3, 0.05, 0.32, 0.26] }, duration: 0.7 }, 2.1);
   };
 
-  return direct(stage, {
-    loops,
-    arrive,
-    idle,
-    acts,
-  });
+  const scene = direct(stage, { loops, arrive, idle, acts });
+  return {
+    ...scene,
+    leave(done) {
+      rain.stop();
+      scene.leave(done);
+    },
+    destroy() {
+      rain.stop();
+      scene.destroy();
+    },
+  };
 };
 

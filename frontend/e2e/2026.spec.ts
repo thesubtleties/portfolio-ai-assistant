@@ -139,6 +139,31 @@ test('it plays by itself, can be paused, and cannot be skipped', async ({ page }
   await expect(root(page)).toHaveAttribute('data-active', third.id, { timeout: 15_000 });
 });
 
+test('resizing while paused keeps the scene as it was, and it carries on', async ({ page }) => {
+  const house = about(/moved in with/i);
+  test.skip(!house || story.indexOf(house) !== 4, 'story.md starts differently right now');
+  const shown = (name: string) =>
+    page.locator(`.theater .${name}`).last().evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return getComputedStyle(el).visibility !== 'hidden' && box.right > 0 && box.left < window.innerWidth && box.bottom > 0 && box.top < window.innerHeight;
+    });
+  await page.goto('/2026');
+  await at(page, story[0].id);
+  await page.getByRole('button', { name: 'Without' }).click();
+  await expect(root(page)).toHaveAttribute('data-active', third.id, { timeout: 12_000 });
+  await page.waitForTimeout(3300); // the car has pulled up
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.waitForTimeout(500);
+  const scene = async () => [await shown('car'), await shown('home'), await shown('room'), await shown('dust')];
+  expect(await scene()).toEqual([true, false, false, false]);
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(700);
+  expect(await scene()).toEqual([true, false, false, false]);
+  await expect(root(page)).toHaveAttribute('data-active', story[3].id, { timeout: 12_000 });
+  await expect.poll(() => shown('car'), { timeout: 8000 }).toBe(false); // and it still drives away
+});
+
 test('the screen stays on while it plays, and can rest when paused', async ({ page }) => {
   await page.addInitScript(() => {
     const log: string[] = ((window as unknown as { log: string[] }).log = []);

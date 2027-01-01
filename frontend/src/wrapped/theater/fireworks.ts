@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { catchingUp } from './direct';
 
 const GOLD = ['#FFF6D8', '#FFE7A3', '#F6CB66', '#E0A544', '#C98A3A'];
 
@@ -121,7 +122,7 @@ export function createFireworks(stage: SVGGElement) {
   };
 
   const send = (x: number, y: number, size: number, shape?: Array<[number, number]>) => {
-    if (!pen) return;
+    if (!pen || catchingUp.now) return;
     rockets.push({ x, y: 940, from: 940, to: y, age: 0, size, shape });
     if (running) return;
     running = true;

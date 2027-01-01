@@ -1,0 +1,51 @@
+---
+import '../wrapped/story.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  themeColor: string;
+  /** The picture shown when someone shares the page, 1200 by 630. */
+  image: string;
+  imageAlt: string;
+}
+const { title, description, path, themeColor, image, imageAlt } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Steven Glab" />
+    <meta name="theme-color" content={themeColor} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content={`https://sbtl.dev${path}`} />
+    <meta property="og:image" content={`https://sbtl.dev${image}`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/crimson-text.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <script defer data-domain="sbtl.dev" data-api="/api/anonstats/event" src="/api/anonstats/js/script.file-downloads.outbound-links.js"></script>
+    <script is:inline>
+      // Switch to the full-screen version, and back to plain text if the script
+      // that drives it hasn't started within a few seconds.
+      document.documentElement.classList.add('playing');
+      setTimeout(function () {
+        if (!window.storyReady) document.documentElement.classList.remove('playing');
+      }, 4000);
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

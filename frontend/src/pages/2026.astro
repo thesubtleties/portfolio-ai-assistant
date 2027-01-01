@@ -1,0 +1,130 @@
+---
+import StoryLayout from '../layouts/StoryLayout.astro';
+import { credits, ICONS, links } from '../wrapped/credits';
+import { isHandwritten, write } from '../wrapped/handwriting';
+import { INK } from '../wrapped/look';
+import { story } from '../wrapped/story';
+import { parseLine, plainText } from '../wrapped/text';
+---
+
+<StoryLayout
+  title="2026 | Steven Glab"
+  description="A move, a motorcycle, some goodbyes, and finding home. My 2026."
+  path="/2026"
+  image="/images/2026-share.jpg"
+  imageAlt="2026 in gold glitter paper numbers on strings, over a ticket that says: My year, start to finish."
+  themeColor={story[0].bg}
+>
+  <main class="story" data-story>
+    <div class="theater" data-theater aria-hidden="true"></div>
+    <a class="back" href="/thoughts">Thoughts</a>
+    <button class="pause" type="button" aria-label="Pause" data-pause></button>
+    <button class="sound" type="button" aria-pressed="false" aria-label="Sound" data-sound>Sound</button>
+    {
+      story.map((moment) => (
+        <div
+          class={`moment ${moment.kind}`}
+          data-id={moment.id}
+          data-ink={moment.ink}
+          data-bg={moment.bg}
+          data-song={moment.song}
+          data-pace={moment.pace}
+          data-hold={moment.hold}
+          style={`background-color:${moment.bg};color:${INK[moment.ink]};--bg:${moment.bg};--accent:${moment.accent}`}
+        >
+          <div class="words">
+            {moment.lines.map((line, i) => {
+              const Tag = moment.kind === 'opening' && i === 0 ? 'h1' : 'p';
+              return (
+                <Tag class="line" data-beats={moment.beats[i]}>
+                  <span class="sr-only">{plainText(line)}</span>
+                  {isHandwritten(line) && (
+                    <span class="handwriting" aria-hidden="true">
+                      {write(line.slice(1, -1)).map((part) => (
+                        <svg viewBox={`-8 -104 ${part.width + 10} 146`} style={`--width:${part.width + 10}`}>
+                          {part.strokes.map((stroke) => (
+                            <path d={stroke.d} transform={stroke.transform} pathLength="1" />
+                          ))}
+                        </svg>
+                      ))}
+                    </span>
+                  )}
+                  <span aria-hidden="true">
+                    {!isHandwritten(line) && parseLine(line).map((word) => (
+                      <>
+                        <span class:list={['word', { accent: word.accent, vanish: word.vanish }]}>
+                          {word.text}
+                        </span>{' '}
+                      </>
+                    ))}
+                  </span>
+                </Tag>
+              );
+            })}
+            {moment.kind === 'opening' && (
+              <div class="extra begins">
+                <button class="begin" type="button" data-begin="sound">
+                  With sound
+                </button>
+                <button class="begin" type="button" data-begin="silent">
+                  Without
+                </button>
+              </div>
+            )}
+            {moment.kind === 'closing' && (
+              <div class="extra ending">
+                <ul class="links">
+                  {links.map((link) => (
+                    <li class="hung">
+                      <a class="sign" href={link.href}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" data-sign={link.icon}><path d={ICONS[link.icon]} fill-rule="evenodd" /></svg>
+                        <span class="label">{link.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <ul class="credits" aria-label="The songs">
+                  {credits.map((song, i) => (
+                    <li class="hung" style={`z-index:${credits.length - i}`}>
+                      <div class="sign song">
+                        <svg class="paper" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true" data-paper={song.color}></svg>
+                        <svg class="picture" viewBox="0 0 44 44" aria-hidden="true" data-song={song.picture}></svg>
+                        <span class="title">{song.title}</span>
+                        <span class="artist">{song.artist}</span>
+                        <span class="listen">
+                          {song.listen.map(({ place, icon, href }) => (
+                            <a href={href} target="_blank" rel="noopener" aria-label={`${song.title} on ${place}`} title={place}>
+                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[icon]} fill-rule="evenodd" /></svg>
+                            </a>
+                          ))}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p class="thanks">
+                  Every song belongs to its artist. If one is yours and you'd like it changed, <a href="mailto:steven@sbtl.dev?subject=A%20song%20on%20your%202026%20page">write to me</a>.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      ))
+    }
+    <span class="resume" aria-hidden="true" data-resume></span>
+    <p class="hint" aria-hidden="true" data-hint>Sit back. It plays by itself.</p>
+    <div class="steps">
+      <button type="button" class="step previous" data-previous aria-label="Previous">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"></path></svg>
+      </button>
+      <button type="button" class="step" data-next aria-label="Next">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg>
+      </button>
+    </div>
+    <p class="sr-only" aria-live="polite" data-announce></p>
+  </main>
+</StoryLayout>
+
+<script>
+  import '../wrapped/main';
+</script>

@@ -24,5 +24,5 @@ RUN ls -la dist/
 
 EXPOSE 3000
 
-# Modified serve command with explicit path and single page application flag
-CMD ["serve", "-s", "/app/dist", "-l", "3000", "--single"]
+# Serve each built page at its own address; unknown addresses get 404.html
+CMD ["serve", "/app/dist", "-l", "3000"]

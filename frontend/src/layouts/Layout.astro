@@ -1,6 +1,23 @@
 ---
 import '../styles/global.css';
-const { title } = Astro.props;
+interface Props {
+  title: string;
+  description?: string;
+  ogTitle?: string;
+  path?: string;
+}
+const {
+  title,
+  description,
+  ogTitle = 'Steven Glab | Full-Stack Developer',
+  path = '',
+} = Astro.props;
+const metaDescription =
+  description ??
+  'Forward-thinking technology professional combining full-stack expertise with 12+ years of business leadership experience. Specializing in React, Python, and full-stack applications.';
+const ogDescription =
+  description ??
+  'Forward-thinking technology professional combining full-stack expertise with 12+ years of business leadership experience.';
 ---
 
 <!doctype html>
@@ -14,14 +31,14 @@ const { title } = Astro.props;
 <link rel="manifest" href="/site.webmanifest">
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <meta name="description" content="Forward-thinking technology professional combining full-stack expertise with 12+ years of business leadership experience. Specializing in React, Python, and full-stack applications." />
+    <meta name="description" content={metaDescription} />
     <meta name="keywords" content="full-stack developer, React, Python, Docker, PostgreSQL, Flask, Redux, TypeScript, software engineer, web development" />
     <meta name="author" content="Steven Glab" />
     
-    <meta property="og:title" content="Steven Glab | Full-Stack Developer" />
-    <meta property="og:description" content="Forward-thinking technology professional combining full-stack expertise with 12+ years of business leadership experience." />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://sbtl.dev" />
+    <meta property="og:url" content={`https://sbtl.dev${path}`} />
     
     <!-- Preconnect to Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

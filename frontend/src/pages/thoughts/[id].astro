@@ -1,0 +1,67 @@
+---
+import { getCollection, render } from 'astro:content';
+import Nav from '../../components/Nav.astro';
+import Layout from '../../layouts/Layout.astro';
+import { formatDate } from '../../lib/thoughts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('thoughts', ({ data }) => !data.link);
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Layout
+  title={`${post.data.title} | sbtl`}
+  ogTitle={post.data.title}
+  description={post.data.summary}
+  path={`/thoughts/${post.id}`}
+>
+  <Nav />
+  <main>
+    <article>
+      <h1>{post.data.title}</h1>
+      <time datetime={post.data.date.toISOString().slice(0, 10)}>
+        {formatDate(post.data.date)}
+      </time>
+      <div class="body"><Content /></div>
+    </article>
+    <a class="back" href="/thoughts">All thoughts</a>
+  </main>
+</Layout>
+
+<style>
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: calc(var(--navbar-height) + var(--spacing-xl)) var(--spacing-lg) var(--spacing-xl);
+  }
+  h1 {
+    font-family: var(--font-crimson);
+    font-size: 2.5rem;
+    line-height: 1.2;
+  }
+  time {
+    font-size: 0.85rem;
+    color: #5f6c6d;
+  }
+  .body {
+    margin: var(--spacing-lg) 0 var(--spacing-xl);
+    font-size: 1.05rem;
+    line-height: 1.75;
+  }
+  .body :global(h2) {
+    font-family: var(--font-crimson);
+    font-size: 1.7rem;
+    margin: var(--spacing-lg) 0 var(--spacing-sm);
+  }
+  .body :global(p) {
+    margin-bottom: var(--spacing-md);
+  }
+  .body :global(a),
+  .back {
+    color: #3a6491;
+  }
+</style>

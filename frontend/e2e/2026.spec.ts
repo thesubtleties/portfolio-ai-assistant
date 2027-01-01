@@ -425,6 +425,14 @@ test('a late script still starts the show if nobody has scrolled', async ({ page
   await expect(page.locator('.theater .number')).toHaveCount(4);
 });
 
+test('sharing it shows a picture', async ({ page, request }) => {
+  await page.goto('/2026');
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+  const answer = await request.get(new URL(image!).pathname);
+  expect(answer.headers()['content-type']).toContain('image/jpeg');
+  expect((await answer.body()).length).toBeLessThan(1_000_000);
+});
+
 test('the page needs nothing from other sites', async ({ page }) => {
   const outside: string[] = [];
   page.on('request', (request) => {

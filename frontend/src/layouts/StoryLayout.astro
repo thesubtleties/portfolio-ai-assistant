@@ -6,8 +6,11 @@ interface Props {
   description: string;
   path: string;
   themeColor: string;
+  /** The picture shown when someone shares the page, 1200 by 630. */
+  image: string;
+  imageAlt: string;
 }
-const { title, description, path, themeColor } = Astro.props;
+const { title, description, path, themeColor, image, imageAlt } = Astro.props;
 ---
 
 <!doctype html>
@@ -25,6 +28,11 @@ const { title, description, path, themeColor } = Astro.props;
     <meta property="og:description" content={description} />
     <meta property="og:type" content="article" />
     <meta property="og:url" content={`https://sbtl.dev${path}`} />
+    <meta property="og:image" content={`https://sbtl.dev${image}`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="/fonts/crimson-text.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <script defer data-domain="sbtl.dev" data-api="/api/anonstats/event" src="/api/anonstats/js/script.file-downloads.outbound-links.js"></script>

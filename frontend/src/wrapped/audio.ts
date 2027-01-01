@@ -1,6 +1,9 @@
 import type { Track } from './player';
 import type { Song } from './songs';
 
+/** How long a song takes to drift back in after it has played to the end. */
+const RETURN = 8;
+
 type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
 /**
@@ -17,6 +20,7 @@ export function createAudio() {
     element.src = `/audio/${song.file}`;
     let gain: GainNode | null = null;
     let seekTo: number | null = null;
+    let level = 0; // how loud it's meant to be
     const from = song.from ?? 0;
 
     element.addEventListener('loadedmetadata', () => {
@@ -27,6 +31,13 @@ export function createAudio() {
     const play = () => void element.play().catch(() => {});
     element.addEventListener('ended', () => {
       element.currentTime = Math.max(0, song.start - from);
+      if (gain && context && level > 0) {
+        // From nothing, slowly at first, so it doesn't matter where it picks up.
+        const loud = level;
+        const now = context.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueCurveAtTime(Float32Array.from({ length: 96 }, (_, i) => loud * (i / 95) ** 1.7), now, RETURN);
+      }
       play();
     });
 
@@ -55,7 +66,8 @@ export function createAudio() {
       },
       play,
       pause: () => element.pause(),
-      fadeTo(level, seconds, blending) {
+      fadeTo(target, seconds, blending) {
+        level = target;
         if (!gain || !context) return;
         const now = context.currentTime;
         const current = gain.gain.value;
@@ -64,13 +76,13 @@ export function createAudio() {
           // Two songs crossing in straight lines sag in the middle. On this curve they don't.
           const curve = Float32Array.from({ length: 64 }, (_, i) => {
             const p = ((i / 63) * Math.PI) / 2;
-            return level > current ? current + (level - current) * Math.sin(p) : level + (current - level) * Math.cos(p);
+            return target > current ? current + (target - current) * Math.sin(p) : target + (current - target) * Math.cos(p);
           });
           gain.gain.setValueCurveAtTime(curve, now, seconds);
           return;
         }
         gain.gain.setValueAtTime(current, now);
-        gain.gain.linearRampToValueAtTime(level, now + seconds);
+        gain.gain.linearRampToValueAtTime(target, now + seconds);
       },
     };
   };

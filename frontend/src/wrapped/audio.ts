@@ -49,11 +49,20 @@ export function createAudio() {
       },
       play,
       pause: () => element.pause(),
-      fadeTo(level, seconds) {
+      fadeTo(level, seconds, blending) {
         if (!gain || !context) return;
         const now = context.currentTime;
         const from = gain.gain.value;
         gain.gain.cancelScheduledValues(now);
+        if (blending) {
+          // Two songs crossing in straight lines sag in the middle. On this curve they don't.
+          const curve = Float32Array.from({ length: 64 }, (_, i) => {
+            const p = ((i / 63) * Math.PI) / 2;
+            return level > from ? from + (level - from) * Math.sin(p) : level + (from - level) * Math.cos(p);
+          });
+          gain.gain.setValueCurveAtTime(curve, now, seconds);
+          return;
+        }
         gain.gain.setValueAtTime(from, now);
         gain.gain.linearRampToValueAtTime(level, now + seconds);
       },

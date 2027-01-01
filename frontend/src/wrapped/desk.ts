@@ -3,8 +3,8 @@ import { retime, type Run } from './film';
 
 /** Seconds per beat, and where the first one lands. */
 const BEATS: Record<string, [length: number, first: number]> = {
-  'shooting stars quiet': [60 / 77.5, 0.1], 'shooting stars big': [60 / 77.5, 0.1], glorious: [60 / 140, 0.39],
-  'pink skies': [60 / 86.4, 0.06], parachute: [60 / 76.2, 0.66], chant: [60 / 112, 0.27],
+  'shooting stars quiet': [60 / 77.5, 0.1], 'shooting stars big': [60 / 77.5, 0.1], 'shooting stars again': [60 / 77.5, 0.1], glorious: [60 / 140, 0.39],
+  'pink skies': [60 / 86.4, 0.06], parachute: [60 / 76.2, 0.66], chant: [60 / 112, 0.28],
 };
 const clock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
 

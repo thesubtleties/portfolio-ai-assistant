@@ -65,8 +65,9 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
     onShow: (index, written) => {
       stage.show(index, written, () => nav.settled(index));
       theater?.show(index, written);
-      if (film?.state === 'done' && playlist[index] && playlist[index] !== player.now()?.id) {
-        player.cue(playlist[index], film.cues[index].at); // looking back: pick the song up where this page goes
+      const song = film?.state === 'done' ? film.runs[film.cues[index].run].song : null;
+      if (film && song && index > 0) {
+        if (song !== player.now()?.id) player.cue(song, film.cues[index].at); // looking back: pick the song up where this page goes
       } else if (!playing()) player.show(playlist[index]);
       player.prepare(playlist.slice(index).find((song) => song !== playlist[index]) ?? null);
       if (import.meta.env.DEV) history.replaceState(null, '', `#${stage.ids[index]}`);
@@ -96,7 +97,8 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
       ids: stage.ids,
       runs: cues.runs as unknown as Run[],
       show: (index) => (index === nav.index ? undefined : nav.jump(index)),
-      cue: (song, seconds) => player.cue(song, seconds),
+      cue: (song, seconds, blend) => player.cue(song, seconds, blend),
+      ready: (song) => player.prepare(song),
       heard: (song) => player.heard(song),
       onState: (state) => {
         root.dataset.film = state;

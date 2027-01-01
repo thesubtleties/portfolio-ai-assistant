@@ -6,6 +6,8 @@ export interface Run {
   song: string;
   /** Where in the song the next run takes over. */
   end: number;
+  /** Seconds to blend this song in under the last one, before its first page. */
+  lead?: number;
   pages: Record<string, number>;
 }
 
@@ -72,8 +74,10 @@ interface FilmOptions {
   ids: string[];
   runs: Run[];
   show(index: number): void;
-  /** Play this song from here. */
-  cue(song: string, seconds: number): void;
+  /** Play this song from here, blending over this many seconds. */
+  cue(song: string, seconds: number, blend?: number): void;
+  /** This song is next. Start loading it. */
+  ready?(song: string): void;
   /** Where that song really is, or null when it can't be heard. */
   heard(song: string): number | null;
   onState(state: 'playing' | 'paused' | 'done'): void;
@@ -103,7 +107,7 @@ export interface Film {
 /** How long to wait for a song to get going before carrying on without it. */
 const PATIENCE = 2.5;
 
-export function createFilm({ ids, runs, show, cue, heard, onState }: FilmOptions): Film {
+export function createFilm({ ids, runs, show, cue, ready, heard, onState }: FilmOptions): Film {
   let cues = schedule(runs, ids);
   let state: Film['state'] = 'idle';
   let index = 0;
@@ -114,6 +118,7 @@ export function createFilm({ ids, runs, show, cue, heard, onState }: FilmOptions
   let lastHeard = -1;
   let stuck = 0;
   let hold = false;
+  let blending = -1; // the run whose song is already coming in
 
   const set = (next: 'playing' | 'paused' | 'done') => {
     state = next;
@@ -125,14 +130,23 @@ export function createFilm({ ids, runs, show, cue, heard, onState }: FilmOptions
     stuck = 0;
     lastHeard = -1;
     waiting = true;
+    blending = -1;
     cue(runs[run].song, from);
+    if (runs[run + 1]) ready?.(runs[run + 1].song);
   };
   const turn = (to: number) => {
     index = to;
     const next = cues[to];
     if (next.run !== run) {
       run = next.run;
-      play(next.at);
+      if (blending === run) {
+        // It's already playing underneath, so just follow it from here.
+        at = next.at;
+        lastHeard = -1;
+        stuck = 0;
+        blending = -1;
+        if (runs[run + 1]) ready?.(runs[run + 1].song);
+      } else play(next.at);
     }
     show(to);
   };
@@ -172,6 +186,11 @@ export function createFilm({ ids, runs, show, cue, heard, onState }: FilmOptions
 
       const next = cues[index + 1];
       if (!next || hold) return;
+      const lead = next.run === run ? 0 : (runs[next.run].lead ?? 0);
+      if (lead && blending !== next.run && at >= runs[run].end - lead) {
+        blending = next.run;
+        cue(runs[next.run].song, next.at - (runs[run].end - at), lead * 0.8);
+      }
       if (next.run === run ? at >= next.at : at >= runs[run].end) turn(index + 1);
       if (index === cues.length - 1) set('done');
     },

@@ -23,4 +23,6 @@ export const songs: Record<string, Song> = {
   chant: { file: 'chant.m4a', start: 0, volume: 0.5, fade: 3 },
   // Same recording as the opening. It opens up at 2:16, so this leaves room to get there.
   'shooting stars big': { file: 'shooting-stars.m4a', start: 34, volume: 0.65, fade: 2 },
+  // And once more, so the second party can come in underneath the end of the first.
+  'shooting stars again': { file: 'shooting-stars.m4a', start: 34, volume: 0.65, fade: 2 },
 };

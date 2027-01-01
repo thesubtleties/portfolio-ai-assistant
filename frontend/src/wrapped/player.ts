@@ -7,7 +7,8 @@ export interface Track {
   prepare(): void;
   play(): void;
   pause(): void;
-  fadeTo(level: number, seconds: number): void;
+  /** `blending` is for crossing over with another song. */
+  fadeTo(level: number, seconds: number, blending?: boolean): void;
 }
 
 export interface Player {
@@ -15,7 +16,7 @@ export interface Player {
   show(id: string | null): void;
   prepare(id: string | null): void;
   /** Play this song from this moment, wherever it was before. */
-  cue(id: string, seconds: number): void;
+  cue(id: string, seconds: number, blend?: number): void;
   /** Where a song is, if it's the one that should be heard right now. */
   heard(id: string): number | null;
   setOn(on: boolean): void;
@@ -50,7 +51,7 @@ export function createPlayer(
 
   const active = () => (current === null ? null : entries[current]);
 
-  const start = (fade?: number) => {
+  const start = (fade?: number, blending = false) => {
     const entry = active();
     if (!entry || !on || hidden) return;
     clearTimeout(entry.timer);
@@ -60,13 +61,13 @@ export function createPlayer(
       entry.track.time = entry.song.start;
     }
     entry.track.play();
-    entry.track.fadeTo(entry.song.volume, fade ?? entry.song.fade);
+    entry.track.fadeTo(entry.song.volume, fade ?? entry.song.fade, blending);
   };
 
-  const stop = (entry: Entry | null, seconds: number) => {
+  const stop = (entry: Entry | null, seconds: number, blending = false) => {
     if (!entry) return;
     clearTimeout(entry.timer);
-    entry.track.fadeTo(0, seconds);
+    entry.track.fadeTo(0, seconds, blending);
     entry.timer = setTimeout(() => entry.track.pause(), seconds * 1000);
   };
 
@@ -97,14 +98,14 @@ export function createPlayer(
     prepare(id) {
       if (on && id !== null) entries[id]?.track.prepare();
     },
-    cue(id, seconds) {
+    cue(id, seconds, blend) {
       if (!(id in entries)) return this.show(null);
       const leaving = active();
       const entry = entries[id];
       const moved = entry.started && Math.abs(entry.track.time - seconds) > 0.3;
       current = id;
       entry.started = true;
-      if (leaving && leaving !== entry) stop(leaving, leaving.song.fade);
+      if (leaving && leaving !== entry) stop(leaving, blend ?? leaving.song.fade, blend !== undefined);
       clearTimeout(entry.timer);
       dipping = false;
       if (leaving === entry && moved && on && !hidden) {
@@ -119,7 +120,7 @@ export function createPlayer(
         return;
       }
       entry.track.time = seconds;
-      start();
+      start(blend, blend !== undefined);
     },
     heard: (id) => (on && !hidden && current === id ? entries[id].track.time : null),
     setOn(value) {

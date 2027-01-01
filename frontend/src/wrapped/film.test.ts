@@ -43,6 +43,21 @@ test('it plays through by itself without sound, and ends on the last page', () =
   expect(onState).toHaveBeenLastCalledWith('done');
 });
 
+test('a song can blend in under the one before it, without being started twice', () => {
+  const blended: Run[] = [runs[0], { ...runs[1], lead: 3 }];
+  const cue = vi.fn();
+  const film = createFilm({ ids, runs: blended, show: () => {}, cue, heard: () => null, onState: () => {} });
+  film.start();
+  for (let i = 0; i < 172; i++) film.tick(0.1);
+  expect(cue).toHaveBeenCalledTimes(2);
+  const [song, from] = cue.mock.calls[1];
+  expect(song).toBe('b');
+  expect(from).toBeCloseTo(1, 0); // three seconds before its first page
+  for (let i = 0; i < 40; i++) film.tick(0.1);
+  expect(cue).toHaveBeenCalledTimes(2);
+  expect(film.index).toBe(4);
+});
+
 test('pausing stops everything where it is', () => {
   const { film, shown, wait } = setup();
   film.start();

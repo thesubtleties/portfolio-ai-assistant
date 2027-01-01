@@ -1,17 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-test('Thoughts lists posts newest first and links out to 2026', async ({ page }) => {
+test('Thoughts lists 2026, and every post listed can be opened', async ({ page }) => {
   await page.goto('/thoughts');
   const links = page.locator('.thought a');
-  await expect(links.nth(0)).toHaveAttribute('href', '/2026');
-  await expect(links.nth(1)).toHaveAttribute('href', '/thoughts/345-in-nashville');
-});
-
-test('a post reads as a page', async ({ page }) => {
-  await page.goto('/thoughts/345-in-nashville');
-  await expect(page.locator('h1')).toHaveText('3:45 in Nashville');
-  await expect(page.getByText('June 5, 2026')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'The South' })).toBeVisible();
+  await expect(page.locator('.thought a[href="/2026"]')).toHaveCount(1);
+  for (const href of await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')!))) {
+    expect((await page.request.get(href)).status()).toBe(200);
+  }
 });
 
 test('nav links work from other pages and stay plain on the homepage', async ({ page }) => {

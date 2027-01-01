@@ -17,6 +17,7 @@ export function createAudio() {
     element.src = `/audio/${song.file}`;
     let gain: GainNode | null = null;
     let seekTo: number | null = null;
+    const from = song.from ?? 0;
 
     element.addEventListener('loadedmetadata', () => {
       if (seekTo !== null) element.currentTime = seekTo;
@@ -25,7 +26,7 @@ export function createAudio() {
     // Blocked or missing songs are simply silent.
     const play = () => void element.play().catch(() => {});
     element.addEventListener('ended', () => {
-      element.currentTime = song.start;
+      element.currentTime = Math.max(0, song.start - from);
       play();
     });
 
@@ -38,11 +39,12 @@ export function createAudio() {
 
     return {
       get time() {
-        return seekTo ?? element.currentTime;
+        return (seekTo ?? element.currentTime) + from;
       },
       set time(value) {
-        if (element.readyState === 0) seekTo = value;
-        else element.currentTime = value;
+        const place = Math.max(0, value - from);
+        if (element.readyState === 0) seekTo = place;
+        else element.currentTime = place;
       },
       prepare() {
         element.preload = 'auto';
@@ -52,18 +54,18 @@ export function createAudio() {
       fadeTo(level, seconds, blending) {
         if (!gain || !context) return;
         const now = context.currentTime;
-        const from = gain.gain.value;
+        const current = gain.gain.value;
         gain.gain.cancelScheduledValues(now);
         if (blending) {
           // Two songs crossing in straight lines sag in the middle. On this curve they don't.
           const curve = Float32Array.from({ length: 64 }, (_, i) => {
             const p = ((i / 63) * Math.PI) / 2;
-            return level > from ? from + (level - from) * Math.sin(p) : level + (from - level) * Math.cos(p);
+            return level > current ? current + (level - current) * Math.sin(p) : level + (current - level) * Math.cos(p);
           });
           gain.gain.setValueCurveAtTime(curve, now, seconds);
           return;
         }
-        gain.gain.setValueAtTime(from, now);
+        gain.gain.setValueAtTime(current, now);
         gain.gain.linearRampToValueAtTime(level, now + seconds);
       },
     };

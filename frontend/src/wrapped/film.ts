@@ -161,8 +161,8 @@ export function createFilm({ ids, runs, show, cue, ready, heard, loading, onStat
       index = from;
       run = cues[from].run;
       play(cues[from].at);
+      set('playing'); // first, so showing the page doesn't pick a song of its own
       show(from);
-      set('playing');
     },
     pause() {
       if (state === 'playing') set('paused');
@@ -225,8 +225,8 @@ export function createFilm({ ids, runs, show, cue, ready, heard, loading, onStat
       index = to;
       run = cues[to].run;
       play(Math.max(0, cues[to].at + time - cues[to].time));
-      show(to);
       set('playing');
+      show(to);
     },
     get hold() {
       return hold;

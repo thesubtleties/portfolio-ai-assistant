@@ -16,6 +16,7 @@ import { parseLine, plainText } from '../wrapped/text';
   <main class="story" data-story>
     <div class="theater" data-theater aria-hidden="true"></div>
     <a class="back" href="/thoughts">Thoughts</a>
+    <button class="pause" type="button" aria-label="Pause" data-pause></button>
     <button class="sound" type="button" aria-pressed="false" aria-label="Sound" data-sound>Sound</button>
     {
       story.map((moment) => (
@@ -108,6 +109,8 @@ import { parseLine, plainText } from '../wrapped/text';
         </div>
       ))
     }
+    <span class="resume" aria-hidden="true" data-resume></span>
+    <p class="hint" aria-hidden="true" data-hint>Sit back. It plays by itself.</p>
     <div class="steps">
       <button type="button" class="step previous" data-previous aria-label="Previous">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"></path></svg>

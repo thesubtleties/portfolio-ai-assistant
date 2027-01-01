@@ -89,7 +89,22 @@ function soundSign(button: HTMLElement): void {
   button.dataset.cut = '';
 }
 
+/** Pause and play, next to the music note. */
+function pauseSign(button: HTMLElement): void {
+  const svg = el('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' });
+  const shapes = { pause: [box(17, 14, 11, 36, 2.5), box(36, 14, 11, 36, 2.5)], play: ['M20 12L50 32L20 52Z'] };
+  for (const [name, pieces] of Object.entries(shapes)) {
+    const g = group(svg, name);
+    const whole = pieces.join('');
+    shadow(whole, g, 0.42, '#160a18');
+    el('path', { d: whole, fill: '#FFFAEC', stroke: '#FFFAEC', 'stroke-width': 8, 'stroke-linejoin': 'round' }, g);
+    for (const piece of pieces) el('path', { d: cut(piece, 4, 0.35), fill: name === 'play' ? '#5E9B8B' : '#7F93B5' }, g);
+  }
+  button.replaceChildren(svg);
+}
+
 export function cutSigns(root: HTMLElement): void {
+  root.querySelectorAll<HTMLElement>('[data-pause], [data-resume]').forEach(pauseSign);
   const sound = root.querySelector<HTMLElement>('[data-sound]');
   if (sound) soundSign(sound);
 

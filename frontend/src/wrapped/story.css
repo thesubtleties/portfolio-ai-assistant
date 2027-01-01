@@ -227,6 +227,106 @@ button:focus-visible {
   content: ' on';
 }
 
+/* While it plays by itself, there's only the sound and a pause. */
+.pause,
+.resume,
+.hint {
+  display: none;
+}
+
+.playing [data-film='playing'] .steps,
+.playing [data-film='paused'] .steps {
+  display: none;
+}
+
+[data-film='playing'] .pause,
+[data-film='paused'] .pause {
+  display: block;
+  position: absolute;
+  z-index: 5;
+  top: 0.55rem;
+  right: 4rem;
+  width: 3.1rem;
+  height: 3.1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pause svg,
+.resume svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: scale 0.25s ease;
+}
+
+.pause:hover svg {
+  scale: 1.08;
+}
+
+[data-film='playing'] .pause svg {
+  scale: 0.82;
+}
+
+[data-film='playing'] .pause .play,
+[data-film='paused'] .pause .pause,
+.resume .pause {
+  display: none;
+}
+
+[data-film='playing'] .resume,
+[data-film='paused'] .resume {
+  display: block;
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: -3.25rem;
+  opacity: 0;
+  scale: 0.7;
+  pointer-events: none;
+  transition: opacity 0.25s ease, scale 0.35s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+[data-film='paused'] .resume {
+  opacity: 1;
+  scale: 1;
+}
+
+[data-film='paused'] .sign,
+[data-film='paused'] .sound .on {
+  animation-play-state: paused !important;
+}
+
+[data-film='playing'] .hint {
+  display: block;
+  position: absolute;
+  z-index: 4;
+  bottom: 1.4rem;
+  left: 50%;
+  translate: -50% 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 3px;
+  background: #fbf8f0;
+  box-shadow: 0 2px 2px #0005, 0 6px 12px #0004;
+  color: #4a2a20;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, translate 0.35s ease;
+}
+
+[data-film='playing'] .hint.shown {
+  opacity: 1;
+  translate: -50% 0;
+}
+
 /* Halfway through is no time to wander off. The way out is at the end. */
 .playing .back {
   display: none;

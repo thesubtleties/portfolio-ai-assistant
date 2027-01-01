@@ -14,6 +14,10 @@ export interface Player {
   /** The song for this part of the story, or null for silence. */
   show(id: string | null): void;
   prepare(id: string | null): void;
+  /** Play this song from this moment, wherever it was before. */
+  cue(id: string, seconds: number): void;
+  /** Where a song is, if it's the one that should be heard right now. */
+  heard(id: string): number | null;
   setOn(on: boolean): void;
   setHidden(hidden: boolean): void;
   /** For tuning: what is playing, and where. */
@@ -46,7 +50,7 @@ export function createPlayer(
 
   const active = () => (current === null ? null : entries[current]);
 
-  const start = () => {
+  const start = (fade?: number) => {
     const entry = active();
     if (!entry || !on || hidden) return;
     clearTimeout(entry.timer);
@@ -56,7 +60,7 @@ export function createPlayer(
       entry.track.time = entry.song.start;
     }
     entry.track.play();
-    entry.track.fadeTo(entry.song.volume, entry.song.fade);
+    entry.track.fadeTo(entry.song.volume, fade ?? entry.song.fade);
   };
 
   const stop = (entry: Entry | null, seconds: number) => {
@@ -93,6 +97,31 @@ export function createPlayer(
     prepare(id) {
       if (on && id !== null) entries[id]?.track.prepare();
     },
+    cue(id, seconds) {
+      if (!(id in entries)) return this.show(null);
+      const leaving = active();
+      const entry = entries[id];
+      const moved = entry.started && Math.abs(entry.track.time - seconds) > 0.3;
+      current = id;
+      entry.started = true;
+      if (leaving && leaving !== entry) stop(leaving, leaving.song.fade);
+      clearTimeout(entry.timer);
+      dipping = false;
+      if (leaving === entry && moved && on && !hidden) {
+        // Somewhere else in the same song: a quick dip, so it doesn't click.
+        dipping = true;
+        entry.track.fadeTo(0, 0.18);
+        entry.timer = setTimeout(() => {
+          dipping = false;
+          entry.track.time = seconds;
+          start(0.18);
+        }, 180);
+        return;
+      }
+      entry.track.time = seconds;
+      start();
+    },
+    heard: (id) => (on && !hidden && current === id ? entries[id].track.time : null),
     setOn(value) {
       if (value === on) return;
       on = value;
@@ -101,7 +130,7 @@ export function createPlayer(
     },
     setHidden(value) {
       hidden = value;
-      if (!hidden) return start();
+      if (!hidden) return start(OFF_FADE);
       for (const entry of Object.values(entries)) {
         clearTimeout(entry.timer);
         entry.track.pause();

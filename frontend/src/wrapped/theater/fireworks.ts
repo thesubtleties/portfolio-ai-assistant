@@ -68,6 +68,10 @@ export function createFireworks(stage: SVGGElement) {
   };
 
   const tick = (time: number) => {
+    if (gsap.globalTimeline.paused()) {
+      last = time;
+      return;
+    }
     const step = Math.min(0.05, time - last || 0.016);
     last = time;
     pen!.clearRect(0, 0, canvas.width, canvas.height);

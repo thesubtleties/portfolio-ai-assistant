@@ -110,7 +110,7 @@ test('starting with sound loads the first song, and missing songs break nothing'
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const seen = songRequests(page);
-  await page.goto('/2026');
+  await page.goto('/2026?scroll');
   await at(page, story[0].id);
   await page.getByRole('button', { name: 'With sound' }).click();
   await at(page, second.id);
@@ -119,6 +119,34 @@ test('starting with sound loads the first song, and missing songs break nothing'
   await page.keyboard.press('ArrowDown');
   await at(page, third.id);
   expect(errors).toEqual([]);
+});
+
+test('it plays by itself, can be paused, and cannot be skipped', async ({ page }) => {
+  await page.goto('/2026');
+  await at(page, story[0].id);
+  await page.getByRole('button', { name: 'Without' }).click();
+  await at(page, second.id);
+  await expect(page.getByRole('button', { name: 'Next' })).toBeHidden();
+  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp']) await page.keyboard.press(key);
+  await expect(page.locator('[data-hint]')).toHaveClass(/shown/);
+  await expect(root(page)).toHaveAttribute('data-active', second.id);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(root(page)).toHaveAttribute('data-film', 'paused');
+  await page.waitForTimeout(8000); // long past when it would have moved on
+  await expect(root(page)).toHaveAttribute('data-active', second.id);
+  await page.keyboard.press('Space');
+  await expect(root(page)).toHaveAttribute('data-film', 'playing');
+  await expect(root(page)).toHaveAttribute('data-active', third.id, { timeout: 15_000 });
+});
+
+test('asking for less motion keeps the scrolling version', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/2026');
+  await at(page, story[0].id);
+  await page.getByRole('button', { name: 'Without' }).click();
+  await at(page, second.id);
+  await page.keyboard.press('ArrowDown');
+  await at(page, third.id);
 });
 
 test('there is no way to wander off until the end', async ({ page }) => {
@@ -314,7 +342,7 @@ test('a page with a beat cannot be skipped until its words are in', async ({ pag
 
 test('the cover is staged, clears away, and comes back finished', async ({ page }) => {
   const numbers = page.locator('.theater .number');
-  await page.goto('/2026');
+  await page.goto('/2026?scroll');
   await expect(numbers).toHaveCount(4);
   await expect(page.getByRole('heading', { level: 1, name: '2026' })).toBeAttached();
   await page.getByRole('button', { name: 'Without' }).click();
@@ -327,7 +355,7 @@ test('the cover is staged, clears away, and comes back finished', async ({ page 
 });
 
 test('leaving and returning to the cover quickly leaves one clean set', async ({ page }) => {
-  await page.goto('/2026');
+  await page.goto('/2026?scroll');
   await at(page, story[0].id);
   for (const key of ['ArrowDown', 'ArrowUp', 'ArrowDown', 'ArrowUp']) {
     await page.keyboard.press(key);

@@ -1,4 +1,7 @@
+import { gsap } from 'gsap';
 import { createAudio } from './audio';
+import cues from './cues.json';
+import { createFilm, type Run } from './film';
 import { attachGestures } from './gestures';
 import { createNavigator } from './navigator';
 import { createPlayer } from './player';
@@ -45,10 +48,12 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
   );
   const soundButton = root.querySelector('[data-sound]');
   let soundOn = false;
+  let film: ReturnType<typeof createFilm> | null = null;
   const setSound = (on: boolean) => {
     soundOn = on;
     if (on) audio.unlock();
     player.setOn(on);
+    if (on) film?.resync();
     soundButton?.setAttribute('aria-pressed', String(on));
     if (import.meta.env.DEV) sessionStorage.setItem('sound', String(on));
   };
@@ -60,7 +65,9 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
     onShow: (index, written) => {
       stage.show(index, written, () => nav.settled(index));
       theater?.show(index, written);
-      player.show(playlist[index]);
+      if (film?.state === 'done' && playlist[index] && playlist[index] !== player.now()?.id) {
+        player.cue(playlist[index], film.cues[index].at); // looking back: pick the song up where this page goes
+      } else if (!playing()) player.show(playlist[index]);
       player.prepare(playlist.slice(index).find((song) => song !== playlist[index]) ?? null);
       if (import.meta.env.DEV) history.replaceState(null, '', `#${stage.ids[index]}`);
       previous?.setAttribute('aria-disabled', String(index === 0));
@@ -69,25 +76,87 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
     onFinish: () => stage.finish(),
   });
 
+  // It plays by itself, in time with the songs, and hands over the controls at the
+  // end. Landing on a page by its address, or asking for less motion, keeps the
+  // scrolling version.
+  const byItself = !reduced && !start && !new URLSearchParams(location.search).has('scroll');
+  const playing = () => film?.state === 'playing' || film?.state === 'paused';
+  const timing = import.meta.env.DEV && new URLSearchParams(location.search).has('time');
+  const settle = () => player.setHidden(document.hidden || film?.state === 'paused');
+  const hint = root.querySelector('[data-hint]');
+  const pauseButton = root.querySelector('[data-pause]');
+  let hinting: ReturnType<typeof setTimeout>;
+  const remind = () => {
+    hint?.classList.add('shown');
+    clearTimeout(hinting);
+    hinting = setTimeout(() => hint?.classList.remove('shown'), 2600);
+  };
+  if (byItself || timing) {
+    film = createFilm({
+      ids: stage.ids,
+      runs: cues.runs as unknown as Run[],
+      show: (index) => (index === nav.index ? undefined : nav.jump(index)),
+      cue: (song, seconds) => player.cue(song, seconds),
+      heard: (song) => player.heard(song),
+      onState: (state) => {
+        root.dataset.film = state;
+        gsap.globalTimeline.paused(state === 'paused');
+        pauseButton?.setAttribute('aria-label', state === 'paused' ? 'Play' : 'Pause');
+        settle();
+      },
+    });
+  }
+  const toggle = () => (film?.state === 'paused' ? film.resume() : film?.pause());
+  const controls = {
+    next: () => {
+      if (playing()) remind();
+      else if (film?.state === 'idle' && nav.index === 0) film.start();
+      else nav.next();
+    },
+    prev: () => (playing() ? remind() : nav.prev()),
+  };
+  if (film) {
+    let last = performance.now();
+    gsap.ticker.add(() => {
+      const now = performance.now();
+      film!.tick(Math.min(0.25, (now - last) / 1000)); // a hidden tab stops, and so does the story
+      last = now;
+    });
+    pauseButton?.addEventListener('click', toggle);
+    // Anywhere else works too, like any video.
+    root.addEventListener('click', (event) => {
+      if (playing() && !(event.target as Element).closest('a, button')) toggle();
+    });
+    window.addEventListener('keydown', (event) => {
+      if (event.key !== ' ' || !playing() || (event.target as Element).closest?.('a, button')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) toggle();
+    });
+  }
+
   nav.begin();
-  attachGestures(window, nav);
+  attachGestures(window, controls);
   root.querySelectorAll<HTMLElement>('[data-begin]').forEach((button) =>
     button.addEventListener('click', () => {
       setSound(button.dataset.begin === 'sound');
-      nav.jump(1);
+      if (film) film.start();
+      else nav.jump(1);
     })
   );
   soundButton?.addEventListener('click', () => setSound(!soundOn));
-  document.addEventListener('visibilitychange', () => player.setHidden(document.hidden));
-  previous?.addEventListener('click', () => nav.prev());
-  next?.addEventListener('click', () => nav.next());
+  document.addEventListener('visibilitychange', settle);
+  previous?.addEventListener('click', controls.prev);
+  next?.addEventListener('click', controls.next);
 
   // While writing, saving a file reloads the page. Browsers want a click or key
   // before any sound, so pick the music back up on the first one.
   if (import.meta.env.DEV) {
-    void import('./tune').then(({ attachTuner }) =>
-      attachTuner(player, () => stage.ids[nav.index])
-    );
+    if (film && timing) {
+      const pages = [...root.querySelectorAll('.moment')];
+      const texts = pages.map((page) => [...page.querySelectorAll('.line > .sr-only')].map((line) => line.textContent).join(' ') || '(no words)');
+      void import('./desk').then(({ attachDesk }) => attachDesk({ film: film!, ids: stage.ids, texts, toggle, sound: () => { if (!soundOn) setSound(true); } }));
+    }
     if (sessionStorage.getItem('sound') === 'true') {
       const resume = (event: Event) => {
         window.removeEventListener('pointerdown', resume);

@@ -32,7 +32,7 @@ export function attachDesk({ film, ids, texts, sound, toggle }: DeskOptions): vo
     [data-tune] button{padding:4px 8px;border:0;border-radius:5px;background:#323a52;color:#fff;font:inherit;cursor:pointer}
     [data-tune] button:hover{background:#46517a}[data-tune] .go{background:#a8412f}[data-tune] .lit{background:#c98b2b;color:#111}
     [data-tune] .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px}
-    [data-tune] .list{max-height:38vh;overflow:auto;margin-top:7px;border-top:1px solid #fff2}
+    [data-tune] .list{max-height:38vh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;margin-top:7px;border-top:1px solid #fff2}
     [data-tune] .list div{display:flex;gap:9px;padding:2px 4px;cursor:pointer;white-space:nowrap;overflow:hidden}
     [data-tune] .list div:hover{background:#fff1}[data-tune] .list .here{background:#a8412f88}
     [data-tune] .dot{width:9px;height:9px;border-radius:50%;background:#333;display:inline-block}[data-tune] .dot.on{background:#ffc857}
@@ -125,6 +125,8 @@ export function attachDesk({ film, ids, texts, sound, toggle }: DeskOptions): vo
     if (button.dataset.move) nudge(Number(button.dataset.move));
     if (button.dataset.beat) nudge(Number(button.dataset.beat) * beatOf()[0]);
   });
+  // Scrolling in here is for the list, not the story.
+  for (const type of ['wheel', 'touchstart', 'touchend']) panel.addEventListener(type, (event) => event.stopPropagation(), { passive: true });
   window.addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const key = event.key.toLowerCase();

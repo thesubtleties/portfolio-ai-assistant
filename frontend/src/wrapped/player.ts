@@ -3,6 +3,8 @@ import type { Song } from './songs';
 /** One song's sound, wherever it comes from. */
 export interface Track {
   time: number;
+  /** Whether enough has arrived to play from here. */
+  readonly state: 'loading' | 'ready' | 'failed';
   /** Start loading ahead of time. */
   prepare(): void;
   play(): void;
@@ -14,11 +16,14 @@ export interface Track {
 export interface Player {
   /** The song for this part of the story, or null for silence. */
   show(id: string | null): void;
-  prepare(id: string | null): void;
+  /** Starts loading a song. Only once the sound is on, unless it's about to be. */
+  prepare(id: string | null, soon?: boolean): void;
   /** Play this song from this moment, wherever it was before. */
   cue(id: string, seconds: number, blend?: number): void;
   /** Where a song is, if it's the one that should be heard right now. */
   heard(id: string): number | null;
+  /** How a song's loading is going. */
+  state(id: string): Track['state'];
   setOn(on: boolean): void;
   setHidden(hidden: boolean): void;
   /** For tuning: what is playing, and where. */
@@ -95,8 +100,8 @@ export function createPlayer(
       stop(leaving, leaving?.song.fade ?? 0);
       start();
     },
-    prepare(id) {
-      if (on && id !== null) entries[id]?.track.prepare();
+    prepare(id, soon = false) {
+      if ((on || soon) && id !== null) entries[id]?.track.prepare();
     },
     cue(id, seconds, blend) {
       if (!(id in entries)) return this.show(null);
@@ -122,6 +127,7 @@ export function createPlayer(
       entry.track.time = seconds;
       start(blend, blend !== undefined);
     },
+    state: (id) => entries[id]?.track.state ?? 'failed',
     heard: (id) => (on && !hidden && current === id ? entries[id].track.time : null),
     setOn(value) {
       if (value === on) return;

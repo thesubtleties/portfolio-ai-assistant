@@ -88,6 +88,37 @@ test('a song that never plays does not hold up the story', () => {
   expect(shown).toEqual(['one', 'two']);
 });
 
+test('it waits for a song that is still loading, or that stalls partway', () => {
+  let song = 10;
+  let busy = true;
+  const shown: string[] = [];
+  const film = createFilm({ ids, runs, show: (i) => shown.push(ids[i]), cue: () => {}, heard: () => song, loading: () => busy, onState: () => {} });
+  const wait = (seconds: number, playing: boolean) => { for (let i = 0; i < seconds * 10; i++) { if (playing) song += 0.1; film.tick(0.1); } };
+  film.start();
+  wait(8, false);
+  expect(film.at).toBe(10);
+  busy = false;
+  wait(3, true);
+  expect(film.at).toBeCloseTo(song, 1);
+  busy = true;
+  const stalled = film.at;
+  wait(6, false);
+  expect(film.at).toBeLessThan(stalled + 0.5);
+  expect(shown).toEqual(['one']);
+});
+
+test('a song that comes in late is brought back to where the story is', () => {
+  let song = 10;
+  const cue = vi.fn((_: string, seconds: number) => { song = seconds; });
+  const film = createFilm({ ids, runs, show: () => {}, cue, heard: () => song, onState: () => {} });
+  film.start();
+  for (let i = 0; i < 75; i++) film.tick(0.1); // gave up waiting and went on alone
+  const calls = cue.mock.calls.length;
+  for (let i = 0; i < 30; i++) { song += 0.1; film.tick(0.1); }
+  expect(cue.mock.calls.length).toBe(calls + 1);
+  expect(Math.abs(song - film.at)).toBeLessThan(0.3);
+});
+
 test('moving a page pushes the ones it bumps into, or carries them along', () => {
   expect(retime(runs, 'two', 21.5)[0].pages).toEqual({ one: 10, two: 21.5, three: 23 });
   expect(retime(runs, 'two', 17, true)[0]).toMatchObject({ end: 32, pages: { one: 10, two: 17, three: 24 } });

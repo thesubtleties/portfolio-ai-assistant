@@ -111,6 +111,7 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
       cue: (song, seconds, blend) => player.cue(song, seconds, blend),
       ready: (song) => player.prepare(song),
       heard: (song) => player.heard(song),
+      loading: (song) => player.state(song) === 'loading',
       onState: (state) => {
         root.dataset.film = state;
         gsap.globalTimeline.paused(state === 'paused');
@@ -151,11 +152,40 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
 
   nav.begin();
   attachGestures(window, controls);
-  root.querySelectorAll<HTMLElement>('[data-begin]').forEach((button) =>
-    button.addEventListener('click', () => {
-      setSound(button.dataset.begin === 'sound');
+  let tuning: ReturnType<typeof setInterval> | undefined;
+  const begin = (button: HTMLElement) => {
+    const go = (sound: boolean) => {
+      clearInterval(tuning);
+      tuning = undefined;
+      setSound(sound);
       if (film) film.start();
       else nav.jump(1);
+    };
+    const song = playlist[0];
+    if (button.dataset.begin !== 'sound' || !song) return go(false);
+    if (tuning) return;
+    // Hold the curtain until the first song is ready. Nobody waits forever, though.
+    audio.unlock(); // has to happen during the tap
+    player.prepare(song, true);
+    const label = button.textContent;
+    const since = performance.now();
+    const check = () => {
+      const waited = performance.now() - since;
+      if (player.state(song) !== 'loading' || waited > 12000) {
+        button.textContent = label;
+        button.removeAttribute('aria-busy');
+        go(true);
+      } else if (waited > 250 && !button.ariaBusy) {
+        button.textContent = 'Tuning up…';
+        button.ariaBusy = 'true';
+      }
+    };
+    tuning = setInterval(check, 60);
+    check();
+  };
+  root.querySelectorAll<HTMLElement>('[data-begin]').forEach((button) =>
+    button.addEventListener('click', () => {
+      begin(button);
     })
   );
   soundButton?.addEventListener('click', () => setSound(!soundOn));

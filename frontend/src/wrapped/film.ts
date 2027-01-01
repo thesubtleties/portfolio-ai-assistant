@@ -80,6 +80,8 @@ interface FilmOptions {
   ready?(song: string): void;
   /** Where that song really is, or null when it can't be heard. */
   heard(song: string): number | null;
+  /** Whether that song is still loading, so it's worth waiting for. */
+  loading?(song: string): boolean;
   onState(state: 'playing' | 'paused' | 'done'): void;
 }
 
@@ -106,8 +108,10 @@ export interface Film {
 
 /** How long to wait for a song to get going before carrying on without it. */
 const PATIENCE = 2.5;
+/** And for one that's still coming in over a slow connection. */
+const LOADING_PATIENCE = 12;
 
-export function createFilm({ ids, runs, show, cue, ready, heard, onState }: FilmOptions): Film {
+export function createFilm({ ids, runs, show, cue, ready, heard, loading, onState }: FilmOptions): Film {
   let cues = schedule(runs, ids);
   let state: Film['state'] = 'idle';
   let index = 0;
@@ -117,6 +121,7 @@ export function createFilm({ ids, runs, show, cue, ready, heard, onState }: Film
   let waiting = false;
   let lastHeard = -1;
   let stuck = 0;
+  let apart = 0;
   let hold = false;
   let blending = -1; // the run whose song is already coming in
 
@@ -176,13 +181,29 @@ export function createFilm({ ids, runs, show, cue, ready, heard, onState }: Film
         waited += seconds;
         const going = song !== null && Math.abs(song - at) < 1 && lastHeard >= 0 && song > lastHeard;
         if (song !== null) lastHeard = song;
-        if (song !== null && !going && waited < PATIENCE) return;
+        if (song !== null && !going && waited < (loading?.(runs[run].song) ? LOADING_PATIENCE : PATIENCE)) return;
         waiting = false;
+        waited = 0;
       }
       stuck = song !== null && song > lastHeard ? 0 : stuck + seconds;
       if (song !== null) lastHeard = song;
-      if (song !== null && stuck < 0.6 && Math.abs(song - at) < 2) at = song;
-      else at += seconds;
+      if (song !== null && stuck > 0.25 && loading?.(runs[run].song) && waited < LOADING_PATIENCE) {
+        waited += seconds; // the song ran out of road, so wait for it, like any video would
+        return;
+      }
+      if (song !== null && stuck < 0.6 && Math.abs(song - at) < 2) {
+        at = song;
+        waited = 0;
+        apart = 0;
+      } else {
+        at += seconds;
+        // It came in late and is playing somewhere else. Bring it back to where the story is.
+        apart = song !== null && stuck === 0 && blending < 0 ? apart + seconds : 0;
+        if (apart > 1) {
+          apart = 0;
+          play(at);
+        }
+      }
 
       const next = cues[index + 1];
       if (!next || hold) return;

@@ -532,6 +532,16 @@ button:focus-visible {
   transition: background-color 0.2s ease;
 }
 
+[data-staged] .opening [aria-busy='true'] {
+  animation: tuning 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes tuning {
+  to {
+    opacity: 0.62;
+  }
+}
+
 [data-staged] .opening [data-begin='sound'] {
   background: #a8412f;
   color: #fff6de;

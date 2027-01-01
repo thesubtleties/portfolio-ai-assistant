@@ -172,6 +172,23 @@ test('there is no way to wander off until the end', async ({ page }) => {
   await expect(page.getByRole('link')).toHaveCount(0);
 });
 
+test('on a slow connection the ticket waits for the first song', async ({ page }) => {
+  let arrive = () => {};
+  const arrived = new Promise<void>((done) => (arrive = done));
+  await page.route('**/audio/**', async (route) => {
+    await arrived;
+    await route.fulfill({ status: 404 }).catch(() => {});
+  });
+  await page.goto('/2026');
+  await at(page, story[0].id);
+  await page.getByRole('button', { name: 'With sound' }).click();
+  await expect(page.getByRole('button', { name: 'Tuning up…' })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(root(page)).toHaveAttribute('data-active', story[0].id);
+  arrive();
+  await expect(root(page)).toHaveAttribute('data-active', second.id);
+});
+
 test('sound can be turned on part way through', async ({ page }) => {
   const later = story.find((m) => m.song && m.song !== story[0].song)!;
   await withoutSongs(page);

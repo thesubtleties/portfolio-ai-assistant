@@ -46,6 +46,10 @@ export function createAudio() {
         if (element.readyState === 0) seekTo = place;
         else element.currentTime = place;
       },
+      get state() {
+        if (element.error) return 'failed';
+        return element.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA ? 'ready' : 'loading';
+      },
       prepare() {
         element.preload = 'auto';
       },

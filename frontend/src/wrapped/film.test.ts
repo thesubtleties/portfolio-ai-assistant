@@ -119,6 +119,15 @@ test('a song that comes in late is brought back to where the story is', () => {
   expect(Math.abs(song - film.at)).toBeLessThan(0.3);
 });
 
+test('jumping straight to the last page is the end too', () => {
+  const { film, cue, onState, wait } = setup(() => 34);
+  film.seek(22.5);
+  const calls = cue.mock.calls.length;
+  wait(10);
+  expect(onState).toHaveBeenLastCalledWith('done');
+  expect(cue.mock.calls.length).toBe(calls); // and it leaves the song alone
+});
+
 test('moving a page pushes the ones it bumps into, or carries them along', () => {
   expect(retime(runs, 'two', 21.5)[0].pages).toEqual({ one: 10, two: 21.5, three: 23 });
   expect(retime(runs, 'two', 17, true)[0]).toMatchObject({ end: 32, pages: { one: 10, two: 17, three: 24 } });

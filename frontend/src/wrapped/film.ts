@@ -206,7 +206,8 @@ export function createFilm({ ids, runs, show, cue, ready, heard, loading, onStat
       }
 
       const next = cues[index + 1];
-      if (!next || hold) return;
+      if (!next) return set('done');
+      if (hold) return;
       const lead = next.run === run ? 0 : (runs[next.run].lead ?? 0);
       if (lead && blending !== next.run && at >= runs[run].end - lead) {
         blending = next.run;

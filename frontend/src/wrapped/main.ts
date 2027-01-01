@@ -84,6 +84,17 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
   const playing = () => film?.state === 'playing' || film?.state === 'paused';
   const timing = import.meta.env.DEV && new URLSearchParams(location.search).has('time');
   const settle = () => player.setHidden(document.hidden || film?.state === 'paused');
+  // Nobody touches the screen for a while, so ask phones not to go dark.
+  let awake: WakeLockSentinel | null = null;
+  const stayAwake = async () => {
+    const wanted = film?.state === 'playing' && !document.hidden;
+    if (!wanted) {
+      void awake?.release().catch(() => {});
+      awake = null;
+    } else if (!awake || awake.released) {
+      awake = await navigator.wakeLock?.request('screen').catch(() => null) ?? null;
+    }
+  };
   const hint = root.querySelector('[data-hint]');
   const pauseButton = root.querySelector('[data-pause]');
   let hinting: ReturnType<typeof setTimeout>;
@@ -105,6 +116,7 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
         gsap.globalTimeline.paused(state === 'paused');
         pauseButton?.setAttribute('aria-label', state === 'paused' ? 'Play' : 'Pause');
         settle();
+        void stayAwake();
       },
     });
   }
@@ -147,7 +159,10 @@ if (root && (page.classList.contains('playing') || window.scrollY < 40)) {
     })
   );
   soundButton?.addEventListener('click', () => setSound(!soundOn));
-  document.addEventListener('visibilitychange', settle);
+  document.addEventListener('visibilitychange', () => {
+    settle();
+    void stayAwake(); // phones let go of it whenever you look away
+  });
   previous?.addEventListener('click', controls.prev);
   next?.addEventListener('click', controls.next);
 

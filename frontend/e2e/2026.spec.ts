@@ -139,6 +139,23 @@ test('it plays by itself, can be paused, and cannot be skipped', async ({ page }
   await expect(root(page)).toHaveAttribute('data-active', third.id, { timeout: 15_000 });
 });
 
+test('the screen stays on while it plays, and can rest when paused', async ({ page }) => {
+  await page.addInitScript(() => {
+    const log: string[] = ((window as unknown as { log: string[] }).log = []);
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: { request: async () => (log.push('on'), { released: false, release: async () => void log.push('off') }) },
+    });
+  });
+  const log = () => page.evaluate(() => (window as unknown as { log: string[] }).log);
+  await page.goto('/2026');
+  await at(page, story[0].id);
+  expect(await log()).toEqual([]);
+  await page.getByRole('button', { name: 'Without' }).click();
+  await expect.poll(log).toEqual(['on']);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect.poll(log).toEqual(['on', 'off']);
+});
+
 test('asking for less motion keeps the scrolling version', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/2026');

@@ -18,6 +18,9 @@ interface Direction {
   acts: Act[];
 }
 
+/** True while a rebuilt set is catching up, so one-time things like fireworks can sit it out. */
+export const catchingUp = { now: false };
+
 export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Runs a set: brings it in, plays each page's act, and clears it away. */
@@ -40,6 +43,13 @@ export function direct(stage: SVGGElement, { loops, arrive, idle, exit, acts }: 
       act = gsap.timeline();
       for (const [word, play] of acts) if (word.test(text)) play(act, finished);
       if (finished) act.progress(1);
+    },
+    seek(seconds) {
+      const playing = act ?? intro;
+      if (!playing) return;
+      catchingUp.now = true;
+      playing.time(Math.min(playing.duration(), Math.max(0, seconds - playing.delay())), false);
+      catchingUp.now = false;
     },
     leave(done) {
       stop();

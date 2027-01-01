@@ -327,7 +327,7 @@ export const building: SceneFactory = (stage, { half }) => {
   gsap.set(all('.tv-bars, .tv-picture, .car, .pin, .last-pin'), { autoAlpha: 0 });
   gsap.set(all('.town'), { y: 520, autoAlpha: 0 });
   // Far enough up to be out of sight on a phone too.
-  gsap.set([...all('.block'), ...sites], { y: -1150 / zoom });
+  gsap.set([...all('.block'), ...sites], { y: -1150 / zoom, autoAlpha: 0 });
   gsap.set(office, { y: -1150 / zoom, autoAlpha: 0 });
   gsap.set(world, { svgOrigin: `800 ${STREET}`, scale: 1, y: 420, autoAlpha: 0 });
   gsap.set(street, { y: 420, autoAlpha: 0 });
@@ -393,6 +393,8 @@ export const building: SceneFactory = (stage, { half }) => {
         .set(street, { autoAlpha: 0 }, 2.1)
         .set(world, { autoAlpha: 1 }, 1)
         .to(world, { y: 0, duration: 1.4, ease: 'power3.out' }, 1)
+        // The street starts low, and would pull the waiting buildings into view.
+        .set([...all('.block'), ...sites], { autoAlpha: 1 }, 1.7)
         .to(all('.cafe'), { x: 0, duration: 1.8, ease: 'power3.out' }, 1.2)
         .to(sites, { y: 0, duration: 0.8, stagger: 0.4, ease: 'bounce.out' }, 1.9);
       let at = 3.7;

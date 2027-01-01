@@ -23,6 +23,8 @@ export interface Scene {
    * go straight to how things look once it has happened.
    */
   page?(page: Page, finished: boolean): void;
+  /** Skip ahead to this many seconds into what's happening now, for a set that was just rebuilt. */
+  seek?(seconds: number): void;
   /** Stop everything at once. */
   destroy(): void;
 }

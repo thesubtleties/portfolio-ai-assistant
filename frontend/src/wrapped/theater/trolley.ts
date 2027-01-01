@@ -1,9 +1,10 @@
 import { gsap } from 'gsap';
 import { calm, direct, type Act } from './direct';
-import { between, circle, el, group, hang, mix, random, reseed } from './paper';
+import { circle, el, group, hang, mix, random, reseed } from './paper';
 import { figure, passenger, type Stranger } from './people';
 import { plane } from './phoenix';
 import { bar, blob, box, card, cloud, small, strike, tree, wheel } from './props';
+import { createRain } from './rain';
 import type { SceneFactory } from './scene';
 
 const ORANGE = '#D9622B';
@@ -345,19 +346,21 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   umbrella(group(shelters, 'shelter first'), 108, -150, 0.98);
   umbrella(group(shelters, 'shelter second'), -52, -144, 0.98, '#D9A441');
 
-  // White clouds that go by on the way up. They fade out before the words.
-  const fade = el('linearGradient', { id: 'below-words', x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, stage));
-  el('stop', { offset: 0, 'stop-color': '#000' }, fade);
-  el('stop', { offset: 1, 'stop-color': '#fff' }, fade);
-  const openSky = el('mask', { id: 'open-sky', maskUnits: 'userSpaceOnUse', x: -400, y: 0, width: 2400, height: 1000 }, stage);
-  el('rect', { x: -400, y: 285, width: 2400, height: 130, fill: 'url(#below-words)' }, openSky);
-  el('rect', { x: -400, y: 414, width: 2400, height: 600, fill: '#fff' }, openSky);
-  const updraft = group(el('g', { mask: 'url(#open-sky)' }, stage), 'updraft');
+  // White clouds that go by on the way up. Each one fades in as it comes out from behind the words.
+  const updraft = group(group(stage), 'updraft');
+  const clouds: Array<{ g: SVGGElement; y: number }> = [];
+  const comeOut = () => {
+    const risen = Number(gsap.getProperty(updraft, 'y'));
+    for (const { g, y } of clouds) g.setAttribute('opacity', gsap.utils.clamp(0, 1, (y + risen - 330) / 110).toFixed(2));
+  };
   for (const repeat of [0, 1100]) {
     for (const [side, y, s] of [[-0.78, 80, 1.3], [0.62, 300, 1.6], [-0.3, 520, 1], [0.9, 700, 1.2], [-0.62, 860, 1.7], [0.2, 1010, 0.9]]) {
-      cloud(group(updraft, '', `translate(${800 + side * half} ${y - 1100 + repeat})`), s * Math.max(zoom, 0.7), '#F4F6F5');
+      const g = group(updraft, '', `translate(${800 + side * half} ${y - 1100 + repeat})`);
+      cloud(g, s * Math.max(zoom, 0.7), '#F4F6F5');
+      clouds.push({ g, y: y - 1100 + repeat });
     }
   }
+  comeOut();
 
   // The same people, for when they leave the ground. They hang from each other's
   // hands like the tail of a kite, so each one swings from the one above.
@@ -418,13 +421,7 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   const gone = ground('gone');
   LEAVING.forEach((i, k) => figure(gone, { ...FRIENDS[i], away: true }, 446 - k * 46, 824, 0.62));
 
-  const rain = group(group(stage, 'rain', 'rotate(10 800 450)'), 'falling');
-  let drops = '';
-  for (let i = 0; i < 100; i++) {
-    const [x, y, length] = [800 + between(-950, 950) * Math.max(1, half / 800), between(-1000, 0), between(20, 42)];
-    for (const repeat of [0, 1000]) drops += `M${x} ${y + repeat}V${y + repeat + length}`;
-  }
-  el('path', { d: drops, stroke: '#BFD3E6', 'stroke-width': 2.4, 'stroke-opacity': 0.55, 'stroke-linecap': 'round' }, rain);
+  const rain = createRain(stage, { drops: 100, lean: 10, color: '#BFD3E6', width: 2.4, length: [20, 42], time: 1, half });
 
   gsap.set(all('.sway > path:first-child'), { opacity: 0.4 });
   gsap.set(all('.strip'), { x: 1500 });
@@ -432,7 +429,7 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
   gsap.set(all('.landing'), { x: 1850 + Math.max(0, half - 800), y: 236, autoAlpha: 0 });
   gsap.set(all('.curb .figure'), { y: 150, autoAlpha: 0 });
   gsap.set(all('.riders .passenger'), { y: 100, autoAlpha: 0 });
-  gsap.set([hat, ...all('.shelter, .gone, .flyer, .flyer-umbrella'), updraft, rain], { autoAlpha: 0 });
+  gsap.set([hat, ...all('.shelter, .gone, .flyer, .flyer-umbrella'), updraft], { autoAlpha: 0 });
   gsap.set(all('.shelter .canopy'), { scaleX: 0.12, transformOrigin: '50% 0%' });
   gsap.set(all('.sign'), { opacity: 0.22 });
   gsap.set(all('.storm'), { y: -1200 });
@@ -489,10 +486,10 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
     }],
     [/chip on my shoulder/i, (tl) => {
       tl.to(all('.storm'), { y: 0, duration: 2.4, stagger: 0.2, ease: 'power2.out' }, 0)
-        .to(rain, { autoAlpha: 1, duration: 2 }, 1.8)
+        .to(rain, { alpha: 0.55, duration: 2 }, 1.8)
         .to(all('.puddle'), { opacity: 0.32, duration: 2.6 }, 2);
       drive(tl, -1260, 0, 6, 'sine.inOut');
-      if (!calm()) loops.push(gsap.to(rain, { y: 1000, duration: 1, repeat: -1, ease: 'none' }));
+      rain.falling = !calm();
     }],
     [/hurt you/i, (tl) => {
       drive(tl, -1500, 0, 1.5);
@@ -513,7 +510,7 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
           .set(i === 0 ? [links[0], kite] : links[i], { autoAlpha: 1 }, at)
           .to(lifts, { [`p${i}`]: 1, duration: 2.8, ease: 'sine.inOut', onUpdate: drift }, at);
       };
-      tl.to(rain, { autoAlpha: 0, duration: 1.4 }, 0)
+      tl.to(rain, { alpha: 0, duration: 1.4 }, 0)
         .to(all('.from-left'), { x: -1500, duration: 3.2, ease: 'sine.inOut' }, 0.2)
         .to(all('.from-right'), { x: 1500, duration: 3.2, ease: 'sine.inOut' }, 0.2)
         .to(veil, { opacity: 0.2, duration: 3 }, 0.4)
@@ -540,13 +537,13 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
         .to(all('.bus .wheel'), { rotation: '+=1500', transformOrigin: '50% 50%', duration: 4, ease: 'power1.in' }, 6.2)
         .to(updraft, { autoAlpha: 1, duration: 1.8, ease: 'sine.in' }, 6);
       if (calm()) return;
-      const rise = gsap.fromTo(updraft, { y: 0 }, { y: 1100, duration: 13, repeat: -1, ease: 'none' });
+      const rise = gsap.fromTo(updraft, { y: 0 }, { y: 1100, duration: 13, repeat: -1, ease: 'none', onUpdate: comeOut });
       loops.push(rise);
       if (!finished) loops.push(gsap.fromTo(rise, { timeScale: 3.2 }, { timeScale: 1, duration: 6, delay: 6, ease: 'sine.out' }));
     }],
   ];
 
-  return direct(stage, {
+  const scene = direct(stage, {
     loops,
     acts,
     idle: () => {
@@ -575,7 +572,18 @@ export const trolley: SceneFactory = (stage, { half, tall }) => {
       gsap.to(clock, { t: clock.t + 4, duration: 4, ease: 'none', onUpdate: drift });
       return gsap.timeline()
         .to(flyers, { y: -1500, duration: 3.2, ease: 'sine.in' }, 0)
-        .to(updraft, { y: '+=700', autoAlpha: 0, duration: 2.6, ease: 'sine.in' }, 0);
+        .to(updraft, { y: '+=700', autoAlpha: 0, duration: 2.6, ease: 'sine.in', onUpdate: comeOut }, 0);
     },
   });
+  return {
+    ...scene,
+    leave(done) {
+      rain.stop();
+      scene.leave(done);
+    },
+    destroy() {
+      rain.stop();
+      scene.destroy();
+    },
+  };
 };

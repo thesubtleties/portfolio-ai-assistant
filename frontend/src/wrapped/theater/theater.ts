@@ -68,6 +68,9 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
   }
 
   let current: { name: string; scene: Scene; stage: SVGGElement; index: number } | null = null;
+  /** When this page came up, on gsap's clock, or null if it was shown already finished. */
+  let since: number | null = null;
+  const clock = () => gsap.globalTimeline.time();
 
   const view = (): View => ({
     half: window.innerWidth / Math.max(window.innerWidth / wide, window.innerHeight / 900) / 2,
@@ -75,7 +78,7 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
   });
 
   /** Builds a set as it should look on this page, and brings it in if this is its first. */
-  const raise = (name: string, index: number, finished: boolean, fade = true) => {
+  const raise = (name: string, index: number, finished: boolean, fade = true, into: number | null = null) => {
     const stage = group(svg);
     const words = moments[index].querySelector<HTMLElement>('.words')!;
     const scene = SETS[name](stage, view(), words);
@@ -83,8 +86,10 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
     let first = index;
     while (first > 0 && nameOf(moments[first - 1]) === name) first--;
     const arriving = index === first && !finished && !reduced;
+    since = finished || reduced ? null : clock() - (into ?? 0);
     scene.enter(!arriving);
-    for (let i = first + 1; i <= index; i++) scene.page?.(pageOf(moments[i]), true);
+    for (let i = first + 1; i <= index; i++) scene.page?.(pageOf(moments[i]), into === null || i < index);
+    if (into !== null) scene.seek?.(into);
     if (!arriving && fade) gsap.from(stage, { opacity: 0, duration: reduced ? 0.6 : 0.9 });
   };
 
@@ -102,6 +107,7 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
       if (!current.scene.page) return;
       if (finished) return rewind(index);
       current.index = index;
+      since = reduced ? null : clock();
       current.scene.page(pageOf(moments[index]), reduced);
       return;
     }
@@ -152,9 +158,15 @@ export function createTheater(root: HTMLElement, { reduced }: { reduced: boolean
       paintGrain(grain);
       if (!current) return;
       const { name, scene, stage, index } = current;
+      // A paused clock won't even hide what should be hidden, so let it run for a moment.
+      const paused = gsap.globalTimeline.paused();
+      if (paused) gsap.globalTimeline.paused(false);
       scene.destroy();
       stage.remove();
-      raise(name, index, true, false);
+      // Carry on from the same moment, paused or not.
+      const into = since === null || !current.scene.seek ? null : clock() - since;
+      raise(name, index, into === null, false, into);
+      if (paused) gsap.globalTimeline.paused(true);
     }, 200);
   });
 
